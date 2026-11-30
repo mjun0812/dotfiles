@@ -101,7 +101,7 @@
       "/private/tmp"
     ]
   },
-  "model": "claude-mythos-5-2",
+  "model": "fable",
   "hooks": {
     "PreToolUse": [
       {
@@ -239,7 +239,7 @@
       "effortLevel": "xhigh"
     },
     "claude-fable-5-2": {
-      "effortLevel": "medium"
+      "effortLevel": "high"
     },
     "claude-mythos-5-2": {
       "effortLevel": "high"
