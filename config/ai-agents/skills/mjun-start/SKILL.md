@@ -21,7 +21,7 @@ allowed-tools: Read, Write, Edit, Glob, Grep, AskUserQuestion, Bash(git:*), Bash
 | バグ修正    | 既存の振る舞いが、文書・コード・テストで決まっている期待から外れている                                                    | 原因の特定、再現、再発防止                                                | briefを書き、mjun-implementのdoc modeへ渡す ([references/bugfix.md](references/bugfix.md))                                                     |
 | refactoring | 振る舞いを変えずに構造を変える。1つのtaskに収まるもの                                                                     | 振る舞いを変えないこと                                                    | briefを書き、mjun-implementのdoc modeへ渡す ([references/refactoring.md](references/refactoring.md))                                           |
 | 性能改善    | 計測できる遅さや重さを減らす                                                                                              | 計測で確かめること                                                        | 目標値と計測方法を決めて変更前の値を測り、briefを書いてmjun-implementのdoc modeへ渡す ([references/performance.md](references/performance.md)) |
-| 新規機能    | 新しい振る舞いを足す、または期待する振る舞い自体を変える。1つのtaskに収まらない広範囲のrefactoringもここに入れる          | 人間が決めるべきことを決め、設計を整え、Acceptance Criteriaを網羅すること | mjun-specifyへ渡す。承認後にmjun-implementで実装する                                                                                           |
+| 新規機能    | 新しい振る舞いを足す、または期待する振る舞い自体を変える。1つのtaskに収まらない広範囲のrefactoringもここに入れる          | 人間が決めるべきことを決め、設計を整え、Acceptance Criteriaを網羅すること | mjun-specifyへ渡す。承認のときに選ばれれば、mjun-specifyが続けてmjun-implementを呼ぶ                                                           |
 
 判断を誤りやすいのは次の4つである。
 
@@ -35,7 +35,7 @@ allowed-tools: Read, Write, Edit, Glob, Grep, AskUserQuestion, Bash(git:*), Bash
 1. 依頼を読む。Issue番号なら `gh issue view <N> --json number,state,title,body,labels,comments,url` で取得し、closedなら中止して報告する。`.mjun/specs/` に `Source: #N` を持つactiveなspecがあれば、そのspecの作業である。`approval: approved` ならmjun-implementへ、そうでなければmjun-specifyへ渡す
 2. 種類を決める。判断に要る範囲だけコードを読み、調べれば分かることは人間に聞かない
 3. 選んだ種類と理由を1行で伝えて進む。新規機能(広範囲のrefactoringを含む)でも、確認を取らずにmjun-specifyへ渡す。specを作らずに済ませたい、今回は範囲を絞りたいといった意向は、その1行を見たユーザーが伝えられ、specifyの質問と承認の場面でも反映できるからである。種類の判断に迷うときだけ、理由を添えてAskUserQuestionで確認する
-4. 新規機能以外は、どこまで進めるか (PRまでか、commitまでか) をここで1回だけ聞く。軽微なら「PRを作る / commitまで」、それ以外はmjun-implementの `--pr` / `--no-pr` / `--merge` から選んでもらう。`gh repo view` が失敗する (GitHub remoteが無い) ならPRの選択肢を出さない。最初にまとめて聞けば、以降は止まらずに最後まで進められる。新規機能でどこまで進めるかは、spec承認後にmjun-implementが聞く
+4. 新規機能以外は、どこまで進めるか(PRまでか、commitまでか)をここで1回だけ聞く。軽微なら「PRを作る / commitまで」、それ以外はmjun-implementの `--pr` / `--no-pr` / `--merge` から選んでもらう。`gh repo view` が失敗する(GitHub remoteが無い)ならPRの選択肢を出さない。最初にまとめて聞けば、以降は止まらずに最後まで進められる。新規機能でどこまで進めるかは、mjun-specifyがspecの承認と同じ回に聞き、選ばれれば続けてmjun-implementを呼ぶ
 5. 種類ごとのreferenceを読んで進める
 6. 結果を報告する。選んだ種類と理由、途中で種類を切り替えた場合はその経緯、成果 (PRのURLやcommit)、briefのパスを含める
 

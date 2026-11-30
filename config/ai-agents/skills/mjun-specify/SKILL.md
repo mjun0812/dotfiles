@@ -2,14 +2,15 @@
 name: mjun-specify
 description: >-
   アイデア、GitHub Issue、Markdownを、実装者が追加調査なしで着手できる仕様へ磨き上げるSkill。
-  調査で決まる論点はAgentが決め、人間の判断が必要な論点だけを確認して仕様を確定し、承認後にspec ファイルを作成する。
+  調査で決まる論点はAgentが決め、人間の判断が必要な論点だけを確認して仕様を確定し、承認後にspecファイルを作成する。
+  承認のときに選ばれれば、続けてmjun-implementで実装する。
   ユーザーが「specを作って」「仕様を作成して」のように依頼したら使うこと。
-allowed-tools: Task, Read, Write, Edit, Glob, Grep, AskUserQuestion, Bash(gh:*), Bash(git:*), Bash(mkdir:*), Bash(rm:*), Bash(cd:*), Bash(ls:*), Bash(cat:*), Bash(mktemp:*), Bash(open:*), Bash(zsh:*), WebSearch, WebFetch, Skill(exhtml), Skill(mjun-grilling), Skill(mjun-spec-review), Skill(mjun-to-tasks), Skill(mjun-start), Skill(github-issue-create)
+allowed-tools: Task, Read, Write, Edit, Glob, Grep, AskUserQuestion, Bash(gh:*), Bash(git:*), Bash(mkdir:*), Bash(rm:*), Bash(cd:*), Bash(ls:*), Bash(cat:*), Bash(mktemp:*), Bash(open:*), Bash(zsh:*), WebSearch, WebFetch, Skill(exhtml), Skill(mjun-grilling), Skill(mjun-spec-review), Skill(mjun-to-tasks), Skill(mjun-start), Skill(github-issue-create), Skill(mjun-implement)
 ---
 
 # mjun-specify
 
-ゴールは、実装者 (fresh contextの `mjun-implement`) が追加調査なしで着手できるcontract (`spec.md`) と実装設計 (`design.md`) を、人間の承認つきで用意することである。人間の時間は、人間にしか決められない論点と、1画面の判断シートでの承認だけに使う。
+ゴールは、実装者(`mjun-implement` がfresh contextで起動するSubAgent)が追加調査なしで着手できるcontract(`spec.md`)と実装設計(`design.md`)を、人間の承認つきで用意することである。人間の時間は、人間にしか決められない論点と、1画面の判断シートでの承認だけに使う。
 
 specの実体は常に `.mjun/specs/<slug>/` のLocal specで、GitHub Issueは取り込みと投影にだけ使う。作業中にIssueを読み書きすると、承認したcontractとIssueのどちらが最新か分からなくなるためである。配置、状態、Issueとの対応は [references/source-resolution.md](references/source-resolution.md) にまとめてある。
 
@@ -60,8 +61,8 @@ contractを作成・更新する前に、`spec.md` のfrontmatterを `approval: 
 目的は、現在のspecと「実装者が追加調査なしで着手できる状態」との差 (gap) を洗い出し、誰が決める論点かを分けることである。
 
 - `.mjun/steering/`、関連コード、用語集、ADRを読み、原因、変更箇所、既存パターンを押さえる。specの用語は用語集の定義に揃える。定義を変えたい場合と、有効なADRと矛盾する要求はHuman-owned decisionにする
-- specを [references/spec-template.md](references/spec-template.md) のcontract構成と比べ、欠けたセクション、曖昧な記述、実装者が調べ直すことになる箇所をgapとして挙げる。取り込んだIssueコメントの合意事項も反映する
 - 広い範囲のコードの調査や長い資料の読み込みは、SubAgentに任せて、要約と `file:line` だけを受け取る。調査の出力で会話の文脈があふれると、後のPhaseの判断の質が落ちる
+- specを [references/spec-template.md](references/spec-template.md) のcontract構成と比べ、欠けたセクション、曖昧な記述、実装者が調べ直すことになる箇所をgapとして挙げる。取り込んだIssueコメントの合意事項も反映する
 - 対象以外のactiveなspecとの境界の重なりと依存は、source-resolution.mdの「spec間の依存と境界」に従って扱う
 - スコープ外の問題は本文に混ぜず、Out of Scopeへの記載と別spec化の提案に回す
 - Requirementsが10件を超える、または `design.md` のModulesが4つ以上に及ぶ見込みなら、独立したPRにできる単位への分割をHuman-owned decisionとして提案する。1本のspecが大きいと、taskをどう切っても実装が長時間になる。分割したspecどうしはDependenciesの `spec: <slug>` で結ぶ
@@ -136,6 +137,13 @@ specを、source・steering・ADR・用語集・他のactiveなspec・既存の�
 - **HTMLで内容を確認する**: [references/approval-html.md](references/approval-html.md) に従って解説HTMLを作って開き、同じ承認質問に戻る
 - **キャンセル**: 以降へ進まず、Local specを削除するか `approval: pending` のまま残すかを確認する
 
+承認の質問と同じ回に、実装をどこまで進めるかも聞く。承認の後に人間の入力を待たずに、実装まで進めるためである。
+
+- 選択肢は「PRを作る / commitまで / base branchへmergeする / 実装は始めない」である。前の3つは、`mjun-implement` の `--pr` / `--no-pr` / `--merge` に対応する。GitHub remoteが無ければ「PRを作る」を出さない
+- `## Decisions` に `ADR: 要作成` があり、ADRの置き場所が未決定なら、置き場所も同じ回に聞く
+- 使うのは「反映する」が選ばれたときの答えである。一度答えを得たら、再提示の回では聞き直さない
+- BoundariesのDependenciesにある `spec: <slug>` のspecが `status: active` なら、この質問を出さない。`mjun-implement` は、依存先の実装が終わるまで始めないからである
+
 ### Phase 6: task分解
 
 `mjun-to-tasks` に、4-3で作ったdraft (`tasks.draft.md`) と調査済みの文脈 (requirements、boundary、変更対象の見当) を渡し、承認済みcontractの `tasks.md` を確定させる。draftの後に変わったspecとdesignの記述は、mjun-to-tasksが差分だけ反映する。`mjun-implement` は `tasks.md` が無いと着手しないので、単一task規模でも省かず、既存の `tasks.md` は最新contractで再分解する。承認は取らない。
@@ -151,4 +159,12 @@ specを、source・steering・ADR・用語集・他のactiveなspec・既存の�
 - **Review**: spec reviewのVERDICTと、反映した指摘の件数 (決め直したdecisionがあればその見出し)。省いた場合はその旨と、当てはまった条件
 - **Decisions**: 4-1で解消したtentative (見出しと、証拠で昇格 / 人間の決定の別) と、`ADR: 要作成` のdecision。無ければ「なし」
 - **Tasks**: task一覧 (各taskのBoundary、AC数、Done whenと、分割候補の印)、または単一taskである旨。粒度が合わなければ `mjun-to-tasks` で再分解できる旨を添える
-- **次の一手**: `mjun-implement` の呼び出しを、そのままコピペできる1行の `text` コードブロックで示す (Codexでは `$mjun-implement`、Claude Codeでは `/mjun-implement`)。引数は `Source: #N` があれば実際のIssue番号、無ければ実際のLocal specディレクトリのパスとし、プレースホルダーを残さない。案内文はブロックの外に置く。単一task規模の増分で `tasks.md` に `Implementation Branch:` が記録済みなら、そのbranchへ直接commitする選択肢も1行添える
+- **次の一手**: Phase 9で実装へ進む場合は、続けて `mjun-implement` を実行することと、選ばれた届け方を1行で伝える。進まない場合は、`mjun-implement` の呼び出しを、そのままコピペできる1行の `text` コードブロックで示す(Codexでは `$mjun-implement`、Claude Codeでは `/mjun-implement`)。引数は `Source: #N` があれば実際のIssue番号、無ければ実際のLocal specディレクトリのパスとし、プレースホルダーを残さない。案内文はブロックの外に置く。Phase 5で質問を出さなかった場合は、その理由も添える。単一task規模の増分で `tasks.md` に `Implementation Branch:` が記録済みなら、そのbranchへ直接commitする選択肢も1行添える
+
+### Phase 9: 実装への連結
+
+Phase 5で実装を進めると選ばれていれば、Phase 8の報告に続けて、Skill toolで `mjun-implement <Local specのディレクトリ> <flag>` を呼ぶ。flagは、選ばれた届け方に対応する `--pr` / `--no-pr` / `--merge` である。承認の後に人間が決めることは残っていないので、確認を取らずに呼ぶ。
+
+実装が根拠にするのは、`.mjun/specs/<slug>/` のファイルである。この会話で調べた経緯のうち、ファイルに書いていないものは実装に持ち込まない。人間が承認したのは、判断シートとファイルの内容だけだからである。
+
+「実装は始めない」が選ばれた場合と、Phase 5で質問を出さなかった場合は、呼ばずに終える。
