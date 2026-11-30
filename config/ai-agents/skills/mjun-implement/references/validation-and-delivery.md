@@ -16,7 +16,7 @@
 
 ## Phase 3.3: feature単位の検証
 
-groupごとのレビューでは見えない、feature全体としての充足と整合を確かめる。検証コマンドの実行(手順1)と機械的な確認(手順5)は親が自分で行う。完了条件を実物で確かめる仕事(手順2)はverifierに任せる。手順3と4はSubAgentに調べさせてよいが、判定は親が結果に基づいて行う。
+taskごとのレビューでは見えない、feature全体としての充足と整合を確かめる。検証コマンドの実行(手順1)と機械的な確認(手順5)は親が自分で行う。完了条件を実物で確かめる仕事(手順2)はverifierに任せる。手順3と4はSubAgentに調べさせてよいが、判定は親が結果に基づいて行う。
 
 1. TEST / LINT / BUILD全体と `SMOKE_COMMANDS`、全taskの `CHECK_COMMANDS` を `run_checks.sh` (`<name>` は `feature`)で実行する
 2. verifierを新しく起動し、完了条件を1件ずつ実物の操作で確かめさせる。implementerとして起動したSubAgentは使い回さない。実装した本人は、自分が作るつもりだったものを確かめるからである。`<run-dir>/feature/verify.md` に次を書いて渡す
@@ -69,7 +69,7 @@ Run Logの `feature:` 行に `validation=<GO | MANUAL_VERIFY_REQUIRED | NO-GO>` 
 - PR: PRのURL。`--no-pr` なら「PRなし。成果はbranch `<name>` にある」、`--merge` なら「PRなし。`<base-branch>` へfast-forward merge済み」、`PARTIAL` なら「未作成。完了taskのcommitはbranch `<name>` にある」
 - 変更概要: ファイル数、追加/削除行数 (`git diff --stat <base>..HEAD`)
 - task進捗: 完了task数と、resumeで飛ばした完了済みtask数
-- Checks: groupごとの検査数 (task別の内訳付き) と結果。review-onlyのtaskがあれば、そのtask IDと自動検査で覆えなかった理由
+- Checks: taskごとの検査数と結果。review-onlyのtaskがあれば、そのtask IDと自動検査で覆えなかった理由
 - AC coverage: verifierの判定ごとの件数(PASS / FAIL / INCONCLUSIVE)と、完了条件ごとの判定と証拠(コマンドと出力、または証拠のファイル)
 - Validation: Phase 3.3の判定(GO / MANUAL_VERIFY_REQUIRED。`PARTIAL` では「未実施」)。`INCONCLUSIVE` の完了条件は、verifierが確かめられなかった理由と、手動で確かめる手順を示す。`(目視)` のシナリオとreview-onlyのtaskは、人間が確かめることを1行ずつ、画像のパスと一緒に示す。`.mjun/verify/` が無かったrepositoryでは、`mjun-verify` で検証手順を作ると次回からverifierがそれを使えることを1行で知らせる
 - Base sync: CLEAN / FIXED (修正内容) / CONFLICT (衝突ファイル) (`PARTIAL` では「未実施」)

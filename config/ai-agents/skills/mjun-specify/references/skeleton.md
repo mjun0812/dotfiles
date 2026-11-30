@@ -23,4 +23,4 @@
 
 ## 実装での扱い
 
-mjun-implementが、最初のgroupの前に `git apply --3way` でworktreeへ当て、検査を通してから1つのcommitにする。当たらなければ、patchを参照としてimplementerに渡す。
+mjun-implementが、最初のtaskの前に `git apply --3way` でworktreeへ当て、検査を通してから1つのcommitにする。当たらなければ、patchを参照としてimplementerに渡す。

@@ -4,9 +4,9 @@ mjun-implementのSubAgent (implementer、reviewer、verifier、debugger、refact
 
 ## 作業の始め方
 
-起動promptに書かれたファイル (役割のテンプレート、`contract.md`、`design.md`、groupの `brief.md`、親の検査結果など) を最初に読む。ファイル操作とコマンド実行は、渡されたworktreeの中で行う。specの原本 (`.mjun/specs/`) は読まない。必要な範囲は親が受け渡しファイルに入れている。
+起動promptに書かれたファイル (役割のテンプレート、`contract.md`、`design.md`、taskの `brief.md`、親の検査結果など) を最初に読む。ファイル操作とコマンド実行は、渡されたworktreeの中で行う。specの原本 (`.mjun/specs/`) は読まない。必要な範囲は親が受け渡しファイルに入れている。
 
-`build-the-lever.md` に従って作る使い捨てのツールだけは、worktreeの外に置く。置き場所は、groupの `brief.md` と同じディレクトリである。
+`build-the-lever.md` に従って作る使い捨てのツールだけは、worktreeの外に置く。置き場所は、taskの `brief.md` と同じディレクトリである。
 
 ## 約束
 

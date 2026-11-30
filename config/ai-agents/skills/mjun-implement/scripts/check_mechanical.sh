@@ -3,7 +3,7 @@
 # 見るもの: 保護された検査ファイルのハッシュ、Change Outlineの外のパス、足した行のTODO類、spec内部の識別子、secrets、骨組みの未実装の残り。
 # usage:
 #   check_mechanical.sh <worktree> <base> [--design <design.md>] [--exclude <paths-file>] [--protected <sha256-file>] [--final] [--out <file>]
-#   <base>: 比べる相手。groupの未commitの変更ならHEAD、branch全体ならbase branch
+#   <base>: 比べる相手。taskの未commitの変更ならHEAD、branch全体ならbase branch
 #   --design: Change Outlineと照らし合わせる (無ければN/A)
 #   --exclude: Change Outlineとの照合から外すパス (CHECK_FILES)。1行1パス
 #   --protected: `shasum -a 256`の出力形式のファイル (worktreeのrootからのパス)
@@ -133,7 +133,7 @@ else
     r_secrets="NOT_RUN (gitleaksが無い)"
 fi
 
-# 骨組みの未実装。groupの途中では、後のgroupが埋めるものが残ってよい
+# 骨組みの未実装。taskの途中では、後のtaskが埋めるものが残ってよい
 stubs=$(print -r -- "$changed" | while IFS= read -r f; do
     [[ -f $f ]] && grep -n -F -- "$marker" "$f" | awk -v f="$f" -F ':' '{ print f ":" $1 }'
 done)
