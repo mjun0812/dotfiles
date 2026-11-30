@@ -48,7 +48,6 @@
   <img src="https://shieldcn.dev/badge/Copilot-000000.svg?size=xs&logo=githubcopilot&logoColor=white" alt="GitHub Copilot">
   <br>
   <!-- macOS Apps -->
-  <img src="https://shieldcn.dev/badge/AeroSpace-60C652.svg?size=xs&logo=ri:RiLayoutGridFill&logoColor=white&valueColor=white" alt="AeroSpace">
   <img src="https://shieldcn.dev/badge/Raycast-FF6363.svg?size=xs&logo=raycast&logoColor=white" alt="Raycast">
   <br>
   <!-- Design -->
@@ -70,7 +69,7 @@ cd ~/.dotfiles
 | Document                                                   | Description                                                              |
 | ---------------------------------------------------------- | ------------------------------------------------------------------------ |
 | [macOS](doc/macOS.md)                                      | macOS apps, app and system settings, Raycast scripts, and launchd agents |
-| [Window Managers](doc/window_manager.md)                   | Rift and AeroSpace configuration and keyboard shortcuts                  |
+| [Rift](doc/window_manager.md)                              | Rift configuration and keyboard shortcuts                                |
 | [Hammerspoon](doc/hammerspoon.md)                          | Hammerspoon configuration, workspace HUD, and URL schemes                |
 | [WezTerm](doc/wezterm.md)                                  | WezTerm configuration and keyboard shortcuts                             |
 | [Neovim](doc/nvim.md)                                      | Neovim plugins and keyboard shortcuts                                    |

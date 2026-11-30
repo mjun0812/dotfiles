@@ -24,7 +24,6 @@
 # ------------------------------------------------------------------------------
 # ~/.config (ディレクトリごと): config/dot_config/<name> -> ~/.config/<name>
 # ------------------------------------------------------------------------------
-"~/.config/aerospace" = "~/.dotfiles/config/dot_config/aerospace"
 "~/.config/bat" = "~/.dotfiles/config/dot_config/bat"
 "~/.config/bun" = "~/.dotfiles/config/dot_config/bun"
 "~/.config/eza" = "~/.dotfiles/config/dot_config/eza"

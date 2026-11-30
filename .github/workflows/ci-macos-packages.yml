@@ -82,9 +82,3 @@ jobs:
             .[$manager].available and
             ([.[$manager].packages[] | select(.package != $skip) | .state | startswith("installed")] | all)
           '
-
-      # aerospace --versionはAeroSpace.appのサーバーへ接続するため、配置だけを確かめる
-      - name: Verify AeroSpace
-        run: |
-          test -d /Applications/AeroSpace.app
-          command -v aerospace

@@ -75,13 +75,11 @@ tree-sitter = "latest"
 "brew-cask:raycast" = "latest"
 "brew-cask:xquartz" = "latest"
 "brew-cask:mactex-no-gui" = "latest"
-"brew-cask:nikitabobko/tap/aerospace" = "latest"
 "brew-cask:orbstack" = "latest"
 
 [bootstrap.brew.taps]
 "acsandmann/tap" = "https://github.com/acsandmann/homebrew-tap.git"
 "mjun0812/roboto-mono-jp" = "https://github.com/mjun0812/homebrew-roboto-mono-jp.git"
-"nikitabobko/tap" = "https://github.com/nikitabobko/homebrew-tap.git"
 
 [bootstrap.services.rift]
 scope = "user"

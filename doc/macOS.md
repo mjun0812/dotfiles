@@ -4,37 +4,36 @@
 
 `mise bootstrap packages apply` installs these apps from the `[bootstrap.packages]` declarations in `config/dot_config/mise/config.macos.toml`.
 
-| Name               | Description                               |
-| ------------------ | ----------------------------------------- |
-| AeroSpace          | Tiling window manager, kept as a fallback |
-| Alt-Tab            | Windows-style window switcher             |
-| azooKey            | Japanese input method                     |
-| balenaEtcher       | USB flash tool                            |
-| BetterDisplay      | Display management                        |
-| BetterTouchTool    | Input device customization                |
-| ChatGPT            | OpenAI desktop client                     |
-| Claude             | Anthropic desktop client                  |
-| Clipy              | Clipboard manager                         |
-| CodexBar           | Menu bar usage monitor for agents         |
-| Discord            | Chat                                      |
-| draw.io            | Diagram editor                            |
-| Ghostty            | Terminal emulator                         |
-| Hammerspoon        | macOS automation                          |
-| Homerow            | Keyboard-driven mouse replacement         |
-| Inkscape           | Vector graphics editor                    |
-| iTerm2             | Terminal emulator                         |
-| Karabiner-Elements | Keyboard customization                    |
-| KeyCastr           | Keystroke visualizer                      |
-| MacTeX (no GUI)    | LaTeX distribution                        |
-| Notion             | Notes and knowledge base                  |
-| Obsidian           | Markdown knowledge base                   |
-| Ollama             | Local LLM runtime                         |
-| OrbStack           | Docker containers and Linux VMs           |
-| Raycast            | Launcher                                  |
-| Rift               | Tiling window manager                     |
-| Visual Studio Code | Code editor                               |
-| WezTerm            | Terminal emulator                         |
-| XQuartz            | X11 for macOS                             |
+| Name               | Description                       |
+| ------------------ | --------------------------------- |
+| Alt-Tab            | Windows-style window switcher     |
+| azooKey            | Japanese input method             |
+| balenaEtcher       | USB flash tool                    |
+| BetterDisplay      | Display management                |
+| BetterTouchTool    | Input device customization        |
+| ChatGPT            | OpenAI desktop client             |
+| Claude             | Anthropic desktop client          |
+| Clipy              | Clipboard manager                 |
+| CodexBar           | Menu bar usage monitor for agents |
+| Discord            | Chat                              |
+| draw.io            | Diagram editor                    |
+| Ghostty            | Terminal emulator                 |
+| Hammerspoon        | macOS automation                  |
+| Homerow            | Keyboard-driven mouse replacement |
+| Inkscape           | Vector graphics editor            |
+| iTerm2             | Terminal emulator                 |
+| Karabiner-Elements | Keyboard customization            |
+| KeyCastr           | Keystroke visualizer              |
+| MacTeX (no GUI)    | LaTeX distribution                |
+| Notion             | Notes and knowledge base          |
+| Obsidian           | Markdown knowledge base           |
+| Ollama             | Local LLM runtime                 |
+| OrbStack           | Docker containers and Linux VMs   |
+| Raycast            | Launcher                          |
+| Rift               | Tiling window manager             |
+| Visual Studio Code | Code editor                       |
+| WezTerm            | Terminal emulator                 |
+| XQuartz            | X11 for macOS                     |
 
 ## App Settings
 
@@ -69,19 +68,15 @@ macOS's own preferences that were changed from the defaults (Dock, Finder, keybo
 
   `changes` skips date values and app-state keys, and marks values that cannot be declared (binary data, dates inside a value) and removed keys as comments. Keys that macOS or apps changed in the background between the two commands show up too, so keep only the ones that belong to the setting.
 
-## Window Managers
+## Window Manager
 
-See [doc/window_manager.md](window_manager.md) for the Rift and AeroSpace configuration and keyboard shortcuts. Rift is in use, and AeroSpace stays installed but turns its window management off at startup.
+See [doc/window_manager.md](window_manager.md) for Rift's configuration and keyboard shortcuts.
 
 ## Hammerspoon
 
 See [doc/hammerspoon.md](hammerspoon.md) for Hammerspoon configuration and URL schemes.
 
-Hammerspoon is used for features that the window managers (AeroSpace and Rift) cannot handle natively.
-
-Currently configured features:
-
-- Workspace HUD for AeroSpace and Rift via URL scheme (`hammerspoon://aerospace-workspace?ws=<num>`)
+- Workspace HUD for Rift via URL scheme (`hammerspoon://aerospace-workspace?ws=<num>`)
 - Return to the WezTerm window and pane from a coding agent notification (`hammerspoon://wezterm-capture` / `wezterm-focus`)
 
 ## Raycast
@@ -103,13 +98,11 @@ See [Raycast Script Commands](https://manual.raycast.com/script-commands) for th
 
 ### Available Scripts
 
-| Script                      | Description                             |
-| --------------------------- | --------------------------------------- |
-| `toggle_aerospace.sh`       | Toggle AeroSpace ON/OFF                 |
-| `toggle_aerospace_float.sh` | Make focused window floating            |
-| `new_chrome.sh`             | Open new Chrome window in current space |
-| `new_safari.sh`             | Open new Safari window in current space |
-| `new_wezterm.sh`            | Open new WezTerm window                 |
+| Script           | Description                             |
+| ---------------- | --------------------------------------- |
+| `new_chrome.sh`  | Open new Chrome window in current space |
+| `new_safari.sh`  | Open new Safari window in current space |
+| `new_wezterm.sh` | Open new WezTerm window                 |
 
 ## launchd
 
