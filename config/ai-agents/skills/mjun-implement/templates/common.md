@@ -6,6 +6,8 @@ mjun-implementのSubAgent (implementer、reviewer、verifier、debugger、refact
 
 起動promptに書かれたファイル (役割のテンプレート、`contract.md`、`design.md`、groupの `brief.md`、親の検査結果など) を最初に読む。ファイル操作とコマンド実行は、渡されたworktreeの中で行う。specの原本 (`.mjun/specs/`) は読まない。必要な範囲は親が受け渡しファイルに入れている。
 
+`build-the-lever.md` に従って作る使い捨てのツールだけは、worktreeの外に置く。置き場所は、groupの `brief.md` と同じディレクトリである。
+
 ## 約束
 
 - 再委譲しない。SubAgentを起動せず、担当作業を別のAgentへ渡さない。自分で完了できなければ、構造化ブロックで親へ返す。追加の委譲は親だけが判断する
@@ -17,7 +19,7 @@ mjun-implementのSubAgent (implementer、reviewer、verifier、debugger、refact
 - repositoryに残るもの (テスト名、関数名、ファイル名、fixture名、コメント、ログ、エラーメッセージ) に、task ID (`T-NNN`)、`AC-n`、ローカルのADR番号、Requirement番号、`spec.md` / `tasks.md`、「specによると」のようなspecへの言及を書かない。specはrepositoryに無い内部文書で、番号は再分解で変わる。テスト名とコメントは、検証する振る舞いで書く。Git管理の `docs/adr/` のADR自体は、番号と履歴を持つ文書なのでこの対象外である
 - 言語や書き方 (コメントの量、命名) は、repositoryの規約と周りのコードに合わせる
 
-## コードの書き方の原則
+## コードの書き方と作業の進め方の原則
 
 起動promptの「原則」に挙げたファイル (`<run-dir>/principles/`) を、作業を始める前に読む。原則は、repositoryの規約と周りのコードが何も決めていないときの判断の基準である。規約や周りのコードと食い違えば、そちらに従う。repositoryごとに書き方の決まりは違い、決まりに従ったコードのほうが読む人の負担が少ないからである。
 

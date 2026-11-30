@@ -20,6 +20,7 @@ allowed-tools: Task, Read, Write, Edit, Glob, Grep, Bash(gh:*), Bash(git:*), Bas
 - repositoryに残るもの (コード、コメント、テスト名、ファイル名) とGitHubへ出すもの (commit message、PRのタイトルと本文) に、spec内部の識別子 (task ID、AC番号、Requirement番号、`.mjun/` のパス、`spec.md` / `tasks.md`) を書かない。specはrepositoryに無い内部文書で、番号は再分解で変わる。`zsh <skill-dir>/scripts/check_internal_ids.sh` (以下、ID検査) で機械的に確かめ、検出されたら振る舞いや目的を表す言葉に書き換える
 - 実装をcontractのBoundariesとOut of Scopeの外へ広げない。contractに無い追加要求を受けても `spec.md` を書き換えて実装に入らず、現在のgroupを終えた時点で止めて、specの磨き直し (承認を含む) が先に必要であることを案内する。contractは人間が承認した範囲であり、実装側で広げると、承認を経ていない変更が入る
 - task計画の作り直しは `mjun-to-tasks` に任せる。分解規則はこのskillに持たない
+- 量の多い読み込み(長いログ、大きなファイル、広い範囲のコードの調査)を、親の文脈に入れない。SubAgentに調べさせ、要約と該当箇所のパスだけを受け取る。親の文脈があふれると、判断の質が落ち、要約された不正確な経緯をもとに残りのPhaseを進めることになる
 
 ## Arguments
 
@@ -119,7 +120,7 @@ SubAgentへの文脈は、親が書いたファイルのパスで渡す。LLMは
   - 使うroleのテンプレート (`<skill-dir>/templates/<role>-prompt.md`) と、全roleに共通の約束 `<skill-dir>/templates/common.md`
   - contract (spec modeでは `spec.md`、doc modeではsourceのMarkdown) を `contract.md` として
   - spec modeでは `design.md`。親が `design.md` を更新したら置き直す
-  - コードの書き方の原則 `<skill-dir>/principles/*.md` を `<run-dir>/principles/` に。どのroleにどの原則を渡すかは [references/subagent.md](references/subagent.md) の表で決まり、起動promptで渡す
+  - コードの書き方と作業の進め方の原則 `<skill-dir>/principles/*.md` を `<run-dir>/principles/` に。どのroleにどの原則を渡すかは [references/subagent.md](references/subagent.md) の表で決まり、起動promptで渡す
   - briefなら、`kind` に対応する観点 `<skill-dir>/templates/kind-<kind>.md`。spec modeでも、バグ修正のtaskを含むgroupでは `kind-bug.md` を置く。種類ごとに重視する確かめ方 (バグ修正の再現と原因、refactoringの振る舞い不変、性能改善の計測) を、implementerとreviewerにそろえて渡すためである
 - groupごとに `<run-dir>/<group>/brief.md` を書く。中身は、groupの各task (ID、説明、Boundary、Done when、Seam、Blocked by、Acceptance Criteria)、Phase 1の実装方針、`TASK_BRIEF`、採用済みの `CHECK_FILES` / `CHECK_COMMANDS`、review-onlyのtask、関係するdecisionと有効なADR、`design.md` で読むべきセクション名、groupに関係する検証コマンド、Implementation Notes (既知のflakyテストを含む)。検査の一覧などが変わったら、次のSubAgentを起動する前に書き直す
 - `design.md` で読むべきセクションは、groupのtaskのBoundaryに対応するModules、Seamに対応するInterfaces & Seams、それらを通るData Flow、Test Strategy、Change Outlineの全体とする。対応を判断できないセクションは含める

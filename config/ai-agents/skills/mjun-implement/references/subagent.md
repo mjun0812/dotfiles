@@ -25,7 +25,7 @@ reviewerとverifierは、implementerより上位のmodelにする。implementer�
 
 ## roleごとの原則
 
-コードの書き方の原則は `principles/` に1原則1ファイルで置き、roleごとに次の原則だけを渡す。roleの仕事に関係しない原則まで読ませると、判断の材料が増えるだけで、そのroleの作業は良くならないからである。原則は、cursor/pluginsのpstack (MIT License) のprincipleを元にしている。
+コードの書き方と作業の進め方の原則は `principles/` に1原則1ファイルで置き、roleごとに次の原則だけを渡す。roleの仕事に関係しない原則まで読ませると、判断の材料が増えるだけで、そのroleの作業は良くならないからである。原則は、cursor/pluginsのpstack(MIT License)のprincipleを元にしている。
 
 | 原則                                          | implementer | reviewer | refactorer | verifier | debugger |
 | --------------------------------------------- | ----------- | -------- | ---------- | -------- | -------- |
@@ -43,6 +43,13 @@ reviewerとverifierは、implementerより上位のmodelにする。implementer�
 | `test-behavior-not-implementation.md`         | ○           | ○        |            |          |          |
 | `fix-root-causes.md`                          | ○           | ○        |            |          | ○        |
 | `comments-explain-why.md`                     | ○           | ○        | ○          |          |          |
+| `attack-the-premise.md`                       | ○           |          |            |          | ○        |
+| `build-the-lever.md`                          | ○           |          | ○          |          |          |
+| `prove-it-works.md`                           | ○           |          |            | ○        |          |
+| `encode-lessons-in-structure.md`              | ○           | ○        |            |          |          |
+| `explain-the-number.md`                       | ○           | ○        |            |          |          |
+
+`explain-the-number.md` は、種類の観点 `kind-perf.md` を置いたgroupでだけ渡す。計測値を扱わない作業には関係しないからである。
 
 ## 指定できない環境
 

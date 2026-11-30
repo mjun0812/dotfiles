@@ -29,8 +29,9 @@ Agent-ownedの条件にも当たる場合はHuman-ownedを優先する。人間�
 
 分類に必要な事実が足りず、まだ誰にも決められない論点。証拠を集めてから、Agent-ownedかHuman-ownedへ分類し直す。
 
-| 不足しているもの         | 解消手段                                    |
-| ------------------------ | ------------------------------------------- |
-| 外部仕様・外部事実       | 一次資料の調査 ([research.md](research.md)) |
-| UI・状態・ロジックの実物 | 試作 ([prototyping.md](prototyping.md))     |
-| 現行codeでの実現可能性   | 最小実装 ([prototyping.md](prototyping.md)) |
+| 不足しているもの               | 解消手段                                             |
+| ------------------------------ | ---------------------------------------------------- |
+| 外部仕様・外部事実             | 一次資料の調査 ([research.md](research.md))          |
+| UI・状態・ロジックの実物       | 試作 ([prototyping.md](prototyping.md))              |
+| 前例の無いUIの操作や構造の判断 | 2〜3案の試作の比較([prototyping.md](prototyping.md)) |
+| 現行codeでの実現可能性         | 最小実装 ([prototyping.md](prototyping.md))          |

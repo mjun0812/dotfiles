@@ -61,6 +61,7 @@ contractを作成・更新する前に、`spec.md` のfrontmatterを `approval: 
 
 - `.mjun/steering/`、関連コード、用語集、ADRを読み、原因、変更箇所、既存パターンを押さえる。specの用語は用語集の定義に揃える。定義を変えたい場合と、有効なADRと矛盾する要求はHuman-owned decisionにする
 - specを [references/spec-template.md](references/spec-template.md) のcontract構成と比べ、欠けたセクション、曖昧な記述、実装者が調べ直すことになる箇所をgapとして挙げる。取り込んだIssueコメントの合意事項も反映する
+- 広い範囲のコードの調査や長い資料の読み込みは、SubAgentに任せて、要約と `file:line` だけを受け取る。調査の出力で会話の文脈があふれると、後のPhaseの判断の質が落ちる
 - 対象以外のactiveなspecとの境界の重なりと依存は、source-resolution.mdの「spec間の依存と境界」に従って扱う
 - スコープ外の問題は本文に混ぜず、Out of Scopeへの記載と別spec化の提案に回す
 - Requirementsが10件を超える、または `design.md` のModulesが4つ以上に及ぶ見込みなら、独立したPRにできる単位への分割をHuman-owned decisionとして提案する。1本のspecが大きいと、taskをどう切っても実装が長時間になる。分割したspecどうしはDependenciesの `spec: <slug>` で結ぶ
