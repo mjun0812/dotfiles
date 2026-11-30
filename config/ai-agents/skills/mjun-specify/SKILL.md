@@ -98,12 +98,15 @@ spec reviewの指摘を、機械的に見つかる欠けではなく判断の誤
 2. **Requirement ↔ ACの対応**: 各Requirementの振る舞いごとに、それを観察するACがあるか (対応表は会話内に持ち、specへは書かない)。件数や回数を問うRequirementのACは、存在ではなく件数で確かめる形にする
 3. **Evidenceの中身**: `## Decisions` のEvidence (`file:line`、引用、件数) が主張を支えるかを、読み直しか再実行で確かめる (パスと行の実在は4-3のscriptが見る)。contractとdesignに書いた外部の固有名 (環境変数名、URL、package名、CLI option) は一次資料で綴りを確かめ、確かめられなければEvidence-blockedとしてPhase 3へ戻す。ここで誤った綴りは、実装者がそのまま写す
 4. **ACのbaseline**: 既存のコマンドで確認できるACは現在のtreeで実行する。新規・変更する振る舞いのACが変更前から通るなら、要求した差分を観察できていないので、差分を捉える形に書き直す。回帰防止のACと、完了済みtaskの意味を保つACは、変更前に通っていても残す。Boundaries外の既存の失敗で成り立たないAC (repository全体のlint成功など) は、観察範囲を変更箇所へ絞る
+5. **designとACの対応**: `design.md` のData Flowでmodule境界をまたぐ箇所ごとに、それを確かめるACがあるか。ACの観測する公開interfaceが、Interfaces & Seamsに挙がっているか。Modulesの新設と変更が、specのOwnsに収まっているか
 
-#### 4-3. task planのdraft
+#### 4-3. task planのdraftと形式の確認
 
-`mjun-to-tasks` を `--draft` 付きで呼び、調査済みの文脈 (requirements、boundary、変更対象の見当) を渡して、`.mjun/specs/<slug>/tasks.draft.md` にtask planのdraftを作らせる。承認前に作る理由は2つある。判断シートにtaskの件数を載せるためと、どのtaskにも載らない約束 (mjun-to-tasksが未カバーとして報告するspec・designの欠落) を承認前に直すためである。未カバーが報告されたら、spec・designを直してdraftを作り直す。draftはレビューしない。taskの切り方の誤りは、実装中に再分解の要求として現れ、そこで直せる。
+specのAcceptance Criteriaが24件を超えるか、既存の `tasks.md` があるときは、`mjun-to-tasks` を `--draft` 付きで呼ぶ。調査済みの文脈(requirements、boundary、変更対象の見当)を渡して、`.mjun/specs/<slug>/tasks.draft.md` にtask planのdraftを作らせる。承認前に作る理由は2つある。判断シートにtaskの分け方を載せるためと、どのtaskにも載らない約束(mjun-to-tasksが未カバーとして報告するspec・designの欠落)を承認前に直すためである。未カバーが報告されたら、spec・designを直してdraftを作り直す。draftはレビューしない。taskの切り方の誤りは、実装中に再分解の要求として現れ、そこで直せる。
 
-draftができたら、`zsh <skill-dir>/../mjun-to-tasks/scripts/check_spec_format.sh .mjun/specs/<slug> .mjun/specs/<slug>/tasks.draft.md` で形式を検査し、`spec.md` と `design.md` への指摘を直す (tentativeの指摘は4-1で解消しきれていないので、4-1へ戻る)。承認前のspecでは、scriptはEvidenceとChange Outlineのパスが実在するかと、依存先のspecがあるかも見る。spec reviewの時間を、機械的に見つかる崩れに使わないためである。
+それ以外のspecでは、draftを作らない。spec全体が1 taskになり、分け方の判断が無いからである。specとdesignの欠落は、4-2の5で確かめてある。
+
+どちらの場合も、`zsh <skill-dir>/../mjun-to-tasks/scripts/check_spec_format.sh .mjun/specs/<slug>` で形式を確かめ、`spec.md` と `design.md` への指摘を直す(tentativeの指摘は4-1で解消しきれていないので、4-1へ戻る)。draftを作ったときは、第2引数に `.mjun/specs/<slug>/tasks.draft.md` を渡す。承認前のspecでは、scriptはEvidenceとChange Outlineのパスが実在するかと、依存先のspecがあるかも見る。spec reviewの時間を、機械的に見つかる崩れに使わないためである。
 
 #### 4-4. spec review
 
@@ -146,7 +149,11 @@ specを、source・steering・ADR・用語集・他のactiveなspec・既存の�
 
 ### Phase 6: task分解
 
-`mjun-to-tasks` に、4-3で作ったdraft (`tasks.draft.md`) と調査済みの文脈 (requirements、boundary、変更対象の見当) を渡し、承認済みcontractの `tasks.md` を確定させる。draftの後に変わったspecとdesignの記述は、mjun-to-tasksが差分だけ反映する。`mjun-implement` は `tasks.md` が無いと着手しないので、単一task規模でも省かず、既存の `tasks.md` は最新contractで再分解する。承認は取らない。
+4-3でdraftを作らなかったspecは、`zsh <skill-dir>/../mjun-to-tasks/scripts/write_single_task.sh .mjun/specs/<slug>` で、spec全体を表す1 taskの `tasks.md` を書く。taskの各項目はspecとdesignからの写しなので、分解の判断は入らない。
+
+draftを作ったspecは、`mjun-to-tasks` に、4-3で作ったdraft(`tasks.draft.md`)と調査済みの文脈(requirements、boundary、変更対象の見当)を渡し、承認済みcontractの `tasks.md` を確定させる。draftの後に変わったspecとdesignの記述は、mjun-to-tasksが差分だけ反映する。既存の `tasks.md` は、最新のcontractで再分解する。
+
+`mjun-implement` は `tasks.md` が無いと着手しないので、どちらの場合も省かない。承認は取らない。
 
 ### Phase 7: Issueへの投影
 

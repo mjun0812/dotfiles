@@ -181,6 +181,23 @@ if [[ -f $tasks ]]; then
             findings+="$tasks:1: Blocked by が循環している (${members:-循環の位置は不明})"
         fi
     fi
+
+    # taskのAcceptance Criteriaはspecの文の写しにする。specの1件が、どれか1つのtaskにちょうど1回ある
+    findings+=$'\n'$(awk -v sf="$dir/spec.md" -v tf="$tasks" '
+        FILENAME == sf {
+            if (/^## /) sec = $0
+            else if (sec == "## Acceptance Criteria" && /^- \[[ x]\] /) { t = substr($0, 7); want[t]++; wl[t] = FNR }
+            next
+        }
+        /^## / { intask = ($0 ~ /^## T-[0-9][0-9][0-9]: ./); acsec = 0; next }
+        /^### / { acsec = (intask && $0 == "### Acceptance Criteria"); next }
+        acsec && /^- \[[ x]\] / { t = substr($0, 7); got[t]++; if (!(t in gl)) gl[t] = FNR }
+        END {
+            for (t in want) if (got[t] != want[t])
+                print tf ":1: " sf ":" wl[t] " のAcceptance Criterionが、taskに " (got[t] + 0) " 回ある (ちょうど " want[t] " 回にする)"
+            for (t in got) if (!(t in want))
+                print tf ":" gl[t] ": taskのAcceptance Criterionが、specに無い文になっている (specの文をそのまま写す)"
+        }' "$dir/spec.md" "$tasks" | sort)$'\n'
 fi
 
 result=$(print -r -- "$findings" | grep -v '^$' || true)
