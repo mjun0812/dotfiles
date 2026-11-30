@@ -65,6 +65,7 @@ def main() -> int:
         *check_expected_links(),
         *check_dangling_links(),
         *check_mise(),
+        *check_brew_cask_management(),
         *check_jafix(),
         *check_apm(),
         *check_codex_hooks(),
@@ -159,6 +160,26 @@ def check_mise() -> Iterator[str]:
     ).stdout.split()[0]
     if pinned and pinned[1] != current:
         yield f"[mise-version] mise {current} が install_mise.sh の固定版 {pinned[1]} と違う"
+
+
+def check_brew_cask_management() -> Iterator[str]:
+    """miseに宣言済みでHomebrewが管理しているcaskを探す。"""
+    if sys.platform != "darwin":
+        return
+
+    result = subprocess.run(
+        ["mise", "bootstrap", "packages", "status", "--json"],
+        cwd=HOME,
+        capture_output=True,
+        text=True,
+    )
+    if result.returncode != 0:
+        yield f"[brew-cask-status] 管理元を確認できない: {result.stderr.strip()}"
+        return
+
+    for cask in json.loads(result.stdout).get("brew-cask", {}).get("packages", []):
+        if cask["desired_state"] == "present" and cask.get("managed_by") == "homebrew":
+            yield f"[brew-cask-homebrew] {cask['package']} は Homebrew 管理"
 
 
 def check_jafix() -> Iterator[str]:
