@@ -4,6 +4,8 @@ import json
 import os
 import subprocess
 import sys
+from concurrent.futures import Future, ThreadPoolExecutor
+from time import monotonic
 from typing import Any
 
 URI = "ui://dotfiles-statusline/footer"
@@ -23,28 +25,42 @@ FIVE_HOUR_COLOR = "#e990a9"
 MODE_COLOR = "#c8a9ee"
 # Codex trims ordinary spaces at the edges of text nodes, including bar padding.
 BRAILLE = "\N{BRAILLE PATTERN BLANK}⣀⣄⣤⣦⣶⣷⣿"
+GIT_REFRESH_SECONDS = 2
 Leaf = str | dict[str, object]
 
 
-def _main() -> None:
+class _MethodNotFound(Exception):
+    pass
+
+
+def _main(git_branch: "_GitBranchCache") -> None:
     for line in sys.stdin.buffer:
         reply: dict[str, object] = {"jsonrpc": "2.0", "id": None}
         try:
             request = json.loads(line)
-            if "id" not in request:
+            if not isinstance(request, dict) or not isinstance(
+                method := request.get("method"), str
+            ):
+                reply["error"] = {"code": -32600, "message": "Invalid Request"}
+            elif "id" not in request:
                 continue
-            reply["id"] = request["id"]
-            reply["result"] = _respond(request["method"], request.get("params", {}))
-        except json.JSONDecodeError:
+            else:
+                reply["id"] = request["id"]
+                reply["result"] = _respond(
+                    method, request.get("params", {}), git_branch
+                )
+        except (json.JSONDecodeError, UnicodeDecodeError):
             reply["error"] = {"code": -32700, "message": "Parse error"}
-        except KeyError:
+        except _MethodNotFound:
             reply["error"] = {"code": -32601, "message": "Method not found"}
-        except (TypeError, ValueError, AttributeError):
+        except (AttributeError, KeyError, OverflowError, TypeError, ValueError):
             reply["error"] = {"code": -32602, "message": "Invalid parameters"}
         print(json.dumps(reply), flush=True)
 
 
-def _respond(method: str, params: dict[str, Any]) -> dict[str, object]:
+def _respond(
+    method: str, params: dict[str, Any], git_branch: "_GitBranchCache"
+) -> dict[str, object]:
     if method == "initialize":
         return {
             "protocolVersion": "2025-06-18",
@@ -76,14 +92,14 @@ def _respond(method: str, params: dict[str, Any]) -> dict[str, object]:
                 {
                     "uri": URI,
                     "mimeType": "application/json",
-                    "text": json.dumps(_render(state), ensure_ascii=False),
+                    "text": json.dumps(_render(state, git_branch), ensure_ascii=False),
                 }
             ]
         }
-    raise KeyError(method)
+    raise _MethodNotFound(method)
 
 
-def _render(state: dict[str, Any]) -> dict[str, object]:
+def _render(state: dict[str, Any], git_branch: "_GitBranchCache") -> dict[str, object]:
     thread = state.get("thread", {})
     model = thread.get("model", {})
     model_label = model.get("display_name", "Codex")
@@ -117,7 +133,7 @@ def _render(state: dict[str, Any]) -> dict[str, object]:
 
     if cwd := thread.get("workspace", {}).get("cwd"):
         groups.append(_colored(f" {_short_path(cwd)}", MUTED_COLOR))
-        if branch := _git_branch(cwd):
+        if branch := git_branch.get(cwd):
             groups.append(_colored(f" {branch}", MUTED_COLOR))
 
     if permissions := thread.get("permissions"):
@@ -200,7 +216,37 @@ def _short_path(path: str, max_len: int = 30) -> str:
     return tail or path
 
 
-def _git_branch(cwd: str) -> str | None:
+class _GitBranchCache:
+    def __init__(self, executor: ThreadPoolExecutor) -> None:
+        self._executor = executor
+        self._cwd: str | None = None
+        self._branch: str | None = None
+        self._refresh_at = 0.0
+        self._pending: tuple[str, Future[str | None]] | None = None
+
+    def get(self, cwd: str) -> str | None:
+        if cwd != self._cwd:
+            self._cwd = cwd
+            self._branch = None
+            self._refresh_at = 0.0
+
+        now = monotonic()
+        if self._pending is not None:
+            pending_cwd, future = self._pending
+            if not future.done():
+                return self._branch
+            self._pending = None
+            # A thread switch can leave a lookup running for the previous workspace.
+            if pending_cwd == cwd:
+                self._branch = future.result()
+
+        if now >= self._refresh_at:
+            self._pending = (cwd, self._executor.submit(_read_git_branch, cwd))
+            self._refresh_at = now + GIT_REFRESH_SECONDS
+        return self._branch
+
+
+def _read_git_branch(cwd: str) -> str | None:
     try:
         for args in (
             ("symbolic-ref", "-q", "--short", "HEAD"),
@@ -210,7 +256,9 @@ def _git_branch(cwd: str) -> str | None:
                 ["git", *args],
                 cwd=cwd,
                 capture_output=True,
-                text=True,
+                # Git permits ref names containing bytes that are not valid UTF-8.
+                encoding="utf-8",
+                errors="replace",
                 timeout=0.25,
                 check=False,
             )
@@ -218,10 +266,11 @@ def _git_branch(cwd: str) -> str | None:
                 return result.stdout.strip()
             if result.returncode != 1:
                 break
-    except (subprocess.SubprocessError, OSError):
+    except (OSError, subprocess.TimeoutExpired):
         pass
     return None
 
 
 if __name__ == "__main__":
-    _main()
+    with ThreadPoolExecutor(max_workers=1) as executor:
+        _main(_GitBranchCache(executor))
