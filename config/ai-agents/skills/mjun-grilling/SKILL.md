@@ -21,9 +21,8 @@ description: >-
 事実がそろって初めて、質問は判断の問いになる。論点に関係する範囲で次を調べる。
 
 - コードベース、既存の規約、ドキュメント
-- `.mjun/steering/`
 - 用語集 `CONTEXT.md` (repo直下にあればそれ、無ければ `.mjun/CONTEXT.md`)
-- ADR (置き場所は [共通記録規則](../mjun-steering/references/glossary_and_adr.md#置き場所の決め方) で決まる `docs/adr/` か `.mjun/steering/adr/`)
+- ADR (置き場所は [共通記録規則](../mjun-specify/references/glossary_and_adr.md#置き場所の決め方) で決まる `docs/adr/` か `.mjun/adr/`)
 - 対象specの `design.md` の `## Decisions`
 
 superseded / deprecatedのADRと `Status: tentative` のdecisionは確定した規約ではないので、前提にしない。用語の衝突や有効なADRとの矛盾が見つかれば、それ自体を質問の論点にする。

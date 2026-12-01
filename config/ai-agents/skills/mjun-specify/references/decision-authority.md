@@ -8,7 +8,7 @@ specを磨く過程で現れる各論点を、誰が決めるかで3種類に分
 
 ## Agent-owned
 
-根拠 (コード、steering、repository内のprior art、公式仕様、既存architecture) から答えがほぼ一意に決まり、public behaviorを変えず、contract内部で局所的に覆せる論点。Agentが調べて自分で決める。
+根拠 (コード、repository内のprior art、公式仕様、既存architecture) から答えがほぼ一意に決まり、public behaviorを変えず、contract内部で局所的に覆せる論点。Agentが調べて自分で決める。
 
 各論点は1つずつ、次の順で決める。まとめて即断すると、論点ごとの根拠と反論を検討しないまま確定してしまう。
 
@@ -21,7 +21,7 @@ specを磨く過程で現れる各論点を、誰が決めるかで3種類に分
 
 ## Human-owned
 
-決め方によって、利用者や他の担い手から見える結果が変わる論点、または根拠からは決まらない論点。Product behavior、Domain semantics、Scope、Public contract、Boundary ownership、UX上のtrade-offがこれに当たる。技術的には、複数案に明確な優劣が無いもの、高コストで覆しにくいもの、steeringとユーザー要求が衝突するものも含む。
+決め方によって、利用者や他の担い手から見える結果が変わる論点、または根拠からは決まらない論点。Product behavior、Domain semantics、Scope、Public contract、Boundary ownership、UX上のtrade-offがこれに当たる。技術的には、複数案に明確な優劣が無いもの、高コストで覆しにくいもの、既存の規約やADRとユーザー要求が衝突するものも含む。
 
 Agent-ownedの条件にも当たる場合はHuman-ownedを優先する。人間に聞くときは推奨案と理由を添える。互いに依存しない論点は1回の質問にまとめる。
 

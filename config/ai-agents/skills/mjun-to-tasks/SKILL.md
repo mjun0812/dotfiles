@@ -77,7 +77,7 @@ mjun-implementがこの形式を読んでキューとresume先にするので、
 
 ## 手順
 
-1. source解決で対象specを確定し、`spec.md` と `design.md` を読む。ADR (`docs/adr/` か `.mjun/steering/adr/` のうち、置き場所として決まっているほう) があれば、[共通記録規則](../mjun-steering/references/glossary_and_adr.md) に従って有効なものを読む。`Status: tentative` のdecisionと、superseded / deprecatedのADRは、確定した設計制約として扱わない
+1. source解決で対象specを確定し、`spec.md` と `design.md` を読む。ADR (`docs/adr/` か `.mjun/adr/` のうち、置き場所として決まっているほう) があれば、[共通記録規則](../mjun-specify/references/glossary_and_adr.md) に従って有効なものを読む。`Status: tentative` のdecisionと、superseded / deprecatedのADRは、確定した設計制約として扱わない
 2. specのAcceptance Criteriaが24件以下で、既存の `tasks.md` が無ければ、`write_single_task.sh` で1 taskの `tasks.md` を書き、手順4の形式の確認へ進む。`--draft` のときは、書き込み先として `tasks.draft.md` を渡す。それ以外は、分解規則に従ってtask一覧のdraftを作り、依存順に並べる。承認前に作ったdraftを渡された場合は、差分だけを反映する
 3. **coverage検査**: spec・designの約束がどのtaskからも漏れず、各ACの担当が1つに決まっていることを確かめる。次の対応表を内部で作り、未カバーと重複をdraftの修正で解消する。修正と再検査は最大2周とし、対応表は `tasks.md` に書かない
    - specのAcceptance Criteria 1件ごと → それを含むtaskがちょうど1つある。これは手順4のscriptが、写した文の一致で確かめる

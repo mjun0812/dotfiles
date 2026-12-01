@@ -22,8 +22,8 @@ specの実体は常に `.mjun/specs/<slug>/` のLocal specで、GitHub Issueは�
 
 ## 共通の前提
 
-- specの中で閉じる判断は `design.md` の `## Decisions` に書く。ADRにするかどうかと書式は [用語集とADR](../mjun-steering/references/glossary_and_adr.md) に従う
-- 用語集とADRの置き場所は、[置き場所の決め方](../mjun-steering/references/glossary_and_adr.md#置き場所の決め方) で決まる (用語集はrepo直下の `CONTEXT.md` か `.mjun/CONTEXT.md`)。未決定のまま書く必要が出たら、Phase 3のHuman-ownedの質問とまとめて聞く
+- specの中で閉じる判断は `design.md` の `## Decisions` に書く。ADRにするかどうかと書式は [用語集とADR](references/glossary_and_adr.md) に従う
+- 用語集とADRの置き場所は、[置き場所の決め方](references/glossary_and_adr.md#置き場所の決め方) で決まる (用語集はrepo直下の `CONTEXT.md` か `.mjun/CONTEXT.md`)。未決定のまま書く必要が出たら、Phase 3のHuman-ownedの質問とまとめて聞く
 - 選択肢のある確認はAskUserQuestionで行い、使えない環境では同じ選択肢をテキストで示す
 - `gh repo view` が失敗するrepositoryはGitHub remoteが無いものとして扱い、PRやIssue作成の選択肢を出さない
 - 出力言語はsourceまたは依頼の言語に合わせる
@@ -60,7 +60,7 @@ contractを作成・更新する前に、`spec.md` のfrontmatterを `approval: 
 
 目的は、現在のspecと「実装者が追加調査なしで着手できる状態」との差 (gap) を洗い出し、誰が決める論点かを分けることである。
 
-- `.mjun/steering/`、関連コード、用語集、ADRを読み、原因、変更箇所、既存パターンを押さえる。specの用語は用語集の定義に揃える。定義を変えたい場合と、有効なADRと矛盾する要求はHuman-owned decisionにする
+- 関連コード、用語集、ADRを読み、原因、変更箇所、既存パターンを押さえる。specの用語は用語集の定義に揃える。定義を変えたい場合と、有効なADRと矛盾する要求はHuman-owned decisionにする
 - 広い範囲のコードの調査や長い資料の読み込みは、SubAgentに任せて、要約と `file:line` だけを受け取る。調査の出力で会話の文脈があふれると、後のPhaseの判断の質が落ちる
 - specを [references/spec-template.md](references/spec-template.md) のcontract構成と比べ、欠けたセクション、曖昧な記述、実装者が調べ直すことになる箇所をgapとして挙げる。取り込んだIssueコメントの合意事項も反映する
 - 対象以外のactiveなspecとの境界の重なりと依存は、source-resolution.mdの「spec間の依存と境界」に従って扱う
@@ -110,7 +110,7 @@ specのAcceptance Criteriaが24件を超えるか、既存の `tasks.md` があ�
 
 #### 4-4. spec review
 
-specを、source・steering・ADR・用語集・他のactiveなspec・既存のコードと、書き手と別のcontextで照らし合わせる。書き手と同じcontextでは、自分の思い込みとの食い違いに気付けないからである。
+specを、source・ADR・用語集・他のactiveなspec・既存のコードと、書き手と別のcontextで照らし合わせる。書き手と同じcontextでは、自分の思い込みとの食い違いに気付けないからである。
 
 次のすべてに当たるspecでは、spec reviewを省く。小さく方針が明らかな変更では、食い違いの余地が小さく、レビューにかかる時間と承認までの待ちのほうが大きい。人間の決定はコードの事実と矛盾していないかを確かめる価値があり、永続データは実装後に気付いても戻せないので、どちらかがあれば省かない。
 

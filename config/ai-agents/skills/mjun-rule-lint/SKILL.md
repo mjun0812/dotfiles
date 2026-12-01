@@ -1,7 +1,7 @@
 ---
 name: mjun-rule-lint
 description: >-
-  CLAUDE.md・steering・ADR・レビュー指摘・会話などに文章で書かれたコード規約を、repositoryに含めないlocalのlint (`.mjun/lint/` のast-grep ruleとscript) に変換し、作成済みのlintを直したり消したりするSkill。
+  CLAUDE.md・ADR・レビュー指摘・会話などに文章で書かれたコード規約を、repositoryに含めないlocalのlint (`.mjun/lint/` のast-grep ruleとscript) に変換し、作成済みのlintを直したり消したりするSkill。
   ユーザーが「規約をlintにして」「何度も指摘していることを自動チェックにして」「このlintを直して」のように依頼したら使うこと。
   repositoryのlinter設定・git hook・CIにlintを足す依頼には使わない (通常の作業としてmjun-startが扱う)。
 allowed-tools: Read, Write, Edit, Glob, Grep, AskUserQuestion, Bash(ast-grep:*), Bash(sg:*), Bash(git:*), Bash(zsh:*), Bash(ls:*), Bash(cat:*), Bash(mkdir:*), Bash(mktemp:*), Bash(rm:*)
@@ -30,7 +30,7 @@ lintを実行するのはmjun系skillである。mjun-implementの検証コマ�
 
 ## 手順
 
-1. **規約を集める**: 依頼に出典があればそれを、無ければ `CLAUDE.md`、`AGENTS.md`、`.mjun/steering/`、ADR (`docs/adr/` と `.mjun/steering/adr/`)、READMEの規約節を読む。レビュー指摘からは、2回以上出たものだけを対象にする。1回の指摘をlintにすると、例外の多いlintが増えるからである。mjun-implementが貯めた指摘は、`zsh <skill-dir>/scripts/backlog.sh list <repo-root> 2` で、2回以上出たものを種類ごとに読める
+1. **規約を集める**: 依頼に出典があればそれを、無ければ `CLAUDE.md`、`AGENTS.md`、ADR (`docs/adr/` と `.mjun/adr/`)、READMEの規約節を読む。レビュー指摘からは、2回以上出たものだけを対象にする。1回の指摘をlintにすると、例外の多いlintが増えるからである。mjun-implementが貯めた指摘は、`zsh <skill-dir>/scripts/backlog.sh list <repo-root> 2` で、2回以上出たものを種類ごとに読める
 2. **規約ごとに判定する**
    - 完全: 規約の文面が対象とする書き方を、lintがすべて判定できる
    - 部分: 一部の書き方しか判定できない (名前による近似など)
@@ -39,7 +39,7 @@ lintを実行するのはmjun系skillである。mjun-implementの検証コマ�
 4. **作る**: ruleには `id`、`language`、`severity: error`、`message` (何が違反で、どう直すか)、`note` (出典の場所と、規約の要約1文) を書く。scriptは先頭のコメントに同じ内容を書く。出典は、lintを直すか消すかを後で判断する根拠になる
    - 規約が認める例外 (CLIの出力のための `print` など) は、ruleの `ignores` (ファイルのglob) かscriptの中の条件で除き、`note` か先頭のコメントに理由を書く。repositoryのコードに抑制のコメントは書かない。他の人のコードに、見えないlintのための注記が残るからである。規約が例外を決めていなければ、除く範囲をユーザーに確認する
 5. **確かめる**: 違反を含む例と正しい例を一時ファイルに書き、lintが前者だけを検出することを実行して確かめ、一時ファイルを消す。次にrepository全体へ1回実行し、既存の違反の件数を数える。既存の違反があれば、触ったファイルで直すことになるので、`severity: error` のままにするか、`warning` (報告だけで止めない) にするかをユーザーに選んでもらう
-6. **文書を更新する**: repositoryの文書 (`CLAUDE.md`、`AGENTS.md`、README、Git管理のADR) は変えない。localのlintは他の人には見えず、`.mjun/` のパスを書くと開けない参照が残るからである。localの文書 (`.mjun/steering/`、ローカルのADR) は、規約の文章を残したまま、lintの場所を添える。ローカルのADRには `Enforced by: .mjun/lint/rules/<id>.yml` の行を足す
+6. **文書を更新する**: repositoryの文書 (`CLAUDE.md`、`AGENTS.md`、README、Git管理のADR) は変えない。localのlintは他の人には見えず、`.mjun/` のパスを書くと開けない参照が残るからである。ローカルのADRは、規約の文章を残したまま、`Enforced by: .mjun/lint/rules/<id>.yml` の行を足してlintの場所を添える
 7. **報告する**: 規約ごとの表で示す。列は判定、lintのファイル、確かめた結果 (違反例を検出し、正しい例を検出しなかったか)、既存の違反の件数、選んだseverityである。部分の規約が拾わない範囲と、不可の規約とその理由も書く
 8. **候補を閉じる**: 貯めた指摘からlintを作ったとき、または作らないと決めたときは、`zsh <skill-dir>/scripts/backlog.sh close <repo-root> <key> <理由>` で閉じる。閉じないと、mjun-implementが完了のたびに同じ候補を知らせ続ける
 
