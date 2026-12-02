@@ -1,14 +1,14 @@
 theme = TokyoNight Night
-font-family = RobotoMonoJP
+font-family = RobotoMonoLineSeed
 font-size = 12
 adjust-cell-width = 0
 
 foreground = EAEAEA
 
 background = #000000
-background-blur = true
+background-blur = 30
 background-opacity = 0.7
-background-blur-radius = 30
+background-opacity-cells = true
 
 cursor-color = #4AA5F8
 cursor-style = block
