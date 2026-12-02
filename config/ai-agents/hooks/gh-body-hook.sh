@@ -3,7 +3,8 @@
 #   1. 他人が作成したIssueの本文を`gh issue edit --body / --body-file`で書き換える呼び出しを拒否する。
 #      本文は作成者の言葉なので、追記や提案はコメントで行わせる。題名・label・assigneeなどの変更と、
 #      bot (Renovateのdashboardなど) が作成したIssueは通す。作成者を確かめられないときは止めない。
-#   2. 本文にjafixをかけ、指摘があれば一度だけ止めて書き直させる。同じ本文で再実行したら通すので、誤検知でも先へ進める。
+#   2. 本文をjafix fixで直し、jafix checkで確認する。指摘が残った場合は一度止め、同じ本文で再実行したら通す。
+#      --body-fileの本文はファイルに書き戻す。--bodyの本文に自動修正がある場合は--body-fileで渡させる。
 #      本文の展開結果はhookから見えないため、`$(...)`や`--body-file -`で渡す本文は、ファイルに書いて--body-fileで渡させる。
 #      commitメッセージやひと言のコメントのような短い本文は検査しない。jafixが無い・失敗したときは止めない。
 
@@ -104,16 +105,24 @@ for body in $inline; do
 done
 ((dynamic)) && deny 'PR・Issueの本文は、`$(...)` や標準入力ではなく、.mdファイルに書いて --body-file で渡すこと。'
 
-findings=() bodies=()
+findings=() bodies=() inline_fix=0
 for target in $targets; do
     label=${target%%$'\t'*} file=${target#*$'\t'}
     (($(wc -c <"$file") >= min_bytes)) || continue
-    bodies+=("$(<"$file")")
-    # 本文のファイルがあるリポジトリのプロジェクト設定を使わず、共通設定だけで検査する
-    cp "$file" "$tmp/body.md"
+    # 本文のファイルがあるリポジトリのプロジェクト設定を使わず、共通設定だけで校正する
+    cp -- "$file" "$tmp/body.md" || continue
+    if jafix fix -- "$tmp/body.md" >/dev/null 2>&1 && ! cmp -s -- "$file" "$tmp/body.md"; then
+        if [[ $file == "$tmp"/inline*.md ]]; then
+            inline_fix=1
+        elif ! cp -- "$tmp/body.md" "$file" 2>/dev/null; then
+            cp -- "$file" "$tmp/body.md" || continue
+        fi
+    fi
+    bodies+=("$(<"$tmp/body.md")")
     out=$(jafix check --output-format json "$tmp/body.md" 2>/dev/null)
     findings+=("${(@f)$(jq -r --arg label "$label" '.findings[] | "\($label):\(.line):\(.column): [\(.rule_id)] \(.message | gsub("\n"; " "))"' <<<"$out" 2>/dev/null)}")
 done
+((inline_fix)) && deny 'jafixで自動修正できる箇所があります。本文を.mdファイルに書き、--body-fileで渡してください。'
 findings=(${findings:#})
 ((${#findings})) || exit 0
 

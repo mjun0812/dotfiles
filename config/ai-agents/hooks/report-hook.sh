@@ -1,6 +1,6 @@
 #!/usr/bin/env zsh
-# agentが編集したファイルのうち、今回変わった行にある、自動では直さない指摘をagentへ返すPostToolUse hook。
-#   - Markdown: jafixの指摘 (AIっぽい語、日本語の文章規則、空白など。ルールはconfig/dot_config/jafix/config.toml)
+# agentが編集したファイルのうち、今回変わった行を校正し、残った指摘をagentへ返すPostToolUse hook。
+#   - Markdown: jafix fixで直し、jafix checkで確認する (設定はconfig/dot_config/jafix/config.toml)。
 #   - シェルスクリプト: shellcheckの指摘と、Pythonなど他の言語のコードを`-c` / `-e`やheredocでべた書きした行。
 #     zshのscriptはshellcheckの対象外 (shellcheckはzshに対応しておらず、bashとして読ませると誤った指摘が出る)
 # 変わった行: gitで追跡中のファイルはHEADとの差分で追加・変更された行。追跡外・git管理外のファイルは全行。
@@ -30,8 +30,20 @@ for file in "${(@f)$("$DOTPATH/config/ai-agents/hooks/edited-files.sh")}"; do
         # .mjun/はmjun系skillのagent向けのLocal文書 (spec、tasks、brief)。tasksはspecのAcceptance Criteriaを文言のまま写し、
         # Boundaryのような決まった書式の行もあるので、言い換えを促す指摘を返さない。人が読む文章は判断シートやPRで別に見る
         [[ $file == */.mjun/* || ${file:A} == */.mjun/* ]] && continue
-        findings=("${(@f)$(jafix check --output-format json "$file" 2>/dev/null |
-            jq -r --arg file "$file" '.findings[] | "\(.line)\t\($file):\(.line):\(.column): [\(.rule_id)] \(.message | gsub("\n"; " "))"' 2>/dev/null)}")
+        found=$(
+            cd -- "${file:h}" || exit
+            target="./${file:t}"
+            diff_args=()
+            if git ls-files --error-unmatch -- "$target" >/dev/null 2>&1 &&
+                git rev-parse -q --verify HEAD >/dev/null; then
+                diff_args=(--diff)
+            fi
+            jafix fix "${diff_args[@]}" -- "$target" >/dev/null 2>&1
+            jafix check "${diff_args[@]}" --output-format json -- "$target" 2>/dev/null |
+                jq -r --arg file "$file" '.findings[] | "\($file):\(.line):\(.column): [\(.rule_id)] \(.message | gsub("\n"; " "))"' 2>/dev/null
+        )
+        [[ -n $found ]] && report+=("$found")
+        continue
         ;;
     *.sh | *.bash | *.zsh)
         read -r shebang <"$file"
