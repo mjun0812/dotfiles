@@ -8,9 +8,31 @@ preset-ai-words-ja = true
 # 箇条書きの「**見出し**: 説明」の形と、コロンで終わる文の後のリストやコードは使う
 no-ai-list-formatting = false
 no-ai-colon-continuation = false
-# 執筆時の指示やチャット応答の定型句が、本文に残っていないかを見る
+
+# 執筆時の指示、チャット応答の定型句、仮置きの文字が本文に残っていないかを見る
 yomiyasu-instruction-residue = true
 yomiyasu-chat-response = true
+yomiyasu-placeholder-residue = true
+# 前置き、言い直し、数の宣言、予告のような、中身のない文
+yomiyasu-meta-filler = true
+yomiyasu-summary-restatement = true
+yomiyasu-count-declaration = true
+yomiyasu-meta-intro = true
+yomiyasu-short-mochiron = true
+# 言い切らずにぼかす文末
+yomiyasu-say-hedge = true
+# AIが多用する言い回し、比喩語、意味の薄いカタカナ語
+yomiyasu-ai-phrase = true
+yomiyasu-slop-vocabulary = true
+yomiyasu-katakana-term = true
+# コピー調の書き方 (短文の連続、名詞の並べ止め、動詞の読点列挙)
+yomiyasu-fragment-run = true
+yomiyasu-cleft-list-ending = true
+yomiyasu-copy-comma-noun = true
+yomiyasu-bare-verb-chain = true
+# ダッシュで挟む挿入句と、ダッシュで終える列挙。「用語 — 説明」の区切りには使うので、yomiyasu-dash-decorationは入れない
+yomiyasu-dash-insertion = true
+yomiyasu-dash-list-ending = true
 
 # 日本語の技術文書の規則
 preset-ja-technical-writing = true
