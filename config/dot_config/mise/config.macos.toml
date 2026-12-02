@@ -58,7 +58,8 @@ tree-sitter = "latest"
 "brew-cask:keycastr" = "latest"
 "brew-cask:ollama-app" = "latest"
 "brew-cask:visual-studio-code" = "latest"
-"brew-cask:mjun0812/roboto-mono-jp/font-roboto-mono-jp" = "latest"
+"brew-cask:mjun0812/tap/font-roboto-mono-jp" = "latest"
+"brew-cask:mjun0812/tap/bookmarkbridge" = "latest"
 "brew-cask:clipy" = "latest"
 "brew-cask:ghostty" = "latest"
 "brew-cask:balenaetcher" = "latest"
@@ -79,7 +80,7 @@ tree-sitter = "latest"
 
 [bootstrap.brew.taps]
 "acsandmann/tap" = "https://github.com/acsandmann/homebrew-tap.git"
-"mjun0812/roboto-mono-jp" = "https://github.com/mjun0812/homebrew-roboto-mono-jp.git"
+"mjun0812/tap" = "https://github.com/mjun0812/homebrew-tap.git"
 
 [bootstrap.services.rift]
 scope = "user"
