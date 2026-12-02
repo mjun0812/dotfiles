@@ -9,7 +9,7 @@
 ## Phase 3.2: ADRと整理
 
 1. ADRを書く。対象は、spec modeの `design.md` の `## Decisions` で `ADR: 要作成` の判断と、どのmodeでも実装中に生じた、[ADRにする基準](../../mjun-specify/references/glossary_and_adr.md#adrにする基準) の3条件を満たす判断である。置き場は [置き場所の決め方](../../mjun-specify/references/glossary_and_adr.md#置き場所の決め方) に従い、Git管理なら作業中のworktreeの `docs/adr/`、ローカルならメインrepositoryの `.mjun/adr/` とする。未決定のまま実装中に新しく3条件を満たす判断が生じたら、ADRを書かずに、その案をPhase 5で示して置き場所を聞く。既存ADRを覆すなら旧ADRに `Status: superseded by ADR-NNNN` を足す。spec modeでは、`design.md` (メインrepositoryの絶対パス) の `ADR:` 行を書いたADRの番号に置き換える。contractを変える判断なら、先にspecへ戻して再承認を得る。ADRを観察するAcceptance Criteriaは、Phase 3.3で確かめる。Phase 3.3の差し戻しで新たに3条件を満たす判断が生じたら、検証をやり直す前に同じように書く
-2. 整理するかを決める。reviewerの `NOTES` が1件以上あれば手順3へ進む。無ければRun Logの `feature:` 行に `refactor=SKIPPED` を残してPhase 3.3へ進む。briefを起点にした場合 (バグ修正、refactoring、性能改善) は、`NOTES` があっても整理を省いて `refactor=SKIPPED` を残し、`NOTES` はPhase 5の報告とPR本文に回す。どれも変更を必要な範囲に留めることを重視する作業で、整理の変更を足すと、確かめた範囲の外に差分が広がるからである
+2. 整理するかを決める。reviewerの `NOTES` に、構造を変える指摘(task間の重複、呼び出し元が1つだけのwrapper、同じ処理の重複のように、読み手の負担を減らすもの)が1件以上あれば手順3へ進む。書式、名前、コメントの言い回しのような書き方だけの `NOTES` では、refactorerとreviewerを1周ずつ動かす時間に見合わないので整理を省く。省くときは、Run Logの `feature:` 行に `refactor=SKIPPED` を残し、`NOTES` をPhase 5のRefactorの行に見送ったものとして並べて、Phase 3.3へ進む。briefを起点にした場合(バグ修正、refactoring、性能改善)は、`NOTES` があっても整理を省いて `refactor=SKIPPED` を残し、`NOTES` はPhase 5の報告とPR本文に回す。どれも変更を必要な範囲に留めることを重視する作業で、整理の変更を足すと、確かめた範囲の外に差分が広がるからである
 3. refactorerを起動する。開始前に、worktreeのrootで全 `CHECK_FILES` の `shasum -a 256` を `<run-dir>/refactor/protected.sha256` へ書き出す。このpassでは、作成者によらず全検査ファイルを変更禁止とする (振る舞いを変えていないことを、検査の不変で示すため)。全taskの `NOTES`、全 `CHECK_COMMANDS` と `CHECK_FILES`、検証コマンドを `<run-dir>/refactor/brief.md` に書いて渡す
 4. `## Refactor Report` の `- STATUS:` をパースする。`SKIPPED` なら何もしない。`DONE` なら、Phase 3.3の手順1と同じコマンド一式を親が `run_checks.sh` (`<name>` は `refactor`) で実行する。失敗があれば、手順5の `REJECTED` と同じく整理を戻す。すべて通れば、`check_mechanical.sh <worktree> HEAD --protected <run-dir>/refactor/protected.sha256 --out <run-dir>/refactor/mechanical.md` (spec modeでは `--design` も) を実行し、通らなければ同じく整理を戻す。通れば、reviewerを `ROUND: refactor` で起動する。起動promptには親の検査結果 (`summary.md` のパス) と機械的な確認の結果 (`mechanical.md` のパス) を書く
 5. `APPROVED` なら `refactor:` 種別でcommitし、ID検査を `log HEAD~1..HEAD` で実行する (検出されたら `git commit --amend` で直す)。`REJECTED` なら、refactorerの `FILES_CHANGED` だけを `git checkout -- <files>` で戻す。失うのは整理だけで、taskのcommitには影響しない。再試行はしない。Run Logの `feature:` 行に `refactor=<DONE | SKIPPED | REJECTED>` を残す
@@ -19,7 +19,7 @@
 taskごとのレビューでは見えない、feature全体としての充足と整合を確かめる。検証コマンドの実行(手順1)と機械的な確認(手順5)は親が自分で行う。完了条件を実物で確かめる仕事(手順2)はverifierに任せる。手順3と4はSubAgentに調べさせてよいが、判定は親が結果に基づいて行う。
 
 1. TEST / LINT / BUILD全体と `SMOKE_COMMANDS`、全taskの `CHECK_COMMANDS` を `run_checks.sh` (`<name>` は `feature`)で実行する
-2. メインrepositoryに `.mjun/verify/README.md` が無ければ、verifierより先にverify-authorを新しく起動し、検証手順を作らせる。起動promptには、`<skill-dir>/../mjun-verify/SKILL.md` の絶対パスを読んで `--auto` で従うこと、作業ディレクトリをworktreeにすること、証拠の置き場所を `<repo-root>/.mjun/evidence/<branch-name>/` にすることを書く。worktreeの `.mjun` はメインrepositoryへのsymlinkなので、検証手順はメインrepositoryに残る。終わったら `git status --porcelain` が空であることを確かめ、空でなければ同じverify-authorに片付けさせる。作れなかったとき(build・起動ができない、手順を通しで動かせない)は、原因をPhase 5で示し、検証手順なしで続ける
+2. Phase 2でverify-authorを起動していれば、その完了を待ち、使ったworktreeを `git worktree remove --force <worktree-path>-verify` で消す。作れなかったとき(build・起動ができない、手順を通しで動かせない)は、原因をPhase 5で示し、検証手順なしで続ける
 
    次に、verifierを新しく起動し、完了条件を1件ずつ実物の操作で確かめさせる。implementerとして起動したSubAgentは使い回さない。実装した本人は、自分が作るつもりだったものを確かめるからである。`<run-dir>/feature/verify.md` に次を書いて渡す
    - 完了条件の一覧。spec modeではspecのAcceptance Criteria、doc modeではtaskキューのAcceptance Criteriaで、briefなら `完了条件` である
@@ -45,6 +45,8 @@ Run Logの `feature:` 行に `validation=<GO | MANUAL_VERIFY_REQUIRED | NO-GO>` 
 
 判定が `GO` か `MANUAL_VERIFY_REQUIRED` で、`.mjun/verify/README.md` があれば、親が今回の機能を機能マップへ足す。verifierが `PASS` とした完了条件のうちユーザーから見える振る舞いを、[機能ファイルの形](../../mjun-verify/templates/feature.md)で `.mjun/verify/features/<feature>.md` に書き、`features/README.md` の索引に足す。同じ機能のファイルが既にあれば、その小機能と操作を直す。書くのは、verifierが実際に行った操作、観察した結果、残した証拠だけである。
 
+判定の後、`zsh <skill-dir>/../mjun-rule-lint/scripts/backlog.sh list <repo-root> 2` に出力があれば、lint-authorを新しく起動し、完了を待たずにPhase 4へ進む。起動promptには、`<skill-dir>/../mjun-rule-lint/SKILL.md` の絶対パスを読んで `--auto` で従うことと、作業ディレクトリをメインrepositoryのrootにすることを書く。結果はPhase 5で合流させる。
+
 ## Phase 4: commitとPR作成・merge (git-commit / github-pr-create に連結)
 
 作業ディレクトリをworktreeの絶対パスに切り替えて行う。commit messageやPR本文に、`.mjun/` 配下のパス、内部spec文書、spec内部の識別子を含めない。外へ見せるspecの参照はGitHub Issue番号だけである。選ばれたところまでだけを行う。選ばれていないmergeやpushは、ユーザーが判断を保留したものを勝手に進めることになる。
@@ -57,7 +59,7 @@ Run Logの `feature:` 行に `validation=<GO | MANUAL_VERIFY_REQUIRED | NO-GO>` 
    - Run Logの `feature:` 行に `base-sync=<CLEAN | FIXED | CONFLICT>` を足す
 3. branch全体にID検査を `diff <base-branch>` と `log <base-branch>..HEAD` で実行する。コードの検出は直して `git-commit` skillでcommitし、commit messageの検出は該当commitを書き直す (pushしていないcommitに限る。push済みなら報告に残す)
 4. `--no-pr`: ここで終え、Phase 5へ進む。base branchへのmergeはしない
-5. `--merge`: メインrepositoryのworking treeが `<base-branch>` をcheckoutしていて未commit変更が無いことを確かめ、そこで `git merge --ff-only <branch-name>` を実行する。条件を満たさない、またはfast-forwardできなければmergeせず、worktreeとbranchを残して報告する。pushはしない。Phase 5へ進む
+5. `--merge`: lint-authorが動いていれば、先に完了を待つ。lint-authorはメインrepositoryのworking treeで既存の違反を数えるので、mergeで動かすとぶつかるからである。次に、メインrepositoryのworking treeが `<base-branch>` をcheckoutしていて未commit変更が無いことを確かめ、そこで `git merge --ff-only <branch-name>` を実行する。条件を満たさない、またはfast-forwardできなければmergeせず、worktreeとbranchを残して報告する。pushはしない。Phase 5へ進む
 6. `--pr`: `github-pr-create` skillでPRを作る。push、PRのタイトルと本文、PR作成は連結先skillが行うので、手順を再実装しない
    - Phase 1で決めた出力言語を `language` として渡す
    - verifierが `.mjun/evidence/<branch-name>/` に残した画像があれば、パスと、画像ごとのシナリオ(`(目視)` なら人間の確かめる点)を渡し、検証結果の節に添付させる。verifierの `PASS` のコマンドと出力は、PR本文の検証の根拠として渡す
@@ -67,7 +69,7 @@ Run Logの `feature:` 行に `validation=<GO | MANUAL_VERIFY_REQUIRED | NO-GO>` 
 
 ## Phase 5: 結果の表示
 
-結果を示す前に、`zsh <skill-dir>/../mjun-rule-lint/scripts/backlog.sh list <repo-root> 2` に出力があれば、lint-authorを新しく起動し、レビューで2回以上出た書き方の指摘をlintにさせる。起動promptには、`<skill-dir>/../mjun-rule-lint/SKILL.md` の絶対パスを読んで `--auto` で従うことと、作業ディレクトリをメインrepositoryのrootにすることを書く。`PARTIAL` でも行う。
+結果を示す前に、lint-authorを起動していれば、その完了を待つ。`PARTIAL` でPhase 3.3を通らなかったときは、Phase 3.3の末尾と同じ条件・起動promptで、ここでlint-authorを起動して完了を待つ。
 
 結果は、次の形を埋めたものとして示す。見出し、項目の名前と順序はこのままにし、値の無い項目は「なし」と書く。各項目に書く内容は、形の後の一覧に従う。
 
@@ -96,7 +98,7 @@ Run Logの `feature:` 行に `validation=<GO | MANUAL_VERIFY_REQUIRED | NO-GO>` 
 各項目に書く内容は、次のとおりである。
 
 - Outcome: `COMPLETE` / `PARTIAL`
-- Source: Issue番号とタイトル / specパス
+- Source: Issue番号とタイトル / specパス / briefパス。briefが `kind: feature` なら、briefの `## 決めたこと` を1行ずつ添える。人間はここで、agentが決めたことを確かめる
 - Branch: 作成したbranch名
 - PR: PRのURL。`--no-pr` なら「PRなし。成果はbranch `<name>` にある」、`--merge` なら「PRなし。`<base-branch>` へfast-forward merge済み」、`PARTIAL` なら「未作成。完了taskのcommitはbranch `<name>` にある」
 - 変更概要: ファイル数、追加/削除行数 (`git diff --stat <base>..HEAD`)
@@ -125,5 +127,6 @@ Run Logの `feature:` 行に `validation=<GO | MANUAL_VERIFY_REQUIRED | NO-GO>` 
 - PR作成の失敗、`--merge` でmergeできなかった、Phase 4の再同期でconflictした、または再検査が収束しなかった: worktreeとlocal branchを残して報告する (手で直す余地を残す)
 - `PARTIAL`: task隔離の後にworktreeがcleanなら、この実行で新規作成したworktreeだけを削除してlocal branchは残す。resumeで採用した既存worktreeは残す。変更の所有を特定できずcleanにできなければ、worktreeとbranchを残して警告する
 - Phase 2〜5の途中でエラーやユーザーの中止により中断: この実行で新規作成したworktreeを削除し、commitがあればbranchを残してその旨を報告し、commitが無ければbranchも削除する。resumeで採用した既存worktreeとbranchは削除しない。ユーザーが再開を前提に一時停止を指示したなら、worktreeとbranchを残す。未commitの検査 (doneに達していないtaskのもの) は削除で失われ、resumeではPhase 3.0からやり直す
+- Phase 2で作ったverify-author用のworktree(`<worktree-path>-verify`)が残っていれば、どの場合も `git worktree remove --force` で消す
 - `COMPLETE` なら `<run-dir>` を削除する。それ以外は残す (resumeで成功済みのコマンドの記録を再利用できる)。`.mjun/evidence/<branch-name>/` は、どの場合も削除しない
 - 片付けに失敗したら、ユーザーに警告する

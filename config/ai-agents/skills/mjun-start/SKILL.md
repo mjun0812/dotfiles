@@ -1,7 +1,7 @@
 ---
 name: mjun-start
 description: >-
-  開発作業の依頼を、軽微な修正・バグ修正・refactoring・性能改善・新規機能のどれかに振り分け、種類に合った重さの流れで進めるSkill。
+  開発作業の依頼を、軽微な修正・バグ修正・refactoring・性能改善・小さな新機能・新規機能のどれかに振り分け、種類に合った重さの流れで進めるSkill。
   ユーザーが「これを直して」「この不具合を修正して」「ここを整理して」「遅いので速くして」「この機能を足して」のように作業を依頼したときや、
   mjun-specify・mjun-implementから前提に合わない依頼を渡されたときに使うこと。
 allowed-tools: Read, Write, Edit, Glob, Grep, AskUserQuestion, Bash(git:*), Bash(gh:*), Bash(zsh:*), Bash(ls:*), Bash(cat:*), Bash(mkdir:*), Skill(mjun-specify), Skill(mjun-implement), Skill(git-commit), Skill(github-pr-create)
@@ -15,19 +15,21 @@ allowed-tools: Read, Write, Edit, Glob, Grep, AskUserQuestion, Bash(git:*), Bash
 
 ## 作業の種類
 
-| 種類        | 当てはまる依頼                                                                                                            | 重視すること                                                              | 進め方                                                                                                                                         |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| 軽微        | 振る舞いを変えない、または変化が自明で人間の判断が要らない変更。局所的で、完了条件が自明 (typo、文言、設定値、小さな整理) | 速さ、既存を壊さないこと                                                  | このskillの中で直す ([references/minor.md](references/minor.md))                                                                               |
-| バグ修正    | 既存の振る舞いが、文書・コード・テストで決まっている期待から外れている                                                    | 原因の特定、再現、再発防止                                                | briefを書き、mjun-implementのdoc modeへ渡す ([references/bugfix.md](references/bugfix.md))                                                     |
-| refactoring | 振る舞いを変えずに構造を変える。1つのtaskに収まるもの                                                                     | 振る舞いを変えないこと                                                    | briefを書き、mjun-implementのdoc modeへ渡す ([references/refactoring.md](references/refactoring.md))                                           |
-| 性能改善    | 計測できる遅さや重さを減らす                                                                                              | 計測で確かめること                                                        | 目標値と計測方法を決めて変更前の値を測り、briefを書いてmjun-implementのdoc modeへ渡す ([references/performance.md](references/performance.md)) |
-| 新規機能    | 新しい振る舞いを足す、または期待する振る舞い自体を変える。1つのtaskに収まらない広範囲のrefactoringもここに入れる          | 人間が決めるべきことを決め、設計を整え、Acceptance Criteriaを網羅すること | mjun-specifyへ渡す。承認のときに選ばれれば、mjun-specifyが続けてmjun-implementを呼ぶ                                                           |
+| 種類         | 当てはまる依頼                                                                                                                                               | 重視すること                                                              | 進め方                                                                                                                                         |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| 軽微         | 振る舞いを変えない、または変化が自明で人間の判断が要らない変更。局所的で、完了条件が自明 (typo、文言、設定値、小さな整理)                                    | 速さ、既存を壊さないこと                                                  | このskillの中で直す ([references/minor.md](references/minor.md))                                                                               |
+| バグ修正     | 既存の振る舞いが、文書・コード・テストで決まっている期待から外れている                                                                                       | 原因の特定、再現、再発防止                                                | briefを書き、mjun-implementのdoc modeへ渡す ([references/bugfix.md](references/bugfix.md))                                                     |
+| refactoring  | 振る舞いを変えずに構造を変える。1つのtaskに収まるもの                                                                                                        | 振る舞いを変えないこと                                                    | briefを書き、mjun-implementのdoc modeへ渡す ([references/refactoring.md](references/refactoring.md))                                           |
+| 性能改善     | 計測できる遅さや重さを減らす                                                                                                                                 | 計測で確かめること                                                        | 目標値と計測方法を決めて変更前の値を測り、briefを書いてmjun-implementのdoc modeへ渡す ([references/performance.md](references/performance.md)) |
+| 小さな新機能 | 新しい振る舞いを足すが、変えるmoduleが1つで、永続化するデータの形式と既存の公開された振る舞いを変えず、調べても人間が決めるべき分岐が残らないもの            | 速さと、agentが決めたことを後から確かめられること                         | briefを書き、mjun-implementのdoc modeへ渡す([references/feature.md](references/feature.md))                                                    |
+| 新規機能     | 新しい振る舞いを足すもののうち小さな新機能の条件を外れるもの、または期待する振る舞い自体を変えるもの。1つのtaskに収まらない広範囲のrefactoringもここに入れる | 人間が決めるべきことを決め、設計を整え、Acceptance Criteriaを網羅すること | mjun-specifyへ渡す。承認のときに選ばれれば、mjun-specifyが続けてmjun-implementを呼ぶ                                                           |
 
-判断を誤りやすいのは次の4つである。
+判断を誤りやすいのは次の5つである。
 
 - 動作の誤りを直すものは、修正が1行でもバグ修正にする。再現テストを残すことが、バグ修正の品質を支えるからである
 - 「正しい動作」が文書、コード、テストのどれでも決まっていない不具合は、バグではなく仕様の判断なので、新規機能にする
 - refactoringが1つのtaskに収まるかは、[mjun-implementの分解規則](../mjun-implement/references/task-planning.md#分解規則) の大きさの基準で判断する
+- 小さな新機能は、[条件](references/feature.md#条件)を1つでも外れたら新規機能にする。永続化するデータの形式を変える変更は、実装後に気付いても既存のデータを戻せないので、規模が小さくても新規機能にする
 - 複数の種類を含む依頼は、分けられるなら分けて順に進める。分けられなければ重いほうの種類で扱う
 
 ## 進め方
@@ -41,7 +43,7 @@ allowed-tools: Read, Write, Edit, Glob, Grep, AskUserQuestion, Bash(git:*), Bash
 
 ## brief
 
-バグ修正、refactoring、性能改善では、依頼から集めた事実をbriefに書き、mjun-implementへ渡す。briefは、implementerとreviewerが従う成功の定義になる。形式は [references/brief.md](references/brief.md) に従い、`.mjun/briefs/<slug>.md` に置く (slugはタイトルの英語kebab-case。既存のファイルと重なれば末尾に `-2` を付ける)。作業を終えた後も残し、mjun-implementがRun Logを追記する。
+バグ修正、refactoring、性能改善、小さな新機能では、依頼から集めた事実をbriefに書き、mjun-implementへ渡す。briefは、implementerとreviewerが従う成功の定義になる。形式は [references/brief.md](references/brief.md)に従い、`.mjun/briefs/<slug>.md` に置く(slugはタイトルの英語kebab-case。既存のファイルと重なれば末尾に `-2` を付ける)。作業を終えた後も残し、mjun-implementがRun Logを追記する。
 
 mjun-implementは、Skill toolで `mjun-implement .mjun/briefs/<slug>.md <どこまで進めるかのflag>` の形で呼ぶ。
 
@@ -52,7 +54,8 @@ mjun-implementは、Skill toolで `mjun-implement .mjun/briefs/<slug>.md <どこ
 - 軽微のつもりが、振る舞いの誤りを直していると分かった → バグ修正
 - 軽微・refactoring・性能改善のつもりが、振る舞いを変える必要があると分かった → 新規機能
 - バグの「正しい動作」が決まっていない、または変えるべきだと分かった → 新規機能
-- refactoringが1つのtaskに収まらないと分かった → 新規機能 (mjun-specifyでtaskに分ける)
+- refactoringが1つのtaskに収まらないと分かった → 新規機能(specで範囲を決め、mjun-implementがtaskに分ける)
+- 小さな新機能として進めたところ、条件を外れると分かった(人間の決めるべき分岐を見つけた、永続化するデータの形式を変える必要が出たなど) → 新規機能
 - mjun-implementが、contractと現実の矛盾 (debuggerの `RETURN_TO_SPEC`) やbriefの不足で止まった → 新規機能。briefと止まった理由を素材として渡す
 
 新規機能へ切り替えるときも、確認を取らずにmjun-specifyへ渡す。人間が決めるべき点は、specifyが聞く。
