@@ -58,7 +58,6 @@
 
 # ------------------------------------------------------------------------------
 # AI agent: 設定ファイル
-# AGENTS_global.mdはCodexとGeminiが同じファイルを読む。Claude CodeとOpenCodeは専用のファイルを読む
 # ------------------------------------------------------------------------------
 # 共通
 "~/.apm/apm.yml" = "~/.dotfiles/config/ai-agents/apm.yml"
@@ -76,7 +75,7 @@
 "~/.claude-pstack/rules/pstack-models.md" = "~/.dotfiles/config/ai-agents/claude-pstack/pstack-models.md"
 
 # Codex
-"~/.codex/AGENTS.md" = "~/.dotfiles/config/ai-agents/AGENTS_global.md"
+"~/.codex/AGENTS.md" = "~/.dotfiles/config/ai-agents/codex/AGENTS.md"
 "~/.codex/hooks.json" = "~/.dotfiles/config/ai-agents/codex/hooks.json"
 "~/.codex/rules/manual-approval.rules" = "~/.dotfiles/config/ai-agents/codex/rules/manual-approval.rules"
 "~/.codex-bare/hooks.json" = "~/.dotfiles/config/ai-agents/codex-bare/hooks.json"
@@ -85,7 +84,7 @@
 "~/.codex-pstack/rules/manual-approval.rules" = "~/.dotfiles/config/ai-agents/codex/rules/manual-approval.rules"
 
 # Gemini
-"~/.gemini/GEMINI.md" = "~/.dotfiles/config/ai-agents/AGENTS_global.md"
+"~/.gemini/GEMINI.md" = "~/.dotfiles/config/ai-agents/gemini/GEMINI.md"
 
 # OpenCode
 "~/.config/opencode/AGENTS.md" = "~/.dotfiles/config/ai-agents/opencode/AGENTS.md"

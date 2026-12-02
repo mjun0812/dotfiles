@@ -2,6 +2,7 @@
 # 例としてわざと規則に反する文を含む。symlinkを解決した実体のパスで比べるので、~/.claude/CLAUDE.mdなどのsymlink経由で渡しても外れる。
 exclude = [
     "config/ai-agents/claude/CLAUDE.md",
-    "config/ai-agents/AGENTS_global.md",
+    "config/ai-agents/codex/AGENTS.md",
+    "config/ai-agents/gemini/GEMINI.md",
     "config/ai-agents/opencode/AGENTS.md",
 ]
