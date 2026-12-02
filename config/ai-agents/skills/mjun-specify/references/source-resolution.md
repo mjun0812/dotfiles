@@ -8,12 +8,12 @@ specの実体は常に `.mjun/specs/<slug>/` である。GitHub Issueは取り�
 
 ```text
 取り込み: Issue → .mjun/specs/<slug>/ へspec化 (このskillだけが行う)
-作業:     spec作成・task分解・実装のどの段階でもLocalのspec文書とADRを読み書きする
+作業:     spec作成・実装のどの段階でもLocalのspec文書とADRを読み書きする
 投影:     承認後、判断シートとACを Issue本文 (作成者が自分でなければ投影コメント) へ反映 (Sourceを持つspecのみ)
 完了:     worktreeで実装 → PR (SourceがあればCloses #N)
 ```
 
-task分解に未取り込みのIssue番号が渡された場合は、中止してこのskillでの取り込みを案内する。実装 (`mjun-implement`) に渡された場合は、`mjun-start` が作業の種類を振り分ける。取り込む側は、Issueが直接実装できる品質かを判断しない (spec作りに当たらない依頼は、Phase 0の振り分けで `mjun-start` へ渡す)。
+実装(`mjun-implement`)に未取り込みのIssue番号が渡された場合は、`mjun-start` が作業の種類を振り分ける。取り込む側は、Issueが直接実装できる品質かを判断しない(spec作りに当たらない依頼は、Phase 0の振り分けで `mjun-start` へ渡す)。
 
 ## Local specの配置
 
@@ -21,7 +21,7 @@ task分解に未取り込みのIssue番号が渡された場合は、中止し�
 .mjun/specs/<slug>/
 ├── spec.md          # 必須。実装者が従うcontract (人間は判断シートで承認する)
 ├── design.md        # 必須。contract内の実装設計。承認前に書く
-├── tasks.md         # taskと実装状態。承認後に作り、単一taskでも持つ
+├── tasks.md         # taskと実装状態。mjun-implementが着手時に作り、単一taskでも持つ
 ├── prototype/       # artifact自体を一次資料として残す場合だけ
 └── research/        # 外部調査が発生した場合だけ
 ```

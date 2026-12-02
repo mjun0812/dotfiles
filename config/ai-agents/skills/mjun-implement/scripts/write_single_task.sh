@@ -3,17 +3,17 @@
 # タイトルとDone whenはspec.md、Boundaryはspec.mdのOwns、Seamはdesign.mdのInterfaces & Seamsから写し、
 # Acceptance Criteriaはspec.mdの文を変えずに写す。分解の判断は入らないので、書き換えによる食い違いが起きない。
 # usage:
-#   write_single_task.sh <spec-dir> [out-file]   # out-file省略時は<spec-dir>/tasks.md
+#   write_single_task.sh <spec-dir>   # <spec-dir>/tasks.md に書く
 # exit: 0 = 書いた、1 = このspecには使えない (理由をstderrに出す)、2 = 使い方の誤り
 set -euo pipefail
 
-(($# == 1 || $# == 2)) || {
-    print -u2 "usage: ${0:t} <spec-dir> [out-file]"
+(($# == 1)) || {
+    print -u2 "usage: ${0:t} <spec-dir>"
     exit 2
 }
 me=${0:t}
 dir=${1%/}
-out=${2:-$dir/tasks.md}
+out=$dir/tasks.md
 max=24
 
 refuse() {
@@ -24,7 +24,7 @@ refuse() {
 [[ -f $dir/spec.md ]] || refuse "$dir/spec.md が無い"
 [[ -f $dir/design.md ]] || refuse "$dir/design.md が無い"
 # 既存のtasks.mdには実装側の進捗とRun Logがあるので、上書きしない
-[[ ! -e $out ]] || refuse "$out が既にある (更新はmjun-to-tasksで行う)"
+[[ ! -e $out ]] || refuse "$out が既にある (更新はmjun-implementのtask計画の書き込み規則で行う)"
 
 # spec.mdの節の本文。見出しの次の行から、同じ深さ以上の次の見出しの前まで
 section() {
@@ -47,7 +47,7 @@ criteria=$(section "$dir/spec.md" "## Acceptance Criteria" | awk '
     { item = 0 }')
 count=$(print -r -- "$criteria" | grep -c '^- \[ \] ' || true)
 ((count >= 1)) || refuse "$dir/spec.md のAcceptance Criteriaに項目が無い"
-((count <= max)) || refuse "Acceptance Criteriaが ${count} 件で、${max} 件を超える (mjun-to-tasksで分ける)"
+((count <= max)) || refuse "Acceptance Criteriaが ${count} 件で、${max} 件を超える (mjun-implementのtask計画の分解規則で分ける)"
 
 boundary=$(section "$dir/spec.md" "### Owns" | awk '/^- / { printf "%s%s", sep, substr($0, 3); sep = ", " }')
 [[ -n $boundary ]] || boundary=$title

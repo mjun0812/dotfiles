@@ -13,6 +13,14 @@ allowed-tools: Read, Write, Edit, Glob, Grep, AskUserQuestion, Bash(ast-grep:*),
 
 lintを実行するのはmjun系skillである。mjun-implementの検証コマンドと、mjun-startの軽微な修正で回すlintが、`scripts/run_local_lint.sh` を通して実行する。対象は今回の作業で追加・変更したファイルだけなので、触っていないファイルにある既存の違反では作業は止まらない。触ったファイルに既存の違反があれば、そのファイルでは検出される。
 
+mjun-implementは、レビューで2回以上出た書き方の指摘があれば、実装の最後にこのskillを `--auto` で実行させてlintにする。
+
+## Arguments
+
+- `--auto` (任意): mjun-implementが実行させるときに付ける。`zsh <skill-dir>/scripts/backlog.sh list <repo-root> 2` が出す指摘だけを対象とし、ユーザーへは確認せずに作る。これまで確認していた2点は、次のとおり決める
+  - 手順4: 規約が例外を決めていなければ、除く範囲を推測せず、`severity: warning` で作る
+  - 手順5: repository全体の既存の違反が0件なら `severity: error`、1件以上なら `warning` にする
+
 ## 置き場所
 
 ```text

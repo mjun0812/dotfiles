@@ -4,15 +4,17 @@ mjun-implementが起動するSubAgentのmodelとeffortは、この表に従う�
 
 ## roleごとの指定
 
-| role        | Claude Code (`model` / `effort`) | Codex (`model` / `reasoning_effort`) |
-| ----------- | -------------------------------- | ------------------------------------ |
-| implementer | `sonnet` / `high`                | `gpt-6-luna` / `max`                 |
-| refactorer  | `sonnet` / `medium`              | `gpt-6-luna` / `xhigh`               |
-| verifier    | `opus` / `high`                  | `gpt-6.1-sol` / `high`               |
-| reviewer    | `opus` / `high`                  | `gpt-6.1-sol` / `high`               |
-| debugger    | `opus` / `xhigh`                 | `gpt-6.1-sol` / `xhigh`              |
+| role          | Claude Code (`model` / `effort`) | Codex (`model` / `reasoning_effort`) |
+| ------------- | -------------------------------- | ------------------------------------ |
+| implementer   | `sonnet` / `high`                | `gpt-6-luna` / `max`                 |
+| refactorer    | `sonnet` / `medium`              | `gpt-6-luna` / `xhigh`               |
+| verifier      | `opus` / `high`                  | `gpt-6.1-sol` / `high`               |
+| reviewer      | `opus` / `high`                  | `gpt-6.1-sol` / `high`               |
+| debugger      | `opus` / `xhigh`                 | `gpt-6.1-sol` / `xhigh`              |
+| verify-author | `opus` / `high`                  | `gpt-6.1-sol` / `high`               |
+| lint-author   | `sonnet` / `high`                | `gpt-6-luna` / `xhigh`               |
 
-reviewerとverifierは、implementerより上位のmodelにする。implementerを昇格させた場合も、これらをimplementerより下にしない。
+reviewerとverifierは、implementerより上位のmodelにする。verify-authorは、verifierと同じく実物を動かして確かめる仕事なので、verifierと同じmodelにする。implementerを昇格させた場合も、これらをimplementerより下にしない。
 
 ## implementerの昇格
 

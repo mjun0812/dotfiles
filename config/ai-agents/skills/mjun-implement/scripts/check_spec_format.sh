@@ -1,18 +1,18 @@
 #!/usr/bin/env zsh
-# Local spec (spec.md、design.md、tasks.md) の形式を検査する。mjun-implementやmjun-to-tasksが読む見出し・フィールド・語彙が崩れていないか、
+# Local spec (spec.md、design.md、tasks.md) の形式を検査する。mjun-implementが読む見出し・フィールド・語彙が崩れていないか、
 # taskの依存が実在して循環していないか、Acceptance Criteriaが多すぎるtaskや未解消のtentativeが無いかを見る。内容の妥当性は見ない。
 # 承認前 (approval: pending) のspecでは、design.mdのEvidenceとChange Outlineのパスが実在するか、依存先のspecがあるかも見る。
 # usage:
-#   check_spec_format.sh <spec-dir> [tasks-file]   # tasks-file省略時は<spec-dir>/tasks.md (無ければtaskの検査を省く)
+#   check_spec_format.sh <spec-dir>   # <spec-dir>/tasks.md が無ければtaskの検査を省く
 # exit: 0 = 問題なし、1 = 問題あり (各行が"<file>:<line>: <内容>")、2 = 使い方の誤り
 set -euo pipefail
 
-(($# == 1 || $# == 2)) || {
-    print -u2 "usage: ${0:t} <spec-dir> [tasks-file]"
+(($# == 1)) || {
+    print -u2 "usage: ${0:t} <spec-dir>"
     exit 2
 }
 dir=${1%/}
-tasks=${2:-$dir/tasks.md}
+tasks=$dir/tasks.md
 [[ -f $dir/spec.md ]] || {
     print -u2 "${0:t}: $dir/spec.md が無い"
     exit 2
@@ -131,7 +131,7 @@ if [[ -f $tasks ]]; then
             }
             if (!acseen) print f ":" tl ": " id " に ### Acceptance Criteria が無い"
             else if (ac == 0) print f ":" tl ": " id " のAcceptance Criteriaに \"- [ ] \" の項目が無い"
-            else if (ac > 24) print f ":" tl ": " id " のAcceptance Criteriaが " ac " 件で、24件を超える (mjun-to-tasksで分割する)"
+            else if (ac > 24) print f ":" tl ": " id " のAcceptance Criteriaが " ac " 件で、24件を超える (mjun-implementのtask計画の分解規則で分ける)"
             id = ""
         }
         /^## / {

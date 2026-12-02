@@ -35,7 +35,6 @@ Phase 5で人間に見せ、承認を取る1画面の要約。人間は `spec.md
 
 - <Revalidation Triggers、試作や最小実装で見つかった問題、`ADR: 要作成` の判断>
 
-- task: <件数>件 (<各taskのタイトルを読点区切り>)
 - 文書: `.mjun/specs/<slug>/spec.md`、`.mjun/specs/<slug>/design.md`
 ```
 
@@ -44,6 +43,5 @@ Phase 5で人間に見せ、承認を取る1画面の要約。人間は `spec.md
 - **agentが決めたこと**: `Owner: agent` のdecisionを省かずに1行ずつ並べる。人間は全文を読まないので、ここに無い決定は覆す機会が無い
 - **動作の例**: Requirementsのうち外から見える振る舞いを、代表的な入力と結果の組で示す。文章の要求より、例のほうが速く正誤を判断できる。UIの試作をした論点は、選ばれた案の画像のパスを置く
 - **人間の目で確かめること**: `design.md` のTest Strategyにある目視の確認シナリオと、コマンドで判定できないAcceptance Criteria。人間の作業になるので、承認の前に知らせる
-- **task**: taskを分けるspecでだけ書く。spec全体が1 taskになるspecでは、行ごと省く
 - 外から見える振る舞いを決めるRequirementとAcceptance Criteriaは、どれもシートのいずれかの項目で扱う。扱われないものがあれば、その振る舞いを人間が見ないまま承認することになるので、該当する項目へ足す
 - spec reviewの指摘を反映して変わった行には `(review)` を付ける

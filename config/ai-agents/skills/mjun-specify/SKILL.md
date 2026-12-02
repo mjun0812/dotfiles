@@ -5,7 +5,7 @@ description: >-
   調査で決まる論点はAgentが決め、人間の判断が必要な論点だけを確認して仕様を確定し、承認後にspecファイルを作成する。
   承認のときに選ばれれば、続けてmjun-implementで実装する。
   ユーザーが「specを作って」「仕様を作成して」のように依頼したら使うこと。
-allowed-tools: Task, Read, Write, Edit, Glob, Grep, AskUserQuestion, Bash(gh:*), Bash(git:*), Bash(mkdir:*), Bash(rm:*), Bash(cd:*), Bash(ls:*), Bash(cat:*), Bash(mktemp:*), Bash(open:*), Bash(zsh:*), WebSearch, WebFetch, Skill(exhtml), Skill(mjun-grilling), Skill(mjun-spec-review), Skill(mjun-to-tasks), Skill(mjun-start), Skill(github-issue-create), Skill(mjun-implement)
+allowed-tools: Task, Read, Write, Edit, Glob, Grep, AskUserQuestion, Bash(gh:*), Bash(git:*), Bash(mkdir:*), Bash(rm:*), Bash(cd:*), Bash(ls:*), Bash(cat:*), Bash(mktemp:*), Bash(open:*), Bash(zsh:*), WebSearch, WebFetch, Skill(exhtml), Skill(mjun-grilling), Skill(mjun-spec-review), Skill(mjun-start), Skill(github-issue-create), Skill(mjun-implement)
 ---
 
 # mjun-specify
@@ -100,13 +100,9 @@ spec reviewの指摘を、機械的に見つかる欠けではなく判断の誤
 4. **ACのbaseline**: 既存のコマンドで確認できるACは現在のtreeで実行する。新規・変更する振る舞いのACが変更前から通るなら、要求した差分を観察できていないので、差分を捉える形に書き直す。回帰防止のACと、完了済みtaskの意味を保つACは、変更前に通っていても残す。Boundaries外の既存の失敗で成り立たないAC (repository全体のlint成功など) は、観察範囲を変更箇所へ絞る
 5. **designとACの対応**: `design.md` のData Flowでmodule境界をまたぐ箇所ごとに、それを確かめるACがあるか。ACの観測する公開interfaceが、Interfaces & Seamsに挙がっているか。Modulesの新設と変更が、specのOwnsに収まっているか
 
-#### 4-3. task planのdraftと形式の確認
+#### 4-3. 形式の確認
 
-specのAcceptance Criteriaが24件を超えるか、既存の `tasks.md` があるときは、`mjun-to-tasks` を `--draft` 付きで呼ぶ。調査済みの文脈(requirements、boundary、変更対象の見当)を渡して、`.mjun/specs/<slug>/tasks.draft.md` にtask planのdraftを作らせる。承認前に作る理由は2つある。判断シートにtaskの分け方を載せるためと、どのtaskにも載らない約束(mjun-to-tasksが未カバーとして報告するspec・designの欠落)を承認前に直すためである。未カバーが報告されたら、spec・designを直してdraftを作り直す。draftはレビューしない。taskの切り方の誤りは、実装中に再分解の要求として現れ、そこで直せる。
-
-それ以外のspecでは、draftを作らない。spec全体が1 taskになり、分け方の判断が無いからである。specとdesignの欠落は、4-2の5で確かめてある。
-
-どちらの場合も、`zsh <skill-dir>/../mjun-to-tasks/scripts/check_spec_format.sh .mjun/specs/<slug>` で形式を確かめ、`spec.md` と `design.md` への指摘を直す(tentativeの指摘は4-1で解消しきれていないので、4-1へ戻る)。draftを作ったときは、第2引数に `.mjun/specs/<slug>/tasks.draft.md` を渡す。承認前のspecでは、scriptはEvidenceとChange Outlineのパスが実在するかと、依存先のspecがあるかも見る。spec reviewの時間を、機械的に見つかる崩れに使わないためである。
+`zsh <skill-dir>/../mjun-implement/scripts/check_spec_format.sh .mjun/specs/<slug>` で形式を確かめ、`spec.md` と `design.md` への指摘を直す(tentativeの指摘は4-1で解消しきれていないので、4-1へ戻る)。承認前のspecでは、scriptはEvidenceとChange Outlineのパスが実在するかと、依存先のspecがあるかも見る。spec reviewの時間を、機械的に見つかる崩れに使わないためである。taskへの分解は、承認後にmjun-implementが着手するときに行う。
 
 #### 4-4. spec review
 
@@ -147,30 +143,21 @@ specを、source・ADR・用語集・他のactiveなspec・既存のコードと
 - 使うのは「反映する」が選ばれたときの答えである。一度答えを得たら、再提示の回では聞き直さない
 - BoundariesのDependenciesにある `spec: <slug>` のspecが `status: active` なら、この質問を出さない。`mjun-implement` は、依存先の実装が終わるまで始めないからである
 
-### Phase 6: task分解
+### Phase 6: Issueへの投影
 
-4-3でdraftを作らなかったspecは、`zsh <skill-dir>/../mjun-to-tasks/scripts/write_single_task.sh .mjun/specs/<slug>` で、spec全体を表す1 taskの `tasks.md` を書く。taskの各項目はspecとdesignからの写しなので、分解の判断は入らない。
+`Source:` の無いspecで投影先Issueを作るかは、ユーザーへ質問せずに決める。作るのは、ユーザーが依頼や会話でIssueを求めたときと、複数人がIssueで作業を追っているrepositoryのときである。後者は、直近のIssueとPRに、認証ユーザーとbotを除いた作成者や担当者がいるかで見分ける。Issueは作業の経緯をほかの人が辿るための場所なので、読む相手のいないrepositoryで作っても使われないからである。どちらでもない場合とGitHub remoteが無い場合は、純LocalのままこのPhaseを終え、作らなかったことをPhase 7で伝える。Issueを作る場合は、起票を `github-issue-create` に任せる。それ以外は [references/issue-projection.md](references/issue-projection.md) に従ってIssueを作成・投影する。作成者が認証ユーザーでないIssueは、本文を書き換えず、投影コメントへ投影する。投影直前の確認でLocal specに無い内容を取り込むなら、承認していない内容になるので `approval: pending` へ戻してPhase 3へ戻る。
 
-draftを作ったspecは、`mjun-to-tasks` に、4-3で作ったdraft(`tasks.draft.md`)と調査済みの文脈(requirements、boundary、変更対象の見当)を渡し、承認済みcontractの `tasks.md` を確定させる。draftの後に変わったspecとdesignの記述は、mjun-to-tasksが差分だけ反映する。既存の `tasks.md` は、最新のcontractで再分解する。
+### Phase 7: 結果報告
 
-`mjun-implement` は `tasks.md` が無いと着手しないので、どちらの場合も省かない。承認は取らない。
-
-### Phase 7: Issueへの投影
-
-`Source:` の無いspecで投影先Issueを作るかは、ユーザーへ質問せずに決める。作るのは、ユーザーが依頼や会話でIssueを求めたときと、複数人がIssueで作業を追っているrepositoryのときである。後者は、直近のIssueとPRに、認証ユーザーとbotを除いた作成者や担当者がいるかで見分ける。Issueは作業の経緯をほかの人が辿るための場所なので、読む相手のいないrepositoryで作っても使われないからである。どちらでもない場合とGitHub remoteが無い場合は、純LocalのままこのPhaseを終え、作らなかったことをPhase 8で伝える。Issueを作る場合は、起票を `github-issue-create` に任せる。それ以外は [references/issue-projection.md](references/issue-projection.md) に従ってIssueを作成・投影する。作成者が認証ユーザーでないIssueは、本文を書き換えず、投影コメントへ投影する。投影直前の確認でLocal specに無い内容を取り込むなら、承認していない内容になるので `approval: pending` へ戻してPhase 3へ戻る。
-
-### Phase 8: 結果報告
-
-- **Spec**: Local specのパス。`Source:` があればIssue番号とURLも書く。Phase 7でIssueを作らないと決めたなら、その旨と理由を1行添える
+- **Spec**: Local specのパス。`Source:` があればIssue番号とURLも書く。Phase 6でIssueを作らないと決めたなら、その旨と理由を1行添える
 - **変更点サマリ**: 追加または変更したセクション
 - **Review**: spec reviewのVERDICTと、反映した指摘の件数 (決め直したdecisionがあればその見出し)。省いた場合はその旨と、当てはまった条件
 - **Decisions**: 4-1で解消したtentative (見出しと、証拠で昇格 / 人間の決定の別) と、`ADR: 要作成` のdecision。無ければ「なし」
-- **Tasks**: task一覧 (各taskのBoundary、AC数、Done whenと、分割候補の印)、または単一taskである旨。粒度が合わなければ `mjun-to-tasks` で再分解できる旨を添える
-- **次の一手**: Phase 9で実装へ進む場合は、続けて `mjun-implement` を実行することと、選ばれた届け方を1行で伝える。進まない場合は、`mjun-implement` の呼び出しを、そのままコピペできる1行の `text` コードブロックで示す(Codexでは `$mjun-implement`、Claude Codeでは `/mjun-implement`)。引数は `Source: #N` があれば実際のIssue番号、無ければ実際のLocal specディレクトリのパスとし、プレースホルダーを残さない。案内文はブロックの外に置く。Phase 5で質問を出さなかった場合は、その理由も添える。単一task規模の増分で `tasks.md` に `Implementation Branch:` が記録済みなら、そのbranchへ直接commitする選択肢も1行添える
+- **次の一手**: Phase 8で実装へ進む場合は、続けて `mjun-implement` を実行することと、選ばれた届け方を1行で伝える。進まない場合は、`mjun-implement` の呼び出しを、そのままコピペできる1行の `text` コードブロックで示す(Codexでは `$mjun-implement`、Claude Codeでは `/mjun-implement`)。引数は `Source: #N` があれば実際のIssue番号、無ければ実際のLocal specディレクトリのパスとし、プレースホルダーを残さない。案内文はブロックの外に置く。Phase 5で質問を出さなかった場合は、その理由も添える。単一task規模の増分で `tasks.md` に `Implementation Branch:` が記録済みなら、そのbranchへ直接commitする選択肢も1行添える
 
-### Phase 9: 実装への連結
+### Phase 8: 実装への連結
 
-Phase 5で実装を進めると選ばれていれば、Phase 8の報告に続けて、Skill toolで `mjun-implement <Local specのディレクトリ> <flag>` を呼ぶ。flagは、選ばれた届け方に対応する `--pr` / `--no-pr` / `--merge` である。承認の後に人間が決めることは残っていないので、確認を取らずに呼ぶ。
+Phase 5で実装を進めると選ばれていれば、Phase 7の報告に続けて、Skill toolで `mjun-implement <Local specのディレクトリ> <flag>` を呼ぶ。flagは、選ばれた届け方に対応する `--pr` / `--no-pr` / `--merge` である。承認の後に人間が決めることは残っていないので、確認を取らずに呼ぶ。
 
 実装が根拠にするのは、`.mjun/specs/<slug>/` のファイルである。この会話で調べた経緯のうち、ファイルに書いていないものは実装に持ち込まない。人間が承認したのは、判断シートとファイルの内容だけだからである。
 

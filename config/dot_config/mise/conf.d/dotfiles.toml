@@ -120,7 +120,6 @@
 "~/.agents/skills/mjun-spec-review" = "~/.dotfiles/config/ai-agents/skills/mjun-spec-review"
 "~/.agents/skills/mjun-specify" = "~/.dotfiles/config/ai-agents/skills/mjun-specify"
 "~/.agents/skills/mjun-start" = "~/.dotfiles/config/ai-agents/skills/mjun-start"
-"~/.agents/skills/mjun-to-tasks" = "~/.dotfiles/config/ai-agents/skills/mjun-to-tasks"
 "~/.agents/skills/mjun-verify" = "~/.dotfiles/config/ai-agents/skills/mjun-verify"
 
 # ~/.claude/skills
@@ -131,7 +130,6 @@
 "~/.claude/skills/mjun-spec-review" = "~/.dotfiles/config/ai-agents/skills/mjun-spec-review"
 "~/.claude/skills/mjun-specify" = "~/.dotfiles/config/ai-agents/skills/mjun-specify"
 "~/.claude/skills/mjun-start" = "~/.dotfiles/config/ai-agents/skills/mjun-start"
-"~/.claude/skills/mjun-to-tasks" = "~/.dotfiles/config/ai-agents/skills/mjun-to-tasks"
 "~/.claude/skills/mjun-verify" = "~/.dotfiles/config/ai-agents/skills/mjun-verify"
 
 # ~/.gemini/antigravity-cli/skills
@@ -142,7 +140,6 @@
 "~/.gemini/antigravity-cli/skills/mjun-spec-review" = "~/.dotfiles/config/ai-agents/skills/mjun-spec-review"
 "~/.gemini/antigravity-cli/skills/mjun-specify" = "~/.dotfiles/config/ai-agents/skills/mjun-specify"
 "~/.gemini/antigravity-cli/skills/mjun-start" = "~/.dotfiles/config/ai-agents/skills/mjun-start"
-"~/.gemini/antigravity-cli/skills/mjun-to-tasks" = "~/.dotfiles/config/ai-agents/skills/mjun-to-tasks"
 "~/.gemini/antigravity-cli/skills/mjun-verify" = "~/.dotfiles/config/ai-agents/skills/mjun-verify"
 
 # ------------------------------------------------------------------------------

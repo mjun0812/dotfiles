@@ -19,7 +19,9 @@
 taskごとのレビューでは見えない、feature全体としての充足と整合を確かめる。検証コマンドの実行(手順1)と機械的な確認(手順5)は親が自分で行う。完了条件を実物で確かめる仕事(手順2)はverifierに任せる。手順3と4はSubAgentに調べさせてよいが、判定は親が結果に基づいて行う。
 
 1. TEST / LINT / BUILD全体と `SMOKE_COMMANDS`、全taskの `CHECK_COMMANDS` を `run_checks.sh` (`<name>` は `feature`)で実行する
-2. verifierを新しく起動し、完了条件を1件ずつ実物の操作で確かめさせる。implementerとして起動したSubAgentは使い回さない。実装した本人は、自分が作るつもりだったものを確かめるからである。`<run-dir>/feature/verify.md` に次を書いて渡す
+2. メインrepositoryに `.mjun/verify/README.md` が無ければ、verifierより先にverify-authorを新しく起動し、検証手順を作らせる。起動promptには、`<skill-dir>/../mjun-verify/SKILL.md` の絶対パスを読んで `--auto` で従うこと、作業ディレクトリをworktreeにすること、証拠の置き場所を `<repo-root>/.mjun/evidence/<branch-name>/` にすることを書く。worktreeの `.mjun` はメインrepositoryへのsymlinkなので、検証手順はメインrepositoryに残る。終わったら `git status --porcelain` が空であることを確かめ、空でなければ同じverify-authorに片付けさせる。作れなかったとき(build・起動ができない、手順を通しで動かせない)は、原因をPhase 5で示し、検証手順なしで続ける
+
+   次に、verifierを新しく起動し、完了条件を1件ずつ実物の操作で確かめさせる。implementerとして起動したSubAgentは使い回さない。実装した本人は、自分が作るつもりだったものを確かめるからである。`<run-dir>/feature/verify.md` に次を書いて渡す
    - 完了条件の一覧。spec modeではspecのAcceptance Criteria、doc modeではtaskキューのAcceptance Criteriaで、briefなら `完了条件` である
    - `design.md` のTest Strategyにある実機の操作シナリオ。`(目視)` の印と、見本の画像のパスを含める
    - メインrepositoryに `.mjun/verify/README.md` があれば、そのパス。無ければ、無いことを書く
@@ -40,6 +42,8 @@ taskごとのレビューでは見えない、feature全体としての充足と
 
 Run Logの `feature:` 行に、verifierの判定ごとの件数を `verify=PASS <n>, FAIL <n>, INCONCLUSIVE <n>` として残す。
 Run Logの `feature:` 行に `validation=<GO | MANUAL_VERIFY_REQUIRED | NO-GO>` を残す。
+
+判定が `GO` か `MANUAL_VERIFY_REQUIRED` で、`.mjun/verify/README.md` があれば、親が今回の機能を機能マップへ足す。verifierが `PASS` とした完了条件のうちユーザーから見える振る舞いを、[機能ファイルの形](../../mjun-verify/templates/feature.md)で `.mjun/verify/features/<feature>.md` に書き、`features/README.md` の索引に足す。同じ機能のファイルが既にあれば、その小機能と操作を直す。書くのは、verifierが実際に行った操作、観察した結果、残した証拠だけである。
 
 ## Phase 4: commitとPR作成・merge (git-commit / github-pr-create に連結)
 
@@ -63,6 +67,8 @@ Run Logの `feature:` 行に `validation=<GO | MANUAL_VERIFY_REQUIRED | NO-GO>` 
 
 ## Phase 5: 結果の表示
 
+結果を示す前に、`zsh <skill-dir>/../mjun-rule-lint/scripts/backlog.sh list <repo-root> 2` に出力があれば、lint-authorを新しく起動し、レビューで2回以上出た書き方の指摘をlintにさせる。起動promptには、`<skill-dir>/../mjun-rule-lint/SKILL.md` の絶対パスを読んで `--auto` で従うことと、作業ディレクトリをメインrepositoryのrootにすることを書く。`PARTIAL` でも行う。
+
 - Outcome: `COMPLETE` / `PARTIAL`
 - Source: Issue番号とタイトル / specパス
 - Branch: 作成したbranch名
@@ -71,14 +77,14 @@ Run Logの `feature:` 行に `validation=<GO | MANUAL_VERIFY_REQUIRED | NO-GO>` 
 - task進捗: 完了task数と、resumeで飛ばした完了済みtask数
 - Checks: taskごとの検査数と結果。review-onlyのtaskがあれば、そのtask IDと自動検査で覆えなかった理由
 - AC coverage: verifierの判定ごとの件数(PASS / FAIL / INCONCLUSIVE)と、完了条件ごとの判定と証拠(コマンドと出力、または証拠のファイル)
-- Validation: Phase 3.3の判定(GO / MANUAL_VERIFY_REQUIRED。`PARTIAL` では「未実施」)。`INCONCLUSIVE` の完了条件は、verifierが確かめられなかった理由と、手動で確かめる手順を示す。`(目視)` のシナリオとreview-onlyのtaskは、人間が確かめることを1行ずつ、画像のパスと一緒に示す。`.mjun/verify/` が無かったrepositoryでは、`mjun-verify` で検証手順を作ると次回からverifierがそれを使えることを1行で知らせる
+- Validation: Phase 3.3の判定(GO / MANUAL_VERIFY_REQUIRED。`PARTIAL` では「未実施」)。`INCONCLUSIVE` の完了条件は、verifierが確かめられなかった理由と、手動で確かめる手順を示す。`(目視)` のシナリオとreview-onlyのtaskは、人間が確かめることを1行ずつ、画像のパスと一緒に示す。Phase 3.3で検証手順を作ったときはそのことを、作れなかったときは原因を1行で示す。機能マップへ書いた機能ファイルのパスも示す
 - Base sync: CLEAN / FIXED (修正内容) / CONFLICT (衝突ファイル) (`PARTIAL` では「未実施」)
 - Refactor: DONE / SKIPPED / REJECTED (`PARTIAL` では「未実施」) と、見送ったNOTES
 - Run Log: 周回数と差し戻しの要約 (`tasks.md` の `## Run Log` から)
 - Blocked Tasks: task IDとタイトル、直接原因、再開条件、これに依存して未実行のtask。無ければ「なし」
 - ADR: 書いたADRの番号。無ければ「なし」。置き場所が未決定で書かなかったADRの案があれば、その案
 - Follow-ups: 今回の範囲では扱わず、後で取り組む価値のあるもの。specのOut of Scopeのうち別の作業として検討すると書かれたものと、implementerの `CONCERNS` (範囲外の同じ誤りなど) を1行ずつ並べる。Out of Scopeのうち「やらない」と決めたもの (変えてはいけない振る舞いなど) と、reviewerの `NOTES` は含めない。`NOTES` はverdictに影響させなかった指摘で、PRレビューで扱う前提だからである (見送ったものはRefactorの行に出る)。無ければ「なし」
-- Lint candidates: `zsh <skill-dir>/../mjun-rule-lint/scripts/backlog.sh list <repo-root> 2` の出力。レビューで2回以上出た書き方の指摘で、まだlintにしていないものである。1行ずつ並べ、`mjun-rule-lint` でlintにできることを添える。ここではlintを作らず、作るかも聞かない。作るには、既存の違反の扱いと除く範囲をユーザーに決めてもらう必要がある。ここで聞くと、届けるまでの流れが止まる。出力が無ければ「なし」
+- Lint: lint-authorが作ったlint(ruleかscriptのパス、severity、出典の規約)と、lintにしなかった候補とその理由。lint-authorを起動しなかったときは「なし」
 - modelやeffortを指定できなかった場合は、その旨
 
 結果を示した後、書かなかったADRの案があれば、置き場所をGit管理かローカルから選んでもらい、選ばれた場所に書く。Git管理を選ばれたら、作業branchとは別のcommitになるので、その届け方も同じ確認で聞く。案が無ければ、聞かずに終える。Follow-upsは報告に並べるだけにし、Issueにするかは聞かない。

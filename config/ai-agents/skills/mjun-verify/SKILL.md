@@ -13,7 +13,11 @@ allowed-tools: Read, Write, Edit, Glob, Grep, AskUserQuestion, Bash(git:*), Bash
 
 読み手は、このアプリを見たことのないagentで、別の作業の途中にこの文書を開く。だから、一般的な例ではなく、このrepositoryで実際に動いたコマンドと、実際に観察した結果だけを書く。
 
-検証手順を読むのはmjun系skillである。mjun-implementは、検証コマンドの洗い出しと、実装していないagentによる最終の検証で `.mjun/verify/` を使う。
+検証手順を読むのはmjun系skillである。mjun-implementは、検証コマンドの洗い出しと、実装していないagentによる最終の検証で `.mjun/verify/` を使う。検証手順が無ければ、mjun-implementが最終の検証の前に、このskillを `--auto` で実行させて作る。
+
+## Arguments
+
+- `--auto` (任意): mjun-implementが、検証手順の無いrepositoryで実行させるときに付ける。ユーザーへは質問せず、最後まで進める。コードから観察できない前提(外部サービスの認証情報など)は聞かず、その前提が要る機能を到達できない機能として報告し、足りない前提を機能ファイルの「注意点」に書く。手順2でbuild・起動できなければ、何も書かずに原因を報告して終える
 
 ## 置き場所
 

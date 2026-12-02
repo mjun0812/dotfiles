@@ -27,7 +27,7 @@ allowed-tools: Read, Write, Edit, Glob, Grep, AskUserQuestion, Bash(git:*), Bash
 
 - 動作の誤りを直すものは、修正が1行でもバグ修正にする。再現テストを残すことが、バグ修正の品質を支えるからである
 - 「正しい動作」が文書、コード、テストのどれでも決まっていない不具合は、バグではなく仕様の判断なので、新規機能にする
-- refactoringが1つのtaskに収まるかは、[mjun-to-tasksの分解規則](../mjun-to-tasks/SKILL.md#分解規則) の大きさの基準で判断する
+- refactoringが1つのtaskに収まるかは、[mjun-implementの分解規則](../mjun-implement/references/task-planning.md#分解規則) の大きさの基準で判断する
 - 複数の種類を含む依頼は、分けられるなら分けて順に進める。分けられなければ重いほうの種類で扱う
 
 ## 進め方
