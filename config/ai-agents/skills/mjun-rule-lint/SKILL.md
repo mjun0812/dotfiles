@@ -11,7 +11,7 @@ allowed-tools: Read, Write, Edit, Glob, Grep, AskUserQuestion, Bash(ast-grep:*),
 
 文章の規約は、読まれずに破られる。lintにすれば、agentは作業のたびに違反を知る。ただし、他人のrepositoryや、まだチームで合意していない規約のlintをrepositoryへ入れると、他の人の開発環境とCIを変えてしまう。このskillは、自分のagentの作業だけで守らせるlintを、repositoryの外 (`.mjun/lint/`、Git管理外) に作って管理する。
 
-lintを実行するのはmjun系skillである。mjun-implementの検証コマンドと、mjun-startの軽微な修正で回すlintが、`scripts/run_local_lint.sh` を通して実行する。対象は今回の作業で追加・変更したファイルだけなので、触っていないファイルにある既存の違反では作業は止まらない。触ったファイルに既存の違反があれば、そのファイルでは検出される。
+lintを実行するのはmjun系skillである。mjun-implementの検証コマンドと、mjun-startの小さな変更で回すlintが、`scripts/run_local_lint.sh` を通して実行する。対象は今回の作業で追加・変更したファイルだけなので、触っていないファイルにある既存の違反では作業は止まらない。触ったファイルに既存の違反があれば、そのファイルでは検出される。
 
 mjun-implementは、レビューで2回以上出た書き方の指摘があれば、実装の最後にこのskillを `--auto` で実行させてlintにする。
 

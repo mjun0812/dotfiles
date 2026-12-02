@@ -31,7 +31,7 @@ allowed-tools: Task, Read, Write, Edit, Glob, Grep, Bash(gh:*), Bash(git:*), Bas
 
 - `.mjun/specs/<slug>` のディレクトリ、またはその配下のファイルパス → spec mode
 - Issue番号またはGitHub URL → 取り込み済みspecへの逆引き (下記) を経てspec mode
-- `.mjun/briefs/<slug>.md` → doc mode。mjun-startがバグ修正・refactoring・性能改善・小さな新機能のために書いたbriefで、frontmatterの `kind` (`bug` / `refactor` / `perf` / `feature`)によって、Phase 3でimplementerとreviewerに渡す観点が変わる
+- `.mjun/briefs/<slug>.md` → doc mode。mjun-startがバグ修正・refactoring・性能改善のために書いたbriefで、frontmatterの `kind` (`bug` / `refactor` / `perf`)によって、Phase 3でimplementerとreviewerに渡す観点が変わる
 - その他のMarkdownパス → doc mode。ファイル全文 (frontmatterを除く) を起点とする
 - spec・brief・設計docのどれも無い作業の依頼を渡されたら、依頼内容を添えてmjun-startへ渡し、このskillを終える。作業の種類によって進め方の重さが違うので、振り分けはmjun-startが持つ
 
@@ -85,7 +85,7 @@ Local specの参照と更新は、メインrepositoryの絶対パスで行う。
 
 この場合は手順4の `.mjun` のsymlinkと手順5〜7だけを行う。満たさなければ手順1から行う。
 
-1. branch名候補: `<type>/<slug>` (specかbriefが `Source: #N` を持てば `<type>/<N>-<slug>`)。`<type>` はConventional Commitsの種別(briefの `kind` が `bug` なら `fix`、`refactor` なら `refactor`、`perf` なら `perf`、`feature` なら `feat`。判別できなければ `feat`)、`<slug>` はタイトルのkebab-case (英数字とハイフン、40文字以内)
+1. branch名候補: `<type>/<slug>` (specかbriefが `Source: #N` を持てば `<type>/<N>-<slug>`)。`<type>` はConventional Commitsの種別(briefの `kind` が `bug` なら `fix`、`refactor` なら `refactor`、`perf` なら `perf`。判別できなければ `feat`)、`<slug>` はタイトルのkebab-case (英数字とハイフン、40文字以内)
 2. resumeの判定: spec modeの `tasks.md` に `Implementation Branch: <branch-name>` があり、そのlocal branchが存在すれば、それを使う。記録されたbranchが無ければ記録を破棄して新規として続ける。新規ではbranch名の衝突を末尾の `-2`, `-3` で避ける。doc modeは常に新規とする
 3. worktreeのパス: `<repo-root>/.tmp/<repo-name>-worktrees/<branch-name>` (衝突したら末尾に `-2`, `-3`)
 4. worktreeを用意する

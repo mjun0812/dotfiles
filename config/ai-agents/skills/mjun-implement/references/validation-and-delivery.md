@@ -98,7 +98,7 @@ Run Logの `feature:` 行に `validation=<GO | MANUAL_VERIFY_REQUIRED | NO-GO>` 
 各項目に書く内容は、次のとおりである。
 
 - Outcome: `COMPLETE` / `PARTIAL`
-- Source: Issue番号とタイトル / specパス / briefパス。briefが `kind: feature` なら、briefの `## 決めたこと` を1行ずつ添える。人間はここで、agentが決めたことを確かめる
+- Source: Issue番号とタイトル / specパス
 - Branch: 作成したbranch名
 - PR: PRのURL。`--no-pr` なら「PRなし。成果はbranch `<name>` にある」、`--merge` なら「PRなし。`<base-branch>` へfast-forward merge済み」、`PARTIAL` なら「未作成。完了taskのcommitはbranch `<name>` にある」
 - 変更概要: ファイル数、追加/削除行数 (`git diff --stat <base>..HEAD`)

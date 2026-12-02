@@ -44,7 +44,7 @@ specの実体は常に `.mjun/specs/<slug>/` のLocal specで、GitHub Issueは�
 既存specを対象にした場合は省く。それ以外は、依頼内容とactiveなspecの一覧 (H1タイトルと `Source:` 行) を比べ、判定に要る範囲だけコードを見て、最初に当てはまるものを選ぶ。
 
 1. **既存specの拡張**: 依頼が既存のactiveなspecの境界内の拡張、修正、または重複である。sourceなしとMarkdownなら、質問せずに依頼内容を素材としてそのspecを磨き直す。Issueは `Source:` を1つしか持てないので新規specとして取り込み、境界の重なりはPhase 2で扱う
-2. **spec作りに当たらない**: 新しい振る舞いを足すのでも、期待する振る舞いを変えるのでもない (軽微な修正、バグ修正、1つのtaskに収まるrefactoring、性能改善)。specを作らず、判定理由を1行添えて、依頼内容と調べた範囲 (sourceがIssueならその番号) を `mjun-start` へ渡し、このskillを終える。これらは種類ごとに重視する点が違い、spec作りの流れはそれに合わない。`mjun-start` から新規機能 (広範囲のrefactoringを含む) として渡された依頼では、この判定を省く
+2. **spec作りに当たらない**: mjun-startの[小さな変更の条件](../mjun-start/references/direct.md#条件)を満たす変更か、新しい振る舞いを足すのでも期待する振る舞いを変えるのでもない変更(バグ修正、1つのtaskに収まるrefactoring、性能改善)。specを作らず、判定理由を1行添えて、依頼内容と調べた範囲(sourceがIssueならその番号)を `mjun-start` へ渡し、このskillを終える。これらは種類ごとに重視する点が違い、spec作りの流れはそれに合わない。`mjun-start` から新規機能(広範囲のrefactoringを含む)として渡された依頼では、この判定を省く
 3. **新規spec**: 上のどちらにも当たらない
 
 ### Phase 1: Local specの確保
