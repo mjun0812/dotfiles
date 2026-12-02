@@ -25,10 +25,11 @@ taskごとのレビューでは見えない、feature全体としての充足と
    - 完了条件の一覧。spec modeではspecのAcceptance Criteria、doc modeではtaskキューのAcceptance Criteriaで、briefなら `完了条件` である
    - `design.md` のTest Strategyにある実機の操作シナリオ。`(目視)` の印と、見本の画像のパスを含める
    - メインrepositoryに `.mjun/verify/README.md` があれば、そのパス。無ければ、無いことを書く
+   - 一時データの置き場所 `<run-dir>/verifier/`
    - 証拠の置き場所 `<repo-root>/.mjun/evidence/<branch-name>/`。`<run-dir>` と違って片付けで消さないのは、人間がPR作成などの後にこの証拠で確かめるためである
    - 全taskの `CHECK_COMMANDS`。確かめ方の手がかりとして渡すもので、これが通ることは証明として扱わせない
 
-   `## Verification Report` の `RESULTS` をパースする。構造化値が無い、または曖昧なら1回だけ再要求する。親は、`RESULTS` が完了条件と操作シナリオをすべて覆っていることと、`PASS` の証拠に挙げられたファイルが実在することを確かめる。`RESULTS` に無い完了条件と、証拠のファイルが無い `PASS` は、`INCONCLUSIVE` として扱う。最後に `git status --porcelain` が空であることを確かめ、空でなければ同じverifierを継続して、検証で生じたファイルを片付けさせる
+   `## Verification Report` の `RESULTS` をパースする。構造化値が無い、または曖昧なら1回だけ再要求する。親は、`RESULTS` が完了条件と操作シナリオをすべて覆っていることと、`PASS` の証拠に挙げられたファイルが実在することを確かめる。`RESULTS` に無い完了条件と、証拠のファイルが無い `PASS` は、`INCONCLUSIVE` として扱う。最後に `git status --porcelain` が空であることを確かめ、空でなければ、verifierが `LEFTOVER_FILES` に挙げた検証で生じたファイルを、親が消す
 
 3. task同士が共有するinterface、データ形、エラー形式、設定が一致しているかをコードで確かめる
 4. branch全体の変更 (`git diff <base>..HEAD`) が、specのBoundaries (Owns / Does Not Own) とOut of Scopeに収まるかを照合する。BoundariesとOut of Scopeがどちらも無ければ省く
@@ -45,7 +46,7 @@ Run Logの `feature:` 行に `validation=<GO | MANUAL_VERIFY_REQUIRED | NO-GO>` 
 
 判定が `GO` か `MANUAL_VERIFY_REQUIRED` で、`.mjun/verify/README.md` があれば、親が今回の機能を機能マップへ足す。verifierが `PASS` とした完了条件のうちユーザーから見える振る舞いを、[機能ファイルの形](../../mjun-verify/templates/feature.md)で `.mjun/verify/features/<feature>.md` に書き、`features/README.md` の索引に足す。同じ機能のファイルが既にあれば、その小機能と操作を直す。書くのは、verifierが実際に行った操作、観察した結果、残した証拠だけである。
 
-判定の後、`zsh <skill-dir>/../mjun-rule-lint/scripts/backlog.sh list <repo-root> 2` に出力があれば、lint-authorを新しく起動し、完了を待たずにPhase 4へ進む。起動promptには、`<skill-dir>/../mjun-rule-lint/SKILL.md` の絶対パスを読んで `--auto` で従うことと、作業ディレクトリをメインrepositoryのrootにすることを書く。結果はPhase 5で合流させる。
+判定の後、`zsh <skill-dir>/../mjun-rule-lint/scripts/backlog.sh list <repo-root> 2` に出力があれば、lint-authorを新しく起動し、完了を待たずにPhase 4へ進む。起動promptには、`<skill-dir>/../mjun-rule-lint/SKILL.md` の絶対パスを読んで `--auto` で従うこと、作業ディレクトリをメインrepositoryのrootにすること、一時ファイルの置き場所 `<run-dir>/lint-author/` を書く。結果はPhase 5で合流させる。
 
 ## Phase 4: commitとPR作成・merge (git-commit / github-pr-create に連結)
 

@@ -95,7 +95,7 @@ Local specの参照と更新は、メインrepositoryの絶対パスで行う。
    - `<worktree-path>/.mjun` が無ければ `ln -s <repo-root>/.mjun <worktree-path>/.mjun` を張る。無いと、worktree内から相対パスで行った `tasks.md` の更新が失われる
 5. spec modeでは、`tasks.md` のtask内容を変えずに、先頭へ `Implementation Branch: <branch-name>` を設定し、`## Implementation Notes` と `## Run Log` が無ければ末尾に足す
 6. branch名、worktreeパス、base branchを覚えておく (Phase 6で使う)
-7. メインrepositoryに `.mjun/verify/README.md` が無ければ、verify-authorを新しく起動し、完了を待たずにPhase 3へ進む。検証手順はアプリの今の振る舞いを書くものなので、実装を待たなくてよい。実装中のworktreeとぶつからないよう、`git worktree add --detach <worktree-path>-verify <base-branch>` でbase branchを別のworktreeに出し、`.mjun` のsymlinkを張って、そこを作業ディレクトリにする。起動promptには、`<skill-dir>/../mjun-verify/SKILL.md` の絶対パスを読んで `--auto` で従うこと、作業ディレクトリ、証拠の置き場所 `<repo-root>/.mjun/evidence/<branch-name>/verify-author/` を書く
+7. メインrepositoryに `.mjun/verify/README.md` が無ければ、verify-authorを新しく起動し、完了を待たずにPhase 3へ進む。検証手順はアプリの今の振る舞いを書くものなので、実装を待たなくてよい。実装中のworktreeとぶつからないよう、`git worktree add --detach <worktree-path>-verify <base-branch>` でbase branchを別のworktreeに出し、`.mjun` のsymlinkを張って、そこを作業ディレクトリにする。起動promptには、`<skill-dir>/../mjun-verify/SKILL.md` の絶対パスを読んで `--auto` で従うこと、作業ディレクトリ、証拠の置き場所 `<repo-root>/.mjun/evidence/<branch-name>/verify-author/`、一時データの置き場所 `<run-dir>/verify-author/` を書く
 
 ### Phase 3: 実装
 
@@ -141,6 +141,7 @@ SubAgentへの文脈は、親が書いたファイルのパスで渡す。LLMは
   ```
 
 - SubAgentには `<run-dir>` のファイルとworktreeだけを読ませ、`.mjun/specs/` は読ませない。specの中で渡す範囲を親が決めるためである
+- SubAgentには、一時ファイル、証拠、検証用のデータを消させない。一時のものは `<run-dir>/<role>/` に作らせ、消すのは親である(Phase 6で `<run-dir>` ごと消す)。SubAgentが消そうとすると、環境によっては削除のコマンドごとに承認を求めて止まり、自律実行の途中で人間を待つことになるからである。実装の一部としてコードやテストを消すことは、これに当たらない
 
 #### 検証コマンドと検査
 

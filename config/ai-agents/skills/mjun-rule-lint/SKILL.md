@@ -20,6 +20,7 @@ mjun-implementは、レビューで2回以上出た書き方の指摘があれ�
 - `--auto` (任意): mjun-implementが実行させるときに付ける。`zsh <skill-dir>/scripts/backlog.sh list <repo-root> 2` が出す指摘だけを対象とし、ユーザーへは確認せずに作る。これまで確認していた2点は、次のとおり決める
   - 手順4: 規約が例外を決めていなければ、除く範囲を推測せず、`severity: warning` で作る
   - 手順5: repository全体の既存の違反が0件なら `severity: error`、1件以上なら `warning` にする
+  - 手順5の一時ファイルは呼び出し元が指定した置き場所に作り、消さない。消すのは呼び出し元である
 
 ## 置き場所
 
