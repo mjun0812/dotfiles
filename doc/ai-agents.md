@@ -39,6 +39,12 @@ export CLIPROXY_API_KEY='ローカルプロキシのクライアントキー'
 - `rtk init -g --show` で `OpenCode` の行が `[ok]` になっていることを確認する。`[--]` なら `~/.dotfiles/script/setup/setup_rtk.sh` を実行してOpenCodeを再起動する。
 - `herdr integration status` で `opencode` の行を確認する。`needs repair` と表示されるのは、OpenCode 1用の `tui.jsonc` を `script/setup/setup_herdr.sh` が消しているためで、OpenCode 2の連携は動く。`not installed` なら `~/.dotfiles/script/setup/setup_herdr.sh` を実行してOpenCodeを再起動する。
 
+## bare・pstackで起動したときの違い
+
+`claude-bare`・`claude-pstack`・`codex-bare`・`codex-pstack` で起動すると、statuslineの末尾に起動方法が出る。Claude Codeは設定ディレクトリ名から `bare`・`pstack` と出し、Codexは関数が付ける `--profile` から `profile: bare`・`profile: pstack` と出す。本体の `claude`・`codex` では何も出ない。
+
+Codexの `--profile` は、TUIで変えた設定の保存先も変える。`/model` などで変えた設定は、`config.toml` ではなく `~/.codex-bare/bare.config.toml`(pstackでは `~/.codex-pstack/pstack.config.toml`)に保存され、テンプレートから展開した `config.toml` の値より優先される。`mise dot apply` はこのファイルを書き換えないので、テンプレートの値に戻すときは、このファイルから該当するキーを消す。
+
 ## pstackだけを入れた設定
 
 `claude-pstack`・`codex-pstack` は、`claude-bare`・`codex-bare` の設定にpstack(cursor/pluginsが配布するplugin)だけを足した設定ディレクトリ(`~/.claude-pstack`・`~/.codex-pstack`)で起動する。どちらも、本体のskillやglobal指示を読み込まずにpstackを使える。Codexで残るskillと、ホームのskillを無効にできる条件は「Codexでの制限」に書く。`/pstack:poteto-mode` から使い始める。pstackは `install.sh` が入れる。入っていなければ `~/.dotfiles/script/setup/setup_pstack.sh` を実行する。

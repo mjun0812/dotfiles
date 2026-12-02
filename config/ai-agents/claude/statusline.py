@@ -162,4 +162,9 @@ if cwd:
     if branch:
         parts.append(f"{DIM}{R} {branch}")
 
+# claude-bareなどの関数は、CLAUDE_CONFIG_DIRを~/.claude-<name>にして起動する
+config_dir = os.path.basename(os.environ.get("CLAUDE_CONFIG_DIR", ""))
+if config_dir.startswith(".claude-"):
+    parts.append(config_dir.removeprefix(".claude-"))
+
 print(f" {DIM}│{R} ".join(parts), end="")

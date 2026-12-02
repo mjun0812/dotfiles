@@ -43,6 +43,7 @@ status_line = [
   "weekly-limit",
   "current-dir",
   "git-branch",
+  "profile",
 ]
 
 [tui.keymap.editor]

@@ -136,11 +136,18 @@ codex-bare() (
     for skill in $HOME/.agents/skills/*/SKILL.md(N); do
         disabled+=("{path=\"$skill\",enabled=false}")
     done
-    USE_MISE_SHIMS=1 command \codex -c "skills.config=[${(j:,:)disabled}]" "$@"
+    # statuslineのprofile項目に名前を出すため、--profileを付ける。TUIで変えた設定は、
+    # config.tomlではなく~/.codex-bare/bare.config.tomlに保存され、テンプレートより優先される。
+    # loginやpluginなどのサブコマンドは--profileを受け付けないので付けない
+    local -a profile=(-p bare)
+    if [[ $1 == (agents|login|logout|plugin|app-server|remote-control|app|completion|update|doctor|debug|apply|a|migrate-rollouts|cloud|exec-server|features|help) ]]; then
+        profile=()
+    fi
+    USE_MISE_SHIMS=1 command \codex $profile -c "skills.config=[${(j:,:)disabled}]" "$@"
 )
 # codex-bareの設定に、pstackだけを足した設定ディレクトリで起動する。Codex向けの公式対応は無く、subagentは使えない。
 # 初回は`codex-pstack login`でログインし、TUIの/hooksで通知のhookを承認する
-# `~/.agents/skills`のskillは、codex-bareと同じく無効にする
+# `~/.agents/skills`のskillの無効化と--profileは、codex-bareと同じく付ける
 codex-pstack() (
     export CODEX_HOME="$HOME/.codex-pstack"
     local -a disabled=()
@@ -148,7 +155,11 @@ codex-pstack() (
     for skill in $HOME/.agents/skills/*/SKILL.md(N); do
         disabled+=("{path=\"$skill\",enabled=false}")
     done
-    USE_MISE_SHIMS=1 command \codex -c "skills.config=[${(j:,:)disabled}]" "$@"
+    local -a profile=(-p pstack)
+    if [[ $1 == (agents|login|logout|plugin|app-server|remote-control|app|completion|update|doctor|debug|apply|a|migrate-rollouts|cloud|exec-server|features|help) ]]; then
+        profile=()
+    fi
+    USE_MISE_SHIMS=1 command \codex $profile -c "skills.config=[${(j:,:)disabled}]" "$@"
 )
 CODEX_COMMIT_MODEL="gpt-6-luna"
 alias commit-codex='command \codex exec \
