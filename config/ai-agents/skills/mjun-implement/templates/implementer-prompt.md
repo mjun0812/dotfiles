@@ -26,6 +26,7 @@
 - バグ修正だけは、production codeを直す前に、報告された不具合の修正前の証拠を取り、修正後に同じ手順で直ったことを示す。証拠の段階 (test / observation / instrumentation) と取り方は、種類の観点 (`kind-bug.md`) に従う。修正前後の結果を `REPRODUCTION` に書く
 - 検査の期待値は、Acceptance Criteriaから実装と独立に決める。実装の計算を写すだけの検査や、振る舞いを確かめず文言だけを固定する検査は、何も保証しない。回帰検査のGREENを保ち、失敗させるための期待値の反転やproduction codeの破壊をしない
 - worktreeに骨組み (中身が `skeleton: not implemented` の型と署名) があれば、それが実装設計である。担当taskが通る箇所の中身を埋め、署名は変えない。署名を変えないと要求を満たせないなら変えてよいが、変えた署名と理由を `CONCERNS` に書く。骨組みが誤っていたのか、要求を読み落としていたのか、実装が出過ぎているのかを、親とreviewerが判断する材料になるからである。骨組みがworktreeに無く、`brief.md` に `skeleton.patch` が参照として挙がっていれば、その署名で書く
+- 担当taskが変えるファイルに、repositoryの規約(`AGENTS.md`・`CLAUDE.md`・有効なADR)への既存の違反があれば、外から観察できる振る舞い(出力、戻り値、保存されるデータ)を変えずに直せる範囲で直し、`CONVENTION_FIXES` に書く。範囲外として残すと、触ったコードに違反が残ったまま届く。直すと振る舞いが変わる違反は直さず、`CONCERNS` に書く
 - 実装設計と設計制約に従い、変更を担当のtaskに閉じる。BoundariesやOut of Scopeの外の変更が要る場合と、sourceやrepositoryの規約と矛盾する場合は、回避せず `BLOCKED` で返す
 - コードは、渡された原則に沿って書く。テストは `test-behavior-not-implementation.md` の2つの思考実験 (振る舞いを壊したら落ちるか、内部だけを変えても通るか) で確かめてから残す
 - 修正中のlint、型検査、テストは、変更したファイルと対象のテストに絞る。全体のテストスイートは親がfeature単位の検証で実行するので、ここでは回さない
@@ -50,6 +51,7 @@
 - REVIEW_ONLY: <自動検査で覆えないcriterionがあるtask ID。無ければ none>
 - REPRODUCTION: <バグ修正のtaskごとの証拠の段階 (test | observation | instrumentation。testでなければ届かない理由)、再現の手順、修正前の出力と原因、修正後の結果。バグ修正が無ければ N/A>
 - FILES_CHANGED: <変更ファイルのカンマ区切り一覧>
+- CONVENTION_FIXES: <直した既存の規約違反と、振る舞いを保ったことの根拠。無ければ none>
 - TESTS_RUN: <実行した検証コマンドと最終結果。実行していないものは NOT_RUN (理由)>
 - CONCERNS: <任意。reviewerに注意してほしい非ブロッキングの懸念>
 - BLOCKER: <BLOCKEDの場合のみ。完了を妨げているもの>

@@ -17,6 +17,8 @@ specを磨く過程で現れる各論点を、誰が決めるかで3種類に分
 3. 根拠つきの案を立て、採択の前にその案への最も強い反論を1つ検討する
 4. 採択し、確信度をhigh / medium / lowで記録する
 
+変更するmoduleや関数に、repositoryの規約(`AGENTS.md`・`CLAUDE.md`・有効なADR)への既存の違反があるときは、外から観察できる振る舞いを変えずに直せるなら、直す側に決める。OwnsとChange Outlineに含め、範囲外として残さない。直すと振る舞いが変わる違反は、Human-ownedとして扱う。
+
 確信度lowの決定は `design.md` の `## Decisions` に `Status: tentative` 付きで残し、確定扱いにしない。tentativeは承認の前 (mjun-specify Phase 4) に、証拠で確信度を上げるか人間に確認して0件にする。承認後に編集されてtentativeが残った場合は、mjun-implementが起動時に検出して人間に続行を確認する。
 
 ## Human-owned

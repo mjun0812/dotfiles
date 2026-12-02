@@ -163,10 +163,12 @@ SubAgentへの文脈は、親が書いたファイルのパスで渡す。LLMは
 
 #### 骨組み
 
-spec modeで `<spec-dir>/skeleton.patch` があれば、最初のtaskの前に一度だけworktreeへ当てる。mjun-specifyが、型・署名・moduleの配置をコードで書き、buildと型検査を通したものである。実装はこの中身を埋める形で進む。resumeで、作業branchに骨組みのcommitが既にあれば省く。
+spec modeで `<spec-dir>/skeleton.patch` があれば、最初のtaskの前に一度だけworktreeへ当てる。mjun-specifyが、型・署名・moduleの配置をコードで書き、buildと型チェックを通したものである。実装はこの中身を埋める形で進む。
 
-1. `<run-dir>` を作り、worktreeで `git apply --3way --index <spec-dir>/skeleton.patch` を実行する
-2. 当たったら、`LINT_COMMANDS` / `BUILD_COMMANDS` / `TEST_COMMANDS` を `run_checks.sh` (`<name>` は `skeleton`) で実行する。通れば、型と署名を足したことを表すConventional Commits形式のmessageで1つのcommitにし、ID検査を `log HEAD~1..HEAD` で実行する。Run Logに `- skeleton: APPLIED` を残す
+worktreeに骨組みが既に入っていれば、resumeでも当て直さない。入っているかは、`git apply --reverse --check <spec-dir>/skeleton.patch` が通るかで判定する。
+
+1. `<run-dir>` を作り、worktreeで `git apply --3way --index <spec-dir>/skeleton.patch` を実行し、`git reset -q` でstageから外す。stageに残すと、taskのcommitで骨組みだけがcommitされることがある
+2. 当たったら、`LINT_COMMANDS` / `BUILD_COMMANDS` / `TEST_COMMANDS` を、`<name>` を `skeleton` にした `run_checks.sh` で実行する。通ったら、commitはせずに骨組みをworktreeへ残し、最初のtaskのcommitに含める。中身が未実装のままのcommitを履歴に残すと、そのcommitでは足した引数やflagが何もしないまま通り、bisectやrevertで誤りの元になるからである。Run Logに `- skeleton: APPLIED` を残す
 3. 当たらない、または検査が通らなければ、骨組みを戻す。worktreeには骨組み以外の変更が無いので、`git reset --hard HEAD` と `git clean -fd` で当てる前に戻せる。patchを `<run-dir>/skeleton.patch` に置き、各taskの `brief.md` に参照として挙げる。implementerは、その署名で書く。Run Logに `- skeleton: REFERENCE (<当たらなかった理由>)` を残す
 
 #### Phase 3の間の約束
