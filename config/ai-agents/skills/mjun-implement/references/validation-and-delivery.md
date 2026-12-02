@@ -69,6 +69,32 @@ Run Logの `feature:` 行に `validation=<GO | MANUAL_VERIFY_REQUIRED | NO-GO>` 
 
 結果を示す前に、`zsh <skill-dir>/../mjun-rule-lint/scripts/backlog.sh list <repo-root> 2` に出力があれば、lint-authorを新しく起動し、レビューで2回以上出た書き方の指摘をlintにさせる。起動promptには、`<skill-dir>/../mjun-rule-lint/SKILL.md` の絶対パスを読んで `--auto` で従うことと、作業ディレクトリをメインrepositoryのrootにすることを書く。`PARTIAL` でも行う。
 
+結果は、次の形を埋めたものとして示す。見出し、項目の名前と順序はこのままにし、値の無い項目は「なし」と書く。各項目に書く内容は、形の後の一覧に従う。
+
+```markdown
+## 実装結果
+
+- Outcome:
+- Source:
+- Branch:
+- PR:
+- 変更概要:
+- task進捗:
+- Checks:
+- AC coverage:
+- Validation:
+- Base sync:
+- Refactor:
+- Run Log:
+- Blocked Tasks:
+- ADR:
+- Follow-ups:
+- Lint:
+- model指定:
+```
+
+各項目に書く内容は、次のとおりである。
+
 - Outcome: `COMPLETE` / `PARTIAL`
 - Source: Issue番号とタイトル / specパス
 - Branch: 作成したbranch名
@@ -85,7 +111,7 @@ Run Logの `feature:` 行に `validation=<GO | MANUAL_VERIFY_REQUIRED | NO-GO>` 
 - ADR: 書いたADRの番号。無ければ「なし」。置き場所が未決定で書かなかったADRの案があれば、その案
 - Follow-ups: 今回の範囲では扱わず、後で取り組む価値のあるもの。specのOut of Scopeのうち別の作業として検討すると書かれたものと、implementerの `CONCERNS` (範囲外の同じ誤りなど) を1行ずつ並べる。Out of Scopeのうち「やらない」と決めたもの (変えてはいけない振る舞いなど) と、reviewerの `NOTES` は含めない。`NOTES` はverdictに影響させなかった指摘で、PRレビューで扱う前提だからである (見送ったものはRefactorの行に出る)。無ければ「なし」
 - Lint: lint-authorが作ったlint(ruleかscriptのパス、severity、出典の規約)と、lintにしなかった候補とその理由。lint-authorを起動しなかったときは「なし」
-- modelやeffortを指定できなかった場合は、その旨
+- model指定: modelやeffortを指定できなかったroleと、その旨。すべて指定できたときは「なし」
 
 結果を示した後、書かなかったADRの案があれば、置き場所をGit管理かローカルから選んでもらい、選ばれた場所に書く。Git管理を選ばれたら、作業branchとは別のcommitになるので、その届け方も同じ確認で聞く。案が無ければ、聞かずに終える。Follow-upsは報告に並べるだけにし、Issueにするかは聞かない。
 
