@@ -53,7 +53,7 @@ Claude Code・Codex・Gemini・OpenCodeの設定は `config/ai-agents/` にま�
 - `gemini/antigravity-cli/settings.json` も同じ方式でマージする。Antigravity CLIが起動のたびにファイルを書き直すためである。CLIが書き足す `trustedWorkspaces` はテンプレートに書かない。
 - `opencode/cli.json` も同じ方式でマージする。OpenCodeがTUIで設定を変えるたびにファイルを置き換えるためである。herdrが書き足す `plugins` はテンプレートに書かない。
 - `claude-bare/` と `codex-bare/` は、`claude-bare`・`codex-bare` 関数が使う別の設定ディレクトリ(`~/.claude-bare`・`~/.codex-bare`)の設定である。global指示、rule、skill、MCPと、整形や指摘のようにagentの動作を変えるhookは置かない。通知やstatuslineのように動作を変えない設定と、権限、承認、言語、機能の設定だけを置く。本体の設定やhookを変えたら、bare側にも反映するかをこの基準で決める。
-- `claude-pstack`・`codex-pstack` 関数が使う設定ディレクトリ(`~/.claude-pstack`・`~/.codex-pstack`)は、bareのテンプレートをマージして作り、pstackのモデル設定 `claude-pstack/pstack-models.md` だけを足す。pstack本体は `script/setup/setup_pstack.sh` が入れる。専用のテンプレートは置かないので、bareを変えれば追従する。使い方と制限は `doc/ai-agents.md` にある。
+- `claude-pstack`・`codex-pstack` 関数が使う設定ディレクトリ(`~/.claude-pstack`・`~/.codex-pstack`)は、bareのテンプレートをマージして作り、pstackのモデル設定 `claude-pstack/pstack-models.md` と、`claude-pstack/skills.txt` に並べたツール系の共有skillだけを足す。pstack本体とskillのlinkは `script/setup/setup_pstack.sh` が作る。専用のテンプレートは置かないので、bareを変えれば追従する。使い方と制限は `doc/ai-agents.md` にある。
 
 ## zsh
 

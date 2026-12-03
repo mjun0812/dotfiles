@@ -1,0 +1,11 @@
+agent-browser
+agent-desktop
+duckdb
+gh-stack
+ghostty-control
+herdr
+hunk-review
+notebook-cli
+playwriter
+rex
+wezterm-control

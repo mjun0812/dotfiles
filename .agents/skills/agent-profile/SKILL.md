@@ -44,6 +44,7 @@ profileは、本体の設定を読み込まずに何かを試すための、別�
 | `--profile` は、`login`・`plugin`・`features` などのサブコマンドでは `--profile only applies to runtime commands` で失敗する                                                        | 関数は、それらのサブコマンドのときだけ `-p` を付けない                                                                                                               |
 | `--profile` や、機能のon/off以外の `-c` を付けると、TUIは常駐サーバー(`daemon_auto_start`)を使わず、プロセス内で動く。起動時の警告に `requires embedded mode` と出る                | 関数で起動したsessionは、常駐サーバーの状態に左右されない                                                                                                            |
 | マージは、テンプレートからキーごと消した変更を展開先へ反映しない(配列の中身の変更は反映する)                                                                                        | bareからキーを消したときは、profileの展開先に残る                                                                                                                    |
+| `mise dot apply` は、展開元が1つでも無いと `sources do not exist` で失敗し、他の宣言も展開しない                                                                                    | apmが入れるskillのように後から入るものは展開元にできない。setup scriptで、入った後にlinkする(pstackの共有skillが見本)                                                |
 | oxfmtは、Markdownの `#` で始まる行を見出しとして扱い、前後に空行を入れる                                                                                                            | pluginが書式を決めている `.md` は、`.oxfmtrc.json` と `.pre-commit-config.yaml` で除外する                                                                           |
 
 ## 確かめ方

@@ -45,15 +45,19 @@ export CLIPROXY_API_KEY='ローカルプロキシのクライアントキー'
 
 Codexの `--profile` は、TUIで変えた設定の保存先も変える。`/model` などで変えた設定は、`config.toml` ではなく `~/.codex-bare/bare.config.toml`(pstackでは `~/.codex-pstack/pstack.config.toml`)に保存され、テンプレートから展開した `config.toml` の値より優先される。`mise dot apply` はこのファイルを書き換えないので、テンプレートの値に戻すときは、このファイルから該当するキーを消す。
 
-## pstackだけを入れた設定
+## pstackを入れた設定
 
-`claude-pstack`・`codex-pstack` は、`claude-bare`・`codex-bare` の設定にpstack(cursor/pluginsが配布するplugin)だけを足した設定ディレクトリ(`~/.claude-pstack`・`~/.codex-pstack`)で起動する。どちらも、本体のskillやglobal指示を読み込まずにpstackを使える。Codexで残るskillと、ホームのskillを無効にできる条件は「Codexでの制限」に書く。`/pstack:poteto-mode` から使い始める。pstackは `install.sh` が入れる。入っていなければ `~/.dotfiles/script/setup/setup_pstack.sh` を実行する。
+`claude-pstack`・`codex-pstack` は、`claude-bare`・`codex-bare` の設定にpstack(cursor/pluginsが配布するplugin)とツール系の共有skillだけを足した設定ディレクトリ(`~/.claude-pstack`・`~/.codex-pstack`)で起動する。どちらも、本体のglobal指示やmjun系のskillを読み込まずにpstackを使える。Codexで残るskillと、ホームのskillを無効にできる条件は「Codexでの制限」に書く。`/pstack:poteto-mode` から使い始める。pstackは `install.sh` が入れる。入っていなければ `~/.dotfiles/script/setup/setup_pstack.sh` を実行する。
+
+### 使える共有skill
+
+pstackと一緒に使う共有skillは、`config/ai-agents/claude-pstack/skills.txt` に1行1つずつ並べる。herdrやagent-browserのように、ツールの使い方を教えるskillだけを選んでいる。Claude Codeでは、`setup_pstack.sh` が `~/.claude/skills/<name>` を `~/.claude-pstack/skills/<name>` へlinkする。一覧を変えたら `setup_pstack.sh` を再実行する。その端末に入っていないskill(apmの管理外のrexなど)は飛ばすので、後から入れたときも再実行する。Codexでは、`codex-pstack` 関数が起動のたびに一覧を読み、そこにあるskillを無効にしない。
 
 ### Codexでの制限
 
 Codexでは、pstackを公式の対応なしで使う。Claude Code向けのpluginをそのまま読み込むので、skillは `pstack:<name>` として読まれるが、subagentの `poteto-agent` と `comment-sicko` は使えない。
 
-Codexは `CODEX_HOME` に関係なく、ホームの `~/.agents/skills` にあるskillを読み込む。そこで `codex-bare`・`codex-pstack` 関数は、起動のたびに `~/.agents/skills/*/SKILL.md` を列挙し、`-c 'skills.config=[{path="<SKILL.mdのパス>",enabled=false},...]'` で1件ずつ無効にしてCodexへ渡す。起動時に列挙するので、共有skillやmjun系のskillが増減しても追従する。Codexの組み込みskill、pluginのskill、作業中のrepositoryの `.agents/skills` は読み込まれたままである。
+Codexは `CODEX_HOME` に関係なく、ホームの `~/.agents/skills` にあるskillを読み込む。そこで `codex-bare`・`codex-pstack` 関数は、起動のたびに `~/.agents/skills/*/SKILL.md` を列挙し、`-c 'skills.config=[{path="<SKILL.mdのパス>",enabled=false},...]'` で1件ずつ無効にしてCodexへ渡す。`codex-pstack` は、「使える共有skill」の一覧にあるものを無効にしない。起動時に列挙するので、共有skillやmjun系のskillが増減しても追従する。Codexの組み込みskill、pluginのskill、作業中のrepositoryの `.agents/skills` は読み込まれたままである。
 
 この指定は関数が付けるので、`CODEX_HOME=~/.codex-pstack codex` のように関数を通さずに起動すると付かず、`~/.agents/skills` のskillも読み込まれる。また、無効になることを確かめたのは `codex debug prompt-input` が出すpromptまでである。TUIで起動した実際のsessionと、常駐プロセス(`daemon_auto_start`)が先に動いている場合でも無効になるかは確かめていない。
 
