@@ -136,6 +136,13 @@ apm update -g -y
 log_section "Setting up Claude Code..."
 zsh "$DOTPATH/script/setup/setup_claude_code.sh"
 
+################ [Rex] ################
+# macOSのappは手で入れる。pstackがRexのskillをlinkするので、pstackより先に入れる
+if [ "$(uname -s)" != "Darwin" ]; then
+    log_section "Setting up Rex..."
+    zsh "$DOTPATH/script/setup/setup_rex.sh"
+fi
+
 ################ [pstack] ################
 log_section "Setting up pstack..."
 zsh "$DOTPATH/script/setup/setup_pstack.sh"

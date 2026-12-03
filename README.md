@@ -138,6 +138,7 @@ For logins, API keys, and OpenCode integration checks, see [AI agent setup (æ—¥æ
 | pnpm            | Node.js package manager                               |
 | prek            | pre-commit runner in Rust                             |
 | resvg           | SVG renderer (macOS)                                  |
+| rex             | Terminal multiplexer server and CLI (Linux)           |
 | rift            | Tiling window manager, runs as a mise service (macOS) |
 | ripgrep         | Modern `grep`                                         |
 | rtk             | Token-reducing CLI proxy for LLMs                     |

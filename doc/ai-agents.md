@@ -1,6 +1,6 @@
 # AI agentの初期設定
 
-dotfilesを展開した後、使うagentの認証を端末ごとに済ませる。OpenCode 2の設定、専用のglobal指示、hookを呼ぶplugin `shared-hooks` は `mise dot apply` が配置し、rtkのplugin `rtk.ts` は `script/setup/setup_rtk.sh` が置く。共有skillとMCPサーバーはAPMが配置する。APIキーは利用するproviderの分だけ用意する。
+dotfilesを展開した後、使うagentの認証を端末ごとに済ませる。OpenCode 2の設定、専用のglobal指示、hookを呼ぶplugin `shared-hooks` は `mise dot apply` が配置し、rtkのplugin `rtk.ts` は `script/setup/setup_rtk.sh` が置く。共有skillとMCPサーバーはAPMが配置する。Rexのskillは `rex skill setup` が置く。Linuxでは `script/setup/setup_rex.sh` がRexを入れてから実行し、macOSではappを手で入れた後に自分で実行する。APIキーは利用するproviderの分だけ用意する。
 
 ## ログイン
 
