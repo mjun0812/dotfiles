@@ -1,0 +1,6 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "skills": ["~/.opencode-pstack/pstack/skills"],
+  "instructions": ["~/.opencode-pstack/pstack-models.md"],
+  "policies": [{ "action": "skill.use", "resource": "setup-pstack", "effect": "deny" }]
+}

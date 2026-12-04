@@ -177,6 +177,24 @@ alias commit-codex-ja='command \codex exec \
     -c model_reasoning_effort=low \
     "git-commit skillを使って日本語でコミットしてください。" 2>/dev/null'
 
+# OpenCode
+# 本体のglobal指示とskillを読まず、pstackとclaude-pstack/skills.txtに並べた共有skillだけを足した設定ディレクトリで起動する。
+# OPENCODE_CONFIG_DIRは共有サーバーには反映されないので、専用のサーバー (--standalone) で動かす。認証とsessionは本体と共有する。
+# `~/.agents/skills`のskillは環境変数では外せないので、skills.txtに無いものを起動のたびにpoliciesで拒否する
+opencode-pstack() (
+    export OPENCODE_CONFIG_DIR="$HOME/.opencode-pstack"
+    export OPENCODE_DISABLE_CLAUDE_CODE=1
+    local -a keep=(${(f)"$(<$HOME/.dotfiles/config/ai-agents/claude-pstack/skills.txt)"})
+    local -a denied=()
+    local skill
+    for skill in $HOME/.agents/skills/*/SKILL.md(N); do
+        ((${keep[(Ie)${skill:h:t}]})) && continue
+        denied+=("{\"action\":\"skill.use\",\"resource\":\"${skill:h:t}\",\"effect\":\"deny\"}")
+    done
+    export OPENCODE_CONFIG_CONTENT="{\"policies\":[${(j:,:)denied}]}"
+    command \opencode --standalone "$@"
+)
+
 # Antigravity-cli (agy)
 AGY_COMMMIT_MODEL="gemini-3.8-flash-medium"
 alias commit-agy='command \agy \

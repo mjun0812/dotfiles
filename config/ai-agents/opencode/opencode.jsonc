@@ -44,6 +44,9 @@
     { "action": "external_directory", "resource": "~/.gemini/antigravity-cli/skills/*", "effect": "allow" },
     { "action": "external_directory", "resource": "~/.config/opencode/skills/*", "effect": "allow" },
     { "action": "external_directory", "resource": "~/.dotfiles/config/ai-agents/skills/*", "effect": "allow" },
+    // opencode-pstackが読むpstackのskillと資料。pstack用のopencode.jsonはこのファイルより先に読まれ、
+    // そこに書いた許可は上の「*」のaskに負けるので、ここに書く
+    { "action": "external_directory", "resource": "~/.opencode-pstack/*", "effect": "allow" },
     { "action": "external_directory", "resource": "/tmp/*", "effect": "allow" },
     { "action": "external_directory", "resource": "/private/tmp/*", "effect": "allow" },
   ],

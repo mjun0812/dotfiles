@@ -92,6 +92,12 @@
 "~/.config/opencode/plugins/yobirin-notify" = "~/.dotfiles/config/ai-agents/opencode/plugins/yobirin-notify"
 "~/.config/opencode/plugins/shared-hooks" = "~/.dotfiles/config/ai-agents/opencode/plugins/shared-hooks"
 "~/.config/opencode/themes/opencode-transparent.json" = "~/.dotfiles/config/ai-agents/opencode/themes/opencode-transparent.json"
+# pstack用の設定は、本体の権限の設定に、pstackのskillとモデル設定を読ませる設定を重ねる。通知のpluginだけを入れる
+"~/.opencode-pstack/opencode.jsonc" = "~/.dotfiles/config/ai-agents/opencode/opencode.jsonc"
+"~/.opencode-pstack/opencode.json" = "~/.dotfiles/config/ai-agents/opencode-pstack/opencode.json"
+"~/.opencode-pstack/pstack-models.md" = "~/.dotfiles/config/ai-agents/opencode-pstack/pstack-models.md"
+"~/.opencode-pstack/plugins/yobirin-notify" = "~/.dotfiles/config/ai-agents/opencode/plugins/yobirin-notify"
+"~/.opencode-pstack/themes/opencode-transparent.json" = "~/.dotfiles/config/ai-agents/opencode/themes/opencode-transparent.json"
 
 # ------------------------------------------------------------------------------
 # AI agent: マージ
@@ -107,6 +113,7 @@
 "~/.gemini/antigravity-cli/settings.json/dotfiles" = { source = "~/.dotfiles/config/ai-agents/gemini/antigravity-cli/settings.json", merge = true }
 # OpenCodeはTUIで設定を変えるたびにファイルをrenameで置き換え、herdrがpluginsを書き足す
 "~/.config/opencode/cli.json/dotfiles" = { source = "~/.dotfiles/config/ai-agents/opencode/cli.json", merge = true }
+"~/.opencode-pstack/cli.json/dotfiles" = { source = "~/.dotfiles/config/ai-agents/opencode/cli.json", merge = true }
 
 # ------------------------------------------------------------------------------
 # AI agent: 私用skill

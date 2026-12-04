@@ -68,6 +68,16 @@ if [ -d "${XDG_CONFIG_HOME:-$HOME/.config}/opencode" ]; then
     # herdrはOpenCode v1用のtui.jsoncも毎回書くが、v2が読むのはcli.jsonのpluginsだけなので消す。
     # 消すとherdr integration statusはneeds repairと表示するが、v2の連携は動く。
     rm -f "${XDG_CONFIG_HOME:-$HOME/.config}/opencode/tui.jsonc"
+    # opencode-pstackは専用の設定ディレクトリを読むので、本体へ入れた連携をlinkし、cli.jsonへ登録する。
+    # ディレクトリはmise dot applyとsetup_pstack.shが作る。無ければ飛ばす。
+    if [ -d "$HOME/.opencode-pstack/plugins" ]; then
+        ln -sfn "${XDG_CONFIG_HOME:-$HOME/.config}/opencode/herdr-opencode" "$HOME/.opencode-pstack/herdr-opencode"
+        ln -sfn "${XDG_CONFIG_HOME:-$HOME/.config}/opencode/plugins/herdr-agent-state.js" "$HOME/.opencode-pstack/plugins/herdr-agent-state.js"
+        cli_json="$HOME/.opencode-pstack/cli.json"
+        [ -f "$cli_json" ] || echo '{}' >"$cli_json"
+        registered=$(jq '.plugins = ["./herdr-opencode"]' "$cli_json")
+        printf '%s\n' "$registered" >"$cli_json"
+    fi
 else
     echo "skip herdr integration install opencode: config directory not found"
 fi
