@@ -221,26 +221,19 @@ return {
 
         local max_height = math.max(8, math.floor(available_lines * 0.65))
 
-        local screen_row = vim.fn.screenrow()
-        local screen_col = vim.fn.screencol()
-
-        -- 画面下端・右端ではカーソルの上・左へ出す
-        local popup_row = screen_row + max_height + 2 <= vim.o.lines and 1 or -(max_height + 1)
-
-        local popup_col = screen_col + max_width + 2 <= vim.o.columns and 1 or -(max_width + 1)
-
         local bufnr = vim.api.nvim_create_buf(false, true)
 
         vim.bo[bufnr].buftype = "nofile"
         vim.bo[bufnr].bufhidden = "wipe"
         vim.bo[bufnr].swapfile = false
 
+        -- 仮の位置で開き、画像の大きさが分かってから位置を決める
         local winid = vim.api.nvim_open_win(bufnr, false, {
-          relative = "cursor",
-          row = popup_row,
-          col = popup_col,
-          width = max_width,
-          height = max_height,
+          relative = "editor",
+          row = 0,
+          col = 0,
+          width = 1,
+          height = 1,
           style = "minimal",
           border = "rounded",
           focusable = false,
@@ -280,8 +273,27 @@ return {
         width = math.max(1, math.min(width, max_width))
         height = math.max(1, math.min(height, max_height))
 
-        vim.api.nvim_win_set_width(winid, width)
-        vim.api.nvim_win_set_height(winid, height)
+        -- 画面からはみ出す位置を渡すと、Neovimは次の再描画で枠をずらす。
+        -- image.nvimは再描画の前に枠の位置を読むので、画像だけが元の位置に残る。
+        -- 枠線を含めた大きさで、最初から画面に収まる位置を渡す。
+        local outer_width = width + 2
+        local outer_height = height + 2
+        local cursor = vim.fn.screenpos(0, vim.fn.line("."), vim.fn.col("."))
+        local last_row = vim.o.lines - vim.o.cmdheight - 1
+
+        -- カーソルの下に収まらなければ上へ出す
+        local top = cursor.row
+        if top + outer_height > last_row then
+          top = cursor.row - 1 - outer_height
+        end
+
+        vim.api.nvim_win_set_config(winid, {
+          relative = "editor",
+          row = math.max(0, math.min(top, last_row - outer_height)),
+          col = math.max(0, math.min(cursor.col, vim.o.columns - outer_width)),
+          width = width,
+          height = height,
+        })
 
         local empty_lines = {}
         for _ = 1, height do
