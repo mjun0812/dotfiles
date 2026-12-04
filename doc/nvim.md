@@ -128,7 +128,7 @@ Images and Mermaid blocks in Markdown are shown in a popup when the cursor rests
 | Key          | Mode   | Description                                                                      |
 | ------------ | ------ | -------------------------------------------------------------------------------- |
 | `<leader>io` | Normal | Open the image or Mermaid diagram under the cursor externally                    |
-| `<leader>if` | Normal | Show the image or Mermaid diagram in a fullscreen float (`q` / `<Esc>` to close) |
+| `<CR>`       | Normal | Show the image or Mermaid diagram in a fullscreen float (`q` / `<Esc>` to close) |
 
 ### Diagnostics (Trouble)
 

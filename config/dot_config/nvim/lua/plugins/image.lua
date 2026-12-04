@@ -597,7 +597,7 @@ return {
             buffer = args.buf,
             desc = "Open image/Mermaid in external viewer",
           })
-          vim.keymap.set("n", "<leader>if", open_fullscreen, {
+          vim.keymap.set("n", "<CR>", open_fullscreen, {
             buffer = args.buf,
             desc = "Show image/Mermaid in fullscreen float",
           })
