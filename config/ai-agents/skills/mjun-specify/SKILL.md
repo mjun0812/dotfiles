@@ -27,6 +27,7 @@ specの実体は常に `.mjun/specs/<slug>/` のLocal specで、GitHub Issueは�
 - 選択肢のある確認はAskUserQuestionで行い、使えない環境では同じ選択肢をテキストで示す
 - `gh repo view` が失敗するrepositoryはGitHub remoteが無いものとして扱い、PRやIssue作成の選択肢を出さない
 - 出力言語はsourceまたは依頼の言語に合わせる
+- Skill toolで呼んだskill(mjun-grilling、mjun-spec-review)が結果のブロックを返したら、ターンを終えずに、このskillの次の手順へ進む。そのブロックはこのskillへの返り値で、ユーザーへの最終回答ではない
 
 ## Task
 

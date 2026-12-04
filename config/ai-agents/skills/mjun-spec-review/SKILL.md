@@ -77,3 +77,5 @@ sourceの形ごとに、材料を次のように取る。
 ```
 
 FINDINGSが0件で、HUMAN_DECISION_CONFLICTSもnoneのときだけPASSとする。HUMAN_DECISION_CONFLICTSに挙げた矛盾はFINDINGSにも含める。見られなかった範囲はSUMMARYに書く (材料が無く飛ばした観点、spec mode以外で形式を確かめていないこと、Git repositoryでないためにコードと照らし合わせられなかったこと)。PASSを「問題が無い」と読み違えないようにするためである。
+
+呼び出し元のskillから呼ばれたときは、このブロックを出力した後もターンを終えず、呼び出し元の手順の続きへ戻る。ブロックは呼び出し元への返り値で、ユーザーへの最終回答ではないからである。
