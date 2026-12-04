@@ -20,12 +20,12 @@ fi
 # Add custom marketplaces declared in extraKnownMarketplaces
 jq -r '.extraKnownMarketplaces // {} | to_entries[] | "\(.key)\t\(.value.source.repo)"' \
     "$CLAUDE_SETTINGS_JSON" | while IFS=$'\t' read -r mp_name mp_repo; do
-    [ -z "$mp_name" ] && continue
+        [ -z "$mp_name" ] && continue
 
-    if ! grep -q "$mp_name" <<<"$MARKETPLACES"; then
-        claude plugin marketplace add "$mp_repo" || true
-    fi
-done
+        if ! grep -q "$mp_name" <<<"$MARKETPLACES"; then
+            claude plugin marketplace add "$mp_repo" || true
+        fi
+    done
 
 # Refresh marketplace indexes so plugin lookups don't fail on stale cache
 claude plugin marketplace update || true
@@ -34,8 +34,8 @@ claude plugin marketplace update || true
 INSTALLED_PLUGINS=$(claude plugin list --json 2>/dev/null | jq -r '.[] | select(.scope == "user") | .id')
 jq -r '.enabledPlugins // {} | to_entries[] | select(.value == true) | .key' \
     "$CLAUDE_SETTINGS_JSON" | while IFS= read -r plugin; do
-    [ -z "$plugin" ] && continue
-    grep -qxF "$plugin" <<<"$INSTALLED_PLUGINS" && continue
+        [ -z "$plugin" ] && continue
+        grep -qxF "$plugin" <<<"$INSTALLED_PLUGINS" && continue
 
-    claude plugin install "$plugin" -s user || true
-done
+        claude plugin install "$plugin" -s user || true
+    done
