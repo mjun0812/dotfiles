@@ -234,6 +234,50 @@ suppressAlertForLoginItem = true
 thumbnailHeight = 32
 thumbnailWidth = 100
 
+# キー割り当てはconfig/dot_config/rex/init.luaで管理する。接続先とserverの動かし方はMacごとに違うので宣言しない
+[bootstrap.settings.macos.defaults."com.superlogical.rex"]
+"Workspace.appIcon" = "dark"
+"Workspace.appIconVisibility" = "dockOnly"
+"Workspace.cursorShadersEnabled" = false
+"Workspace.darkThemeID" = "merino-dark"
+"Workspace.experiments.isAdvancedAppearanceEnabled" = true
+"Workspace.inactivePaneContentOpacity" = 0.7018267463235294
+"Workspace.inactivePaneFadeMode" = "both"
+"Workspace.inactivePaneSurfaceOpacity" = 0.7
+"Workspace.interfaceStyle" = "blendTheme"
+"Workspace.lightThemeID" = "merino-light"
+"Workspace.paneDensity" = "compact"
+"Workspace.paneHeaderVisibility" = "always"
+"Workspace.prefersSampledPaneRim" = true
+"Workspace.shellIconTheme" = "default"
+"Workspace.showsPaneHeaders" = true
+"Workspace.showsWindowOnLaunch" = false
+"Workspace.sidebarPosition" = "left"
+"Workspace.tabBarEdge" = "top"
+"Workspace.tabIconColorMode" = "activeTabs"
+"Workspace.tabIconCount" = 3
+"Workspace.tabIconTintMode" = "off"
+"Workspace.tabStyle" = "vertical"
+"Workspace.tabsFillAvailableSpace" = true
+"Workspace.terminalAllowsLigatures" = false
+"Workspace.terminalCursorBlinkIntervalMilliseconds" = 0
+"Workspace.terminalCursorBlinkUsesCustomInterval" = false
+"Workspace.terminalCursorStyleForced" = false
+"Workspace.terminalFontName" = "RobotoMonoLineSeed"
+"Workspace.terminalFontSmoothing" = false
+"Workspace.terminalPaddingColor" = "extend"
+"Workspace.terminalUsesDisplayP3" = true
+# usesAdvancedCustomizationをtrueにすると、windowTransparencyPercentの透過が効く
+"Workspace.usesAdvancedCustomization" = false
+"Workspace.usesPaneGlass" = true
+"Workspace.usesStandardInactiveWindowPaneStyles" = true
+"Workspace.windowTransparencyPercent" = 46
+# agentのhookに渡している --feature-session-naming=false と揃える
+"rex.agents.names-sessions" = false
+"rex.client.remoteControl" = true
+# Workspace.experimentsの設定は、Developer Modeを有効にすると出る
+"rex.developer-mode-enabled" = true
+
 [bootstrap.settings.macos.defaults."com.googlecode.iterm2"]
 # プロファイルはconfig/mac/iterm2/DynamicProfiles/dotfiles.jsonで管理し、既定にする
 "Default Bookmark Guid" = "9A7E9C53-9775-459D-A60E-85F3CFBD44DB"
