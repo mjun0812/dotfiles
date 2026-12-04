@@ -179,7 +179,7 @@ jobs:
               exit 1
             fi
           done
-          # shared skills in skills.txt are linked by setup_pstack.sh, which skips ones not installed (such as rex)
+          # shared skills in skills.txt are linked by setup_pstack.sh, which skips ones not installed
           for s in ${(f)"$(<config/ai-agents/claude-pstack/skills.txt)"}; do
             [[ -d "$home/.claude/skills/$s" ]] || continue
             check_link "$home/.claude-pstack/skills/$s"
@@ -220,6 +220,14 @@ jobs:
           echo "=== Checking uv ==="
           su - testuser -c 'source ~/.zshrc && uv --version'
           echo "✓ uv is installed"
+
+      - name: Verify Rex installation
+        run: |
+          echo "=== Checking Rex ==="
+          su - testuser -c 'source ~/.zshrc && rex version'
+          test -d /home/testuser/.claude/skills/rex
+          test -d /home/testuser/.agents/skills/rex
+          echo "✓ Rex is installed"
 
       - name: Verify sheldon installation
         run: |
