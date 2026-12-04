@@ -41,7 +41,7 @@ agent種別はAskUserQuestionで選んでもらい、モデルはその後にユ
 - claude: `--model <model> --dangerously-skip-permissions`
 - codex: `-m <model> --dangerously-bypass-approvals-and-sandbox`。入力にeffortが添えられていれば (例: `gpt-5.5 high`) `-c model_reasoning_effort=<effort>` を足す
 - agy: `--model <model> --dangerously-skip-permissions`
-- opencode: `-m <provider/model> --auto --standalone`。既定の共有サーバー(`opencode serve --service`)で動かすと、workerの起動したbackground shellは、workerを終了してもサーバーの下に残る。専用のサーバーなら、`/exit` でサーバーごと止まる
+- opencode: `--auto --standalone`。対話画面にはモデルを指定する引数が無い(`-m` は `opencode run` だけが受け付ける)ので、モデルを指定するときは、起動の前に `herdr pane run <pane-id> "export OPENCODE_CONFIG_CONTENT='{\"model\":\"<provider/model>\"}'"` でpaneのshellに設定を渡す。既定の共有サーバー(`opencode serve --service`)で動かすと、workerの起動したbackground shellは、workerを終了してもサーバーの下に残る。専用のサーバーなら、`/exit` でサーバーごと止まる
 
 起動に失敗したとき (usage limitや認証切れを含む) は、選択したagent種別 → `claude` → `codex` → `opencode` の順に失敗した種別を飛ばして起動し直す。切り替え先ではモデルの指定を省き、CLIの既定モデルで起動したことをユーザーに伝える。3種類とも失敗したら中止して報告する。モデル名が存在しない場合だけは切り替えず、ユーザーにモデル名を入力し直してもらう。
 
