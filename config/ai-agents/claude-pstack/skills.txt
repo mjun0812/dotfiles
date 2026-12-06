@@ -9,3 +9,4 @@ notebook-cli
 playwriter
 rex
 wezterm-control
+x-read

@@ -36,6 +36,7 @@ dependencies:
     - mjun0812/skills/skills/prompts/prune-test
     - mjun0812/skills/skills/tools/wezterm-control
     - mjun0812/skills/skills/tools/ghostty-control
+    - mjun0812/skills/skills/tools/x-read
     - mjun0812/skills/skills/agent-skill/writing-skills
     # A subpath entry carries one skill only, so the reviewer agents come from their own package.
     - mjun0812/skills/agents
