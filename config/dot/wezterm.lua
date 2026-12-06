@@ -328,4 +328,14 @@ table.insert(hyperlink_rules, {
 
 config.hyperlink_rules = hyperlink_rules
 
+-- coding agentの通知のクリックで、そのpaneのあるwindowを前面に出してpaneへ移る。
+-- wezterm cliにはwindowを前面に出す手段が無いので、script/notify/activate-pane.shがpaneのttyへ
+-- user varを書き込み、ここで受ける。
+wezterm.on("user-var-changed", function(window, pane, name)
+  if name == "dotfiles_focus_pane" then
+    window:focus()
+    pane:activate()
+  end
+end)
+
 return config
