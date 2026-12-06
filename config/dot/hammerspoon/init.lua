@@ -3,5 +3,5 @@
 require("hs.ipc")
 
 -- 機能ごとのモジュールを読み込む。実装は各ファイルを参照。
-require("wezterm-focus") -- coding agent (Claude Code / Codex) の通知クリックからWezTermのwindow/paneへ戻る
+require("wezterm-focus") -- coding agent (Claude Code / Codex / OpenCode) の通知クリックからWezTermのwindow/paneへ戻る
 require("workspace-hud") -- hammerspoon://workspace-hudでworkspace番号をHUD表示

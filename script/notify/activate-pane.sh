@@ -11,7 +11,7 @@ SESSION_ID="${2:-}"
 SESSION_TTY="${3:-}"
 
 # herdr内のsessionなら、herdr側のworkspace/tab/paneも切り替える。
-# session ID → paneの対応はherdrのclaude/codex integrationがSessionStartで
+# session ID → paneの対応はherdrのclaude/codex/opencode integrationがsessionの開始時に
 # herdr serverへ登録しているため、通知時にキャプチャせずクリック時に逆引きする
 # (通知表示中のresumeやpane移動に追従し、herdr外のsessionではヒットせずskipされる)。
 HERDR_BIN=""

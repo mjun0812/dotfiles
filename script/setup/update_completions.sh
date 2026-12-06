@@ -29,6 +29,7 @@ completions=(
     "fd:fd --gen-completions zsh"
     "bat:bat --completion zsh"
     "codex:codex completion zsh"
+    "opencode:opencode --completions zsh"
     "ruff:ruff generate-shell-completion zsh"
     "ty:ty generate-shell-completion zsh"
     "uv:uv generate-shell-completion zsh"
