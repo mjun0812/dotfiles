@@ -15,17 +15,12 @@ dependencies:
   apm:
     # Each skill is listed by subpath: a whole-package entry with a skills: selection
     # is parked for Claude, which only loads a package with .claude-plugin as a whole plugin.
-    - mjun0812/skills/skills/delegation/claude
-    - mjun0812/skills/skills/delegation/codex
-    - mjun0812/skills/skills/research/deep-research
     - mjun0812/skills/skills/docs/doc-sync
     - mjun0812/skills/skills/tools/duckdb
     - mjun0812/skills/skills/docs/exhtml
-    - mjun0812/skills/skills/docs/exmd
     - mjun0812/skills/skills/planning/experiment-plan
     - mjun0812/skills/skills/git/git-commit
     - mjun0812/skills/skills/git/git-fix-conflict
-    - mjun0812/skills/skills/git/git-squash
     - mjun0812/skills/skills/github/github-fix-ci
     - mjun0812/skills/skills/github/github-issue-create
     - mjun0812/skills/skills/github/github-issue-update
@@ -34,7 +29,6 @@ dependencies:
     - mjun0812/skills/skills/github/github-pr-review
     - mjun0812/skills/skills/github/github-resolve-pr-comment
     - mjun0812/skills/skills/writing/japanese-writing
-    - mjun0812/skills/skills/docs/chat-note
     - mjun0812/skills/skills/delegation/resume-other-agent
     - mjun0812/skills/skills/review/self-review
     - mjun0812/skills/skills/agent-skill/skill-review
