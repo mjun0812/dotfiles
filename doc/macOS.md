@@ -76,7 +76,7 @@ See [doc/window_manager.md](window_manager.md) for Rift's configuration and keyb
 
 See [doc/hammerspoon.md](hammerspoon.md) for Hammerspoon configuration and URL schemes.
 
-- Workspace HUD for Rift via URL scheme (`hammerspoon://aerospace-workspace?ws=<num>`)
+- Workspace HUD for Rift via URL scheme (`hammerspoon://workspace-hud?ws=<num>`)
 - Return to the WezTerm window and pane from a coding agent notification (`hammerspoon://wezterm-capture` / `wezterm-focus`)
 
 ## Raycast

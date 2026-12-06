@@ -43,7 +43,7 @@ All inner and outer gaps are 0.
 
 ### Hammerspoon Workspace HUD
 
-On every workspace change, Rift opens `hammerspoon://aerospace-workspace?ws=<num>` through its `rift-cli subscribe` command. Hammerspoon shows the workspace number in a HUD. See [doc/hammerspoon.md](hammerspoon.md).
+On every workspace change, Rift opens `hammerspoon://workspace-hud?ws=<num>` through its `rift-cli subscribe` command. Hammerspoon shows the workspace number in a HUD. See [doc/hammerspoon.md](hammerspoon.md).
 
 ## Keyboard Shortcuts
 
