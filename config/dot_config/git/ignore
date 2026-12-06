@@ -99,6 +99,7 @@ $RECYCLE.BIN/
 
 .claude/settings.local.json
 .claude/plans
+.claude/worktrees
 .ai-handoff/
 .mjun
 
