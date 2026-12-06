@@ -1,4 +1,4 @@
--- coding agent (Claude Code / Codex) の通知クリックから、セッション開始時のWezTerm windowとpaneへ戻る。
+-- coding agent (Claude Code / Codex / OpenCode) の通知クリックから、セッション開始時 (OpenCodeは最初の入力時) のWezTerm windowとpaneへ戻る。
 local weztermSessions = {}
 
 local function isWeztermWindow(window)

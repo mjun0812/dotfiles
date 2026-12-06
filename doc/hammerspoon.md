@@ -37,7 +37,7 @@ open -g "hammerspoon://workspace-hud?ws=3"
 
 ### `hammerspoon://wezterm-capture` / `hammerspoon://wezterm-focus`
 
-`wezterm-capture` records the currently focused WezTerm window together with the `pane` id under the `session` key (re-captured when the recorded window is gone). `wezterm-focus` activates the recorded window and pane. Both are called from the Claude Code and Codex hook scripts under `config/ai-agents/hooks/` and `script/notify/`, not by hand.
+`wezterm-capture` records the currently focused WezTerm window together with the `pane` id under the `session` key (re-captured when the recorded window is gone). `wezterm-focus` activates the recorded window and pane. Both are called from the Claude Code and Codex hook scripts under `config/ai-agents/hooks/`, `script/notify/`, and the OpenCode plugin `config/ai-agents/opencode/plugins/yobirin-notify/` (which runs the capture hook script on the first input to a session), not by hand.
 
 ## Window Manager Integration
 
