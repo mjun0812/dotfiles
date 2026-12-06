@@ -3,6 +3,9 @@
 #   - ~/.zshrc.localの名前を含むshellコマンドを拒否する。tokenやAPIキーを置くので、中身を会話へ出さない。
 #     Claude CodeではdenyのRead(~/.zshrc.local) とBash(*zshrc.local*) が同じ制限をかけている。
 #     apply_patchはpatch本文がこの名前を含む文書の編集まで止めてしまうので対象にしない
+#   - ホームやシステムのディレクトリを引数に取るrm -rfを拒否する。/tmpと/private/tmpは対象にしない。
+#     Claude CodeではdenyのBash(rm -rf* /Users/*) などが同じ制限をかけている。
+#     Claude Code本体が止めるディレクトリそのものの削除 (rm -rf /Usersなど) も、Codexではここで止める
 #   - .ipynbを書き換えるpatchを拒否する。Claude CodeではdenyのEdit(//**/*.ipynb)、NotebookEditが同じ制限をかけている
 #   - shellのheredocで実行するapply_patchコマンドを拒否し、apply_patchツールを使わせる。
 #     編集対象に応じたルールを渡すcodex-rules-hook.shはapply_patchにだけ登録しているため
@@ -17,9 +20,14 @@ input=$(cat)
 tool_name=$(jq -r '.tool_name // ""' <<<"$input")
 cmd=$(jq -r '.tool_input.command // ""' <<<"$input")
 
+# 引数の先頭がホームかシステムのディレクトリであるrm -rf。ディレクトリの並びはClaude Codeのdenyと揃える。
+rm_rf_protected='(^|[;&|(])[[:space:]]*rm -rf[^;&|]*[[:space:]](~|\$HOME|/(Users|home|root|etc|usr|opt|boot|srv|mnt|media|Volumes|Applications|Library|System|private/etc)(/|$|[[:space:];&|)]))'
+
 reason=""
 if [[ $tool_name == Bash && $cmd == *zshrc.local* ]]; then
     reason="~/.zshrc.local にはtokenやAPIキーがあるので、読まないこと。内容が必要なら、ユーザーに必要な部分だけを尋ねること。"
+elif [[ $tool_name == Bash ]] && grep -qE "$rm_rf_protected" <<<"${cmd//[\"\']/}"; then
+    reason="ホームやシステムのディレクトリへのrm -rfは禁止。一時ファイルは/tmpか/private/tmpに置くこと。それ以外の削除が必要なら、ユーザーに依頼すること。"
 elif grep -qE '^\*\*\* (Add File|Update File|Move to): .*\.ipynb$' <<<"$cmd"; then
     reason=".ipynbはraw JSONとして編集しないこと。nb-cli (nbコマンド) で編集し、nb-cliで行えない操作にだけJupytextを使うこと。"
 elif [[ $tool_name == Bash ]] && grep -qE '(^|[;&|])[[:space:]]*(apply_patch|applypatch)([[:space:]]|$)' <<<"$cmd"; then
