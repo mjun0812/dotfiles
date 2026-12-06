@@ -2,16 +2,16 @@
 
 This document describes the Hammerspoon configuration and URL schemes.
 
-[Hammerspoon](https://www.hammerspoon.org/) is a macOS automation tool that bridges the operating system and a Lua scripting engine. It displays a workspace HUD for [Rift](https://github.com/acsandmann/rift).
+[Hammerspoon](https://www.hammerspoon.org/) is a macOS automation tool that bridges the operating system and a Lua scripting engine. This configuration shows a workspace number HUD for [Rift](https://github.com/acsandmann/rift) and returns to the WezTerm window and pane of a coding agent session when its notification is clicked.
 
 ## Configuration Location
 
-| Path                                                 | Description                                                        |
-| ---------------------------------------------------- | ------------------------------------------------------------------ |
-| `config/dot/hammerspoon/init.lua` (source)           | Entry point. Enables IPC and `require`s the feature modules below  |
-| `config/dot/hammerspoon/wezterm-focus.lua`           | Return to the WezTerm window/pane from a coding agent notification |
-| `config/dot/hammerspoon/aerospace-workspace-hud.lua` | Rift workspace number HUD                                          |
-| `~/.hammerspoon/` (deployed)                         | Symlinked from `config/dot/hammerspoon/` by `mise dot apply`       |
+| Path                                       | Description                                                        |
+| ------------------------------------------ | ------------------------------------------------------------------ |
+| `config/dot/hammerspoon/init.lua` (source) | Entry point. Enables IPC and `require`s the feature modules below  |
+| `config/dot/hammerspoon/wezterm-focus.lua` | Return to the WezTerm window/pane from a coding agent notification |
+| `config/dot/hammerspoon/workspace-hud.lua` | Workspace number HUD, driven by Rift                               |
+| `~/.hammerspoon/` (deployed)               | Symlinked from `config/dot/hammerspoon/` by `mise dot apply`       |
 
 Edit files under `config/dot/hammerspoon/` directly. Since `~/.hammerspoon` is a symlink to the source directory, changes are picked up without re-running `install.sh` — just reload the config from the Hammerspoon menu bar (or `hs.reload()` in the console).
 
@@ -21,18 +21,18 @@ Hammerspoon registers URL handlers via `hs.urlevent.bind`. They can be invoked f
 
 | URL                                                    | Description                                                             |
 | ------------------------------------------------------ | ----------------------------------------------------------------------- |
-| `hammerspoon://aerospace-workspace?ws=<num>`           | Show a transient HUD with the Rift workspace number                     |
+| `hammerspoon://workspace-hud?ws=<num>`                 | Show a transient HUD with the workspace number                          |
 | `hammerspoon://wezterm-capture?session=<id>&pane=<id>` | Remember the focused WezTerm window and pane for a coding agent session |
 | `hammerspoon://wezterm-focus?session=<id>&pane=<id>`   | Bring back the WezTerm window and pane recorded for that session        |
 
-### `hammerspoon://aerospace-workspace`
+### `hammerspoon://workspace-hud`
 
-Displays the workspace number passed via the `ws` query parameter as an overlay HUD near the bottom-center of the main screen. The HUD auto-hides after about 0.7 seconds.
+Displays the workspace number passed via the `ws` query parameter as an overlay HUD near the bottom-center of the main screen. The HUD auto-hides after about 0.7 seconds. The handler only draws the value it receives, so any window manager can drive it.
 
 Example:
 
 ```bash
-open -g "hammerspoon://aerospace-workspace?ws=3"
+open -g "hammerspoon://workspace-hud?ws=3"
 ```
 
 ### `hammerspoon://wezterm-capture` / `hammerspoon://wezterm-focus`
@@ -41,11 +41,11 @@ open -g "hammerspoon://aerospace-workspace?ws=3"
 
 ## Window Manager Integration
 
-`run_on_start` in `config/dot_config/rift/config.toml` subscribes to the `workspace_changed` event with `rift-cli subscribe`. Each event opens `hammerspoon://aerospace-workspace?ws=<num>` to display the new workspace number.
+`run_on_start` in `config/dot_config/rift/config.toml` subscribes to the `workspace_changed` event with `rift-cli subscribe`. Each event opens `hammerspoon://workspace-hud?ws=<num>` to display the new workspace number.
 
 ## Workspace HUD Customization
 
-The workspace HUD is rendered with `hs.canvas`. Adjust the following local values inside `showAeroSpaceWorkspaceHUD` in `config/dot/hammerspoon/aerospace-workspace-hud.lua` to tweak its appearance:
+The workspace HUD is rendered with `hs.canvas`. Adjust the following local values inside `showWorkspaceHUD` in `config/dot/hammerspoon/workspace-hud.lua` to tweak its appearance:
 
 | Variable                             | Default                        | Description                                      |
 | ------------------------------------ | ------------------------------ | ------------------------------------------------ |

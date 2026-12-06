@@ -2,7 +2,7 @@
 # pstack (cursor/pluginsのplugin) を、claude-pstack・codex-pstack関数が使う設定ディレクトリへ入れて有効にし、
 # config/ai-agents/claude-pstack/skills.txtに並べた共有skillをclaude-pstackへlinkする。
 # どのコマンドも入れ済みの状態で繰り返して成功するので、入っているかを判定せずに毎回実行する。
-# 入れた版のまま使い、更新はしない (更新の手順はdoc/ai-agents.md)。
+# 入れた版のまま使い、更新はしない。
 
 DOTPATH=${0:A:h:h:h}
 

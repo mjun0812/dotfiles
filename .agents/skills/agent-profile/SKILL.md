@@ -73,4 +73,4 @@ Claude Codeに読み込まれるskillとruleは、sessionを起動しないと�
 
 - 偽のHOMEへmiseの設定をlinkして `mise dot apply` を全体に実行する。偽のHOMEでのmiseの挙動は確かめておらず、全部の宣言を展開することになる。同梱のscriptを使う。
 - bareのテンプレートを写したprofile用の `settings.json` や `config.toml` を置く。
-- profileを足したのに、`AGENTS.md` のmodの展開先と `doc/ai-agents.md` のログインの表を直し忘れる。
+- profileを足したのに、`AGENTS.md` のmodの展開先を直し忘れる。

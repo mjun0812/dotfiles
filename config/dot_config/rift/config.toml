@@ -7,10 +7,10 @@ focus_follows_mouse = false
 mouse_follows_focus = false
 mouse_hides_on_focus = false
 hot_reload = true
-# ワークスペースを切り替えたら、AeroSpaceと同じHammerspoonのHUDに番号を出す。
+# ワークスペースを切り替えたら、HammerspoonのHUDに番号を出す。
 # rift-cliは引数の末尾にイベントのJSONを足すので、sh -cの$0として捨てる。
 run_on_start = [
-  "rift-cli subscribe cli --event workspace_changed --command /bin/sh --args -c --args 'open -g \"hammerspoon://aerospace-workspace?ws=$RIFT_WORKSPACE_NAME\"'",
+  "rift-cli subscribe cli --event workspace_changed --command /bin/sh --args -c --args 'open -g \"hammerspoon://workspace-hud?ws=$RIFT_WORKSPACE_NAME\"'",
 ]
 default_disable = false
 
@@ -62,7 +62,7 @@ auto_assign_windows = true
 preserve_focus_per_workspace = true
 workspace_auto_back_and_forth = false
 prevent_wrapping = false
-# AeroSpaceと同じく1〜5を左、6〜9を右のディスプレイに置く (workspaceは0始まり)。
+# 1〜5を左、6〜9を右のディスプレイに置く (workspaceは0始まり)。
 # 1台だけのときはleftもrightも同じディスプレイを指すので、1〜9がすべてそこに集まる。
 workspace_rules = [
   { workspace = 0, display = "left" },
@@ -76,7 +76,6 @@ workspace_rules = [
   { workspace = 8, display = "right" },
 ]
 
-# 既存AeroSpace設定のFloating対象を移植。
 app_rules = [
   { app_id = "com.apple.finder", floating = true },
   { app_id = "jp.naver.line.mac", floating = true },
@@ -102,12 +101,12 @@ app_rules = [
 "Alt + Shift + K" = { move_node = "up" }
 "Alt + Shift + L" = { move_node = "right" }
 
-# Traditionalの分割方向。AeroSpaceのtiles強制切替とは異なる。
+# Traditionalの分割方向の切り替え。
 "Alt + Slash" = "toggle_orientation"
-# 任意で使うスタック切替。AeroSpaceのAccordion縦横循環とは異なる。
+# 任意で使うスタック切替。
 "Alt + Comma" = "toggle_stack"
 
-# Smart resize。AeroSpaceの50ポイント刻みではなくRiftの拡大・縮小。
+# Smart resizeでの拡大・縮小。
 "Alt + Minus" = { resize_window_shrink = "smart" }
 "Alt + Equal" = { resize_window_grow = "smart" }
 
