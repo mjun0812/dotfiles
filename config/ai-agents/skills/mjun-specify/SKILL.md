@@ -154,7 +154,7 @@ specを、source・ADR・用語集・他のactiveなspec・既存のコードと
 - **変更点サマリ**: 追加または変更したセクション
 - **Review**: spec reviewのVERDICTと、反映した指摘の件数 (決め直したdecisionがあればその見出し)。省いた場合はその旨と、当てはまった条件
 - **Decisions**: 4-1で解消したtentative (見出しと、証拠で昇格 / 人間の決定の別) と、`ADR: 要作成` のdecision。無ければ「なし」
-- **次の一手**: Phase 8で実装へ進む場合は、続けて `mjun-implement` を実行することと、選ばれた届け方を1行で伝える。進まない場合は、`mjun-implement` の呼び出しを、そのままコピペできる1行の `text` コードブロックで示す(Codexでは `$mjun-implement`、Claude Codeでは `/mjun-implement`)。引数は `Source: #N` があれば実際のIssue番号、無ければ実際のLocal specディレクトリのパスとし、プレースホルダーを残さない。案内文はブロックの外に置く。Phase 5で質問を出さなかった場合は、その理由も添える。単一task規模の増分で `tasks.md` に `Implementation Branch:` が記録済みなら、そのbranchへ直接commitする選択肢も1行添える
+- **次の一手**: Phase 8で実装へ進む場合は、続けて `mjun-implement` を実行することと、選ばれた届け方を1行で伝える。進まない場合は、`mjun-implement` の呼び出しを、そのままコピペできる1行の `text` コードブロックで示す(Codexでは `$mjun-implement`、Claude Codeでは `/mjun-implement`、OpenCodeでは `@mjun-implement`)。引数は `Source: #N` があれば実際のIssue番号、無ければ実際のLocal specディレクトリのパスとし、プレースホルダーを残さない。案内文はブロックの外に置く。Phase 5で質問を出さなかった場合は、その理由も添える。単一task規模の増分で `tasks.md` に `Implementation Branch:` が記録済みなら、そのbranchへ直接commitする選択肢も1行添える
 
 ### Phase 8: 実装への連結
 
