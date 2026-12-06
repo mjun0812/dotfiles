@@ -12,5 +12,7 @@ return {
       head = "NonText",
       row = "NonText",
     },
+    -- 既定ではHTMLコメントが隠されるので、元の文字のまま表示する
+    html = { comment = { conceal = false } },
   },
 }
