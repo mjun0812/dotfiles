@@ -7,6 +7,8 @@ set -euo pipefail
 #   - OSC 9: iTerm2
 # - Local sessions: OS-native notifications (macOS/Linux/Windows/WSL)
 #   - macOS: use yobirin, or AppleScript when yobirin is unavailable
+#     Clicking the yobirin notification returns to the pane of the session
+#     (WezTerm, Ghostty, and herdr inside either of them)
 #
 # Usage:
 #   ./notify.sh "TITLE" "MESSAGE" [SESSION_ID] [PROFILE]
@@ -123,6 +125,19 @@ mac)
         fi
     fi
 
+    # 通知のクリックでGhosttyのterminalへ戻れるように、sessionのttyを渡す。
+    # hookのプロセスは制御端末を持たないことがあるので、ttyを持つ祖先まで遡る。
+    SESSION_TTY=""
+    ANCESTOR_PID=$$
+    while [[ $ANCESTOR_PID =~ ^[0-9]+$ ]] && ((ANCESTOR_PID > 1)); do
+        ANCESTOR_TTY="$(ps -o tty= -p "$ANCESTOR_PID" 2>/dev/null | tr -d ' ' || true)"
+        if [[ -n $ANCESTOR_TTY && $ANCESTOR_TTY != "??" ]]; then
+            SESSION_TTY="/dev/$ANCESTOR_TTY"
+            break
+        fi
+        ANCESTOR_PID="$(ps -o ppid= -p "$ANCESTOR_PID" 2>/dev/null | tr -d ' ' || true)"
+    done
+
     # hook経由はPATHが薄いことがあるため、bundle symlinkとmise shimsへ明示的にfallbackする。
     YOBIRIN_BIN="$(command -v yobirin || true)"
     if [[ -z $YOBIRIN_BIN ]]; then
@@ -140,7 +155,7 @@ mac)
     fi
 
     if [[ -n $YOBIRIN_BIN ]]; then
-        nohup "$HOME/.dotfiles/script/notify/yobirin-wezterm-notify.sh" "$TITLE" "$MESSAGE" "$PANE_ID" "$SESSION_ID" "$PROFILE" \
+        nohup "$HOME/.dotfiles/script/notify/yobirin-wezterm-notify.sh" "$TITLE" "$MESSAGE" "$PANE_ID" "$SESSION_ID" "$PROFILE" "$SESSION_TTY" \
             >/dev/null 2>&1 </dev/null &
     else
         osascript -e "display notification \"${MESSAGE}\" with title \"${TITLE}\""

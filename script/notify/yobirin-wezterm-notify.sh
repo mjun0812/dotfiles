@@ -6,6 +6,7 @@ MESSAGE="${2:-Notification}"
 PANE_ID="${3:-}"
 SESSION_ID="${4:-}"
 PROFILE="${5:-}"
+SESSION_TTY="${6:-}"
 
 [[ $PROFILE =~ ^[a-z0-9]*$ ]] || PROFILE=""
 
@@ -52,5 +53,5 @@ read -r RESULT_TYPE < <(
 ) || true
 
 if [[ $RESULT_TYPE == clicked || $RESULT_TYPE == action ]]; then
-    "$HOME/.dotfiles/script/notify/activate-wezterm-pane.sh" "$PANE_ID" "$SESSION_ID"
+    "$HOME/.dotfiles/script/notify/activate-pane.sh" "$PANE_ID" "$SESSION_ID" "$SESSION_TTY"
 fi

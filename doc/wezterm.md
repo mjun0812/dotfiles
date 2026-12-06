@@ -131,3 +131,10 @@ The configuration extends WezTerm hyperlink handling for local file paths.
 - Line and column suffixes are stripped before opening the file.
 - Local files are opened with the OS default application.
 - Standard URL links keep the default WezTerm behavior.
+
+## Coding Agent Notifications
+
+Clicking a coding agent notification brings the window that holds the session to the front and activates its tab and pane.
+
+- `script/notify/activate-pane.sh` writes the `dotfiles_focus_pane` user variable to the tty of the pane, and the `user-var-changed` handler focuses the window and the pane. `wezterm cli` cannot bring a window to the front.
+- This path is used for sessions without `WEZTERM_PANE`, such as sessions inside herdr. Sessions started directly in a pane go through Hammerspoon (see [doc/hammerspoon.md](hammerspoon.md)).
