@@ -72,8 +72,8 @@ location=$(block "location_note: $field[Kind]")
 base=${field[Base]:-}
 [[ $field[Kind] == worktree && -n $base && $base != $default_branch && $base != ${default_branch#origin/} ]] &&
     location+=" $(block 'location_note: stacked')"
-# Stop hookがorchestratorへ知らせるのはclaudeとcodexだけ (hooks/orch-worker-report.sh)
-[[ $agent == (claude|codex) ]] && completion=$(block 'completion_note: hook') || completion=$(block 'completion_note: prompt')
+# hooks/orch-worker-report.sh が知らせるのは、claudeとcodexではStop hookから、opencodeでは通知のpluginから呼ばれるときだけ
+[[ $agent == (claude|codex|opencode) ]] && completion=$(block 'completion_note: hook') || completion=$(block 'completion_note: prompt')
 
 # 文面の中のplaceholderも埋めるので、文面を先に入れる。依頼文は中身を書き換えないよう最後に入れる
 body=$(block body)

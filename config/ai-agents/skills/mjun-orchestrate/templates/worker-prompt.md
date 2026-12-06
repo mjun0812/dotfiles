@@ -85,7 +85,7 @@ This branch is stacked on {{base}}, the branch of an earlier task that is not me
 
 ## completion_note: hook
 
-claudeとcodexの文面。この2つは、workerが止まるたびにStop hook(`hooks/orch-worker-report.sh`)が報告ファイルを読み、orchestratorへ1行で知らせる。workerに送らせると、turnの途中で届き、送り忘れも起きる。
+claude、codex、opencodeの文面。claudeとcodexは、workerが止まるたびにStop hook(`hooks/orch-worker-report.sh`)が報告ファイルを読み、orchestratorへ1行で知らせる。opencodeは、通知のplugin(`opencode/plugins/yobirin-notify`)が、turnが成功で終わるたびに同じscriptを呼ぶ。workerに送らせると、turnの途中で届き、送り忘れも起きる。
 
 ```text
 You do not need to tell anyone when you stop. Each time you stop after changing the report file, its status and first Result line are sent to the orchestrator for you, so write the report before you end your turn.
@@ -93,7 +93,7 @@ You do not need to tell anyone when you stop. Each time you stop after changing 
 
 ## completion_note: prompt
 
-Stop hookを持たないagent種別(opencode、agyなど)の文面。worker自身に知らせを送らせる。
+hookとpluginのどちらも持たないagent種別(agyなど)の文面。worker自身に知らせを送らせる。
 
 ```text
 When you finish with DONE or DONE_WITH_CONCERNS, send one line to the Herdr pane {{orch_pane}}:
