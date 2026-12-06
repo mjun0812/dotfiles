@@ -77,7 +77,7 @@ paneを閉じる前に、workerのagentを自分の終了コマンドで終わ�
 
 workerは結果を `<run-dir>/<slug>.md` に書く。`<run-dir>` はPhase 1で作る `<repo-root>/.mjun/orchestrate/<orch名>-<開始時刻>/`。paneを閉じた後もorchestratorがcontextを失った後も結果が残るよう、transcriptではなくファイルを正にしている。書式(`Status:` / `PR:` / `Branch:` / `## Result` / `## Verification` / `## Next`)は [templates/worker-prompt.md](templates/worker-prompt.md) で指定する。
 
-workerが止まると、報告ファイルの `Status:` の値、worker名、`## Result` の最初の行が、1行のmessageとしてorchestratorのpaneへ届く(例: `DONE orch-english-docs: READMEを英語にした`)。claudeとcodexでは、workerのStop hook(`hooks/orch-worker-report.sh`)が、報告ファイルの変わったStopのたびに送る。workerに送らせると、turnの途中で届き、送り忘れも起きるためである。hookは、依頼の本文にある報告ファイルのパスの文でworkerのsessionを見分ける。そのため、`dispatch.sh` を通さずに送った依頼では報告が届かない。Stop hookを持たないagent種別では、完了したときだけ、worker自身が `DONE` で始まる行を送る。
+workerが止まると、報告ファイルの `Status:` の値、worker名、`## Result` の最初の行が、1行のmessageとしてorchestratorのpaneへ届く(例: `DONE orch-english-docs: READMEを英語にした`)。claudeとcodexでは、workerのStop hook(`hooks/orch-worker-report.sh`)が、報告ファイルの変わったStopのたびに送る。OpenCodeには設定ファイルにコマンドを書く種類のhookが無いので、通知のplugin(`opencode/plugins/yobirin-notify`)が、workerのturnが成功で終わるたびに同じscriptを呼ぶ。workerに送らせると、turnの途中で届き、送り忘れも起きるためである。scriptは、依頼の本文にある報告ファイルのパスの文でworkerのsessionを見分ける。そのため、`dispatch.sh` を通さずに送った依頼では報告が届かない。hookとpluginのどちらも持たないagent種別(agy)では、完了したときだけ、worker自身が `DONE` で始まる行を送る。
 
 `Status:` は、workerが終えたか止まったかとその理由を4つの値で示し、orchestratorが次の行動を報告ファイルから決められるようにする。`## Verification` には、workerが結果を確かめたコマンドとその出力を書かせる。完了を主張ではなく証拠で受け取り、確かめていない部分をユーザーが判断できるようにするためである。
 
@@ -224,7 +224,7 @@ Phase 1を終えるとmodeに入り、ユーザーが終了を指示するまで
 
 各paneを `herdr pane rename <pane-id> "<slug>"` にする。
 
-`MJUN_ORCH_WORKER` は、依頼を受ける前のworkerのclaudeのhookが通知を出さないようにする目印である。`notify-claude-hook.sh` がこの変数を見る。OpenCodeのworkerでは、通知のplugin (`opencode/plugins/yobirin-notify`) がこの変数を見て、依頼の前後を問わず通知を止める。workerの状態はorchestratorが受け取ってユーザーへ伝えるので、workerごとに通知が出ると同じことが何重にも届く。ユーザーへの通知は、orchestrator自身のhookに任せる。依頼を受けた後のworkerは、claudeとcodexのどちらでも、hookが依頼の本文から見分ける。Codexは共有のdaemonでhookを動かすので、paneに付けた変数はhookに届かない。
+`MJUN_ORCH_WORKER` は、依頼を受ける前のworkerのclaudeのhookが通知を出さないようにする目印である。`notify-claude-hook.sh` がこの変数を見る。OpenCodeのworkerでは、通知のplugin (`opencode/plugins/yobirin-notify`) が端末のプロセスで動くので、この変数を見て、依頼の前後を問わず通知を止める。完了は、このpluginが `hooks/orch-worker-report.sh` を呼んで知らせる。workerの状態はorchestratorが受け取ってユーザーへ伝えるので、workerごとに通知が出ると同じことが何重にも届く。ユーザーへの通知は、orchestrator自身のhookに任せる。依頼を受けた後のworkerは、claudeとcodexのどちらでも、hookが依頼の本文から見分ける。Codexは共有のdaemonでhookを動かすので、paneに付けた変数はhookに届かない。
 
 ### Phase 4: workerの起動とdispatch
 
@@ -252,7 +252,7 @@ workerに何か送ったらwaitを張り直す。
 
 完了と停止の判定では、次の点を誤りやすい。
 
-- workerの報告は、「報告ファイル」に書いた1行のuser messageとして届く。`NEEDS_CONTEXT` か `BLOCKED` で始まるものは、下の同じ値の項に従う。`DONE` か `DONE_WITH_CONCERNS` で始まるものは、届いた時点でworkerのstateがまだ `working` のことがある。Stop hookはHerdrがstateを更新するより先に送ることがあり、hookを持たないagent種別のworkerはturnの途中で送るためである。そのため、まず `herdr agent wait <worker> --until idle --until done --timeout 120000` で止まるのを待ち、止まったら完了としてPhase 6へ進む。待っていることはユーザーに伝えない。数秒で終わる待ちを知らせても、ユーザーの判断には使えないためである。timeoutしても `working` のままなら、workerは報告の後も作業を続けているので、まだ終わっていないものとして扱う。Phase 4で張ったwaitも同じ完了で返るが、すでに扱ったものなので何もしない
+- workerの報告は、「報告ファイル」に書いた1行のuser messageとして届く。`NEEDS_CONTEXT` か `BLOCKED` で始まるものは、下の同じ値の項に従う。`DONE` か `DONE_WITH_CONCERNS` で始まるものは、届いた時点でworkerのstateがまだ `working` のことがある。Stop hookと通知のpluginはHerdrがstateを更新するより先に送ることがあり、hookとpluginのどちらも持たないagent種別(agy)のworkerはturnの途中で送るためである。そのため、まず `herdr agent wait <worker> --until idle --until done --timeout 120000` で止まるのを待ち、止まったら完了としてPhase 6へ進む。待っていることはユーザーに伝えない。数秒で終わる待ちを知らせても、ユーザーの判断には使えないためである。timeoutしても `working` のままなら、workerは報告の後も作業を続けているので、まだ終わっていないものとして扱う。Phase 4で張ったwaitも同じ完了で返るが、すでに扱ったものなので何もしない
 - `idle` / `done` なのに報告が届いていなければ、報告ファイルの `Status:` で止まった理由を判断する。報告ファイルか `Status:` が無ければ、transcriptの最後を読んで同じように判断する
   - `DONE` か `DONE_WITH_CONCERNS`: 完了としてPhase 6へ進む。orchestratorがAskUserQuestionでユーザーの回答を待つ間は、orchestrator自身が `blocked` なので、workerの `DONE` 報告も `agent_blocked` で拒否されて届かない
   - `NEEDS_CONTEXT`: workerは、自分では得られない情報か判断を待っている。ユーザーの依頼と会話から答えが決まるなら、その情報を添えて続きを頼む。決まらなければ `needs-user` にする

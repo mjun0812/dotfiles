@@ -2,6 +2,8 @@
 # mjun-orchestrateのworkerのsessionを見分け、workerが止まったときに報告ファイルの状態と要点を
 # orchestratorのpaneへ1行で送る。workerに送らせると、turnの途中で届き、送り忘れも起きる。
 # notify-claude-hook.shとnotify-codex-hook.shが、hookの入力JSONをstdinに渡して呼ぶ。
+# OpenCodeには設定ファイルに書くhookが無いので、通知pluginが同じ形のJSONを渡して呼ぶ。
+# pluginは端末のプロセスで動くので、MJUN_ORCH_WORKERがある端末でだけ呼ぶ。
 #
 # workerかどうかは、orchestratorが送った依頼の本文で見分ける。本文には報告ファイルのパスを指定する文があり
 # (skills/mjun-orchestrate/templates/worker-prompt.md)、UserPromptSubmitでそれを見つけたsessionを記録する。

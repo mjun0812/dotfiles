@@ -1,4 +1,6 @@
 // OpenCodeのイベントから、どの場面で何を通知するかを決める。
+// mjun-orchestrateのworkerの端末では、通知の代わりに完了通知を頼む。
+// 通知クリックで戻るWezTermのwindowの記録も、ここで頼む。
 // OpenCodeにも外部コマンドにも依存させず、必要な操作はPortsで受け取る。
 
 export interface SessionInfo {
@@ -11,10 +13,16 @@ export interface Ports {
   session(id: string): SessionInfo | undefined;
   // 親のセッションに、実行中の子セッションがあるか
   hasRunningChild(id: string): boolean;
+  // この端末が表示しているセッションのID。セッションを表示していなければundefined
+  current(): string | undefined;
   // セッションの最後の応答の本文。取れなければ空文字列
   lastAssistantText(id: string): Promise<string>;
   notify(title: string, body: string, sessionID: string): void;
   cancel(sessionID: string): void;
+  // 通知クリックで戻るWezTermのwindowとpaneを、入力した時点のものとして記録する
+  capture(sessionID: string): void;
+  // mjun-orchestrateのworkerの入力と終了を、orchestratorへの完了通知の判定へ渡す
+  report(event: "turn_start" | "stop", sessionID: string, prompt?: string): void;
 }
 
 // OpenCodeのイベント (details)。使うのは type、created、data だけ
@@ -32,15 +40,19 @@ export function createNotifier(
   ports: Ports,
   env: { MJUN_ORCH_WORKER?: string },
 ): (event: Event) => Promise<void> {
-  // mjun-orchestrateのworkerの状態はorchestratorが受け取ってユーザーへ伝えるので、通知しない。
-  if (env.MJUN_ORCH_WORKER) return async () => {};
-
   // 子セッションの実行が始まった時点では、ports.sessionにまだparentIDが入っていないことがある。
   // session.createdのparentIDを覚えておき、それで子セッションを見分ける。
   const parents = new Map<string, string>();
   const turnStartedAt = new Map<string, number>();
+  const captured = new Set<string>();
 
   const parentOf = (id: string) => parents.get(id) ?? ports.session(id)?.parentID;
+
+  // サブエージェントの結果が親へ届く入力 (synthetic) は、利用者から見たターンの途中なので数えない。
+  const isUserInput = (data: any) => data.item.type === "user" && !parentOf(data.sessionID);
+
+  // 子の実行中に親の実行が一度終わることがある。サブエージェントの終了と合わせ、利用者から見たターンの終わりとは数えない。
+  const endsTurn = (id: string) => !parentOf(id) && !ports.hasRunningChild(id);
 
   // 通知の取り消しとpaneへ戻る動作はセッションIDで束ねているので、子セッションの通知も親のIDで出す。
   const rootOf = (id: string) => {
@@ -55,17 +67,36 @@ export function createNotifier(
     ports.notify(`${emoji} OpenCode [${repo}] #${sessionID.slice(-8)}`, sanitize(body), sessionID);
   };
 
-  return async ({ type, created, data }) => {
+  // mjun-orchestrateのworkerの状態はorchestratorが受け取ってユーザーへ伝えるので、通知しない。
+  // eventは同じサーバーへ繋がる全端末へ届くが、MJUN_ORCH_WORKERはこの端末のものなので、表示しているセッションだけを扱う。
+  const handleWorker = async ({ type, data }: Event) => {
     switch (type) {
-      case "session.created":
-        if (data.parentID) parents.set(data.sessionID, data.parentID);
-        return;
       case "session.inbox.enqueued":
-        // サブエージェントの結果が親へ届く入力 (synthetic) は、利用者から見たターンの途中なので数えない。
-        if (data.item.type !== "user" || parentOf(data.sessionID)) return;
-        turnStartedAt.set(data.sessionID, created);
-        ports.cancel(data.sessionID);
+        if (!isUserInput(data) || data.sessionID !== ports.current()) return;
+        ports.report("turn_start", data.sessionID, data.item.payload.text);
         return;
+      case "session.execution.succeeded":
+        if (!endsTurn(data.sessionID) || data.sessionID !== ports.current()) return;
+        ports.report("stop", data.sessionID);
+        return;
+    }
+  };
+
+  const handleUser = async ({ type, created, data }: Event) => {
+    switch (type) {
+      case "session.inbox.enqueued": {
+        if (!isUserInput(data)) return;
+        const id = data.sessionID;
+        // 通知を出す時点では、利用者が別のwindowへ移っていることがある。入力した時点のwindowを先に記録する。
+        // 同じサーバーへ繋がる別の端末のセッションには、この端末のpaneを結び付けない。
+        if (id === ports.current() && !captured.has(id)) {
+          captured.add(id);
+          ports.capture(id);
+        }
+        turnStartedAt.set(id, created);
+        ports.cancel(id);
+        return;
+      }
       case "permission.asked":
         notify(
           "🔐",
@@ -81,8 +112,8 @@ export function createNotifier(
       }
       case "session.execution.succeeded": {
         const id = data.sessionID;
-        // 子の実行中に親の実行が一度終わることがある。子の結果を受けた後の終了まで開始時刻を残す。
-        if (parentOf(id) || ports.hasRunningChild(id)) return;
+        // ターンが終わっていないので、子の結果を受けた後の終了まで開始時刻を残す。
+        if (!endsTurn(id)) return;
         const startedAt = turnStartedAt.get(id);
         turnStartedAt.delete(id);
         // 開始時刻が無いセッション (pluginの読み込みより前に始まったターンなど) は通知する。
@@ -99,6 +130,14 @@ export function createNotifier(
         turnStartedAt.delete(data.sessionID);
         return;
     }
+  };
+
+  const handle = env.MJUN_ORCH_WORKER ? handleWorker : handleUser;
+  return async (event) => {
+    if (event.type === "session.created" && event.data.parentID) {
+      parents.set(event.data.sessionID, event.data.parentID);
+    }
+    await handle(event);
   };
 }
 
