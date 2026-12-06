@@ -85,14 +85,12 @@ cd ~/.dotfiles
 
 ### AI Agents
 
-| Name             | Description                            |
-| ---------------- | -------------------------------------- |
-| Claude Code      | AI agent for daily use                 |
-| Codex            | AI agent for daily use                 |
-| Antigravity-cli  | AI agent for generate commit messages  |
-| OpenCode         | AI agent for code                      |
-| Pi               | Minimal terminal coding harness        |
-| DeepSeek Harness | Plugin-based agent harness by DeepSeek |
+| Name            | Description                           |
+| --------------- | ------------------------------------- |
+| Claude Code     | AI agent for daily use                |
+| Codex           | AI agent for daily use                |
+| Antigravity-cli | AI agent for generate commit messages |
+| OpenCode        | AI agent for code                     |
 
 The [skill catalog](doc/skills.md) lists shared skills and their deployment targets.
 
