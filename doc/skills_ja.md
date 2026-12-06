@@ -22,7 +22,7 @@ APMは以下のpackageを`agent-skills`、`antigravity`、`claude`、`codex`、`
 
 | Package                                                                                                                           | 選択したskill                                                                                                                                                                                                                                                                                                                                                           |
 | --------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`mjun0812/skills`](https://github.com/mjun0812/skills)                                                                           | `doc-sync`, `duckdb`, `exhtml`, `experiment-plan`, `ghostty-control`, `git-commit`, `git-fix-conflict`, `github-fix-ci`, `github-issue-create`, `github-issue-update`, `github-pr-create`, `github-pr-fix`, `github-pr-review`, `github-resolve-pr-comment`, `japanese-writing`, `resume-other-agent`, `self-review`, `test-prune`, `wezterm-control`, `writing-skills` |
+| [`mjun0812/skills`](https://github.com/mjun0812/skills)                                                                           | `doc-sync`, `duckdb`, `exhtml`, `experiment-plan`, `ghostty-control`, `git-commit`, `git-fix-conflict`, `github-fix-ci`, `github-issue-create`, `github-issue-update`, `github-pr-create`, `github-pr-fix`, `github-pr-review`, `github-resolve-pr-comment`, `japanese-writing`, `prune-test`, `resume-other-agent`, `self-review`, `wezterm-control`, `writing-skills` |
 | [`vercel-labs/agent-browser`](https://github.com/vercel-labs/agent-browser)                                                       | [`agent-browser`](https://github.com/vercel-labs/agent-browser/blob/main/skills/agent-browser/SKILL.md)                                                                                                                                                                                                                                                                 |
 | [`vercel-labs/agent-desktop`](https://github.com/vercel-labs/agent-desktop)                                                       | [`agent-desktop`](https://github.com/vercel-labs/agent-desktop/blob/main/skills/agent-desktop/SKILL.md)                                                                                                                                                                                                                                                                 |
 | [`remorses/playwriter/skills/playwriter`](https://github.com/remorses/playwriter/tree/main/skills/playwriter)                     | [`playwriter`](https://github.com/remorses/playwriter/blob/main/skills/playwriter/SKILL.md)                                                                                                                                                                                                                                                                             |
@@ -78,7 +78,7 @@ APMは以下のpackageを`agent-skills`、`antigravity`、`claude`、`codex`、`
 | Skill                                                                                                                        | 用途                                                                                                                                                                  |
 | ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [`github-issue-create`](https://github.com/mjun0812/skills/blob/main/skills/github/github-issue-create/SKILL.md)             | Todo・メモ・バグ報告を、主張の裏取り (repo、必要なら公式ドキュメント) と関連Issue検索をしてからGitHub Issueとして1件起票する (テンプレ・ラベル自動判定、承認後に作成) |
-| [`github-issue-update`](https://github.com/mjun0812/skills/blob/main/skills/github/github-issue-update/SKILL.md)             | open issueを横断的に点検してclose (解決済み・重複・stale)・コメント追記・ラベル変更の候補を提示し、承認後に一括反映する                                               |
+| [`github-issue-update`](https://github.com/mjun0812/skills/blob/main/skills/github/github-issue-update/SKILL.md)             | open issueを横断的に点検してclose (解決済み・重複・stale)・コメント追記・ラベル変更の候補を提示し、承認後に一括反映する。ユーザーが名前で指定したときだけ動く         |
 | [`github-pr-create`](https://github.com/mjun0812/skills/blob/main/skills/github/github-pr-create/SKILL.md)                   | 現在のbranchからPull Requestを作成し、概要・背景、関連Issue、実装方針、変更内容、影響範囲、検証結果の6項目で本文を記述する                                            |
 | [`github-pr-review`](https://github.com/mjun0812/skills/blob/main/skills/github/github-pr-review/SKILL.md)                   | 並列reviewerで要修正の指摘と、PR本文の主張と実際の結果との食い違いを発見し、実コードを実行して検証する。以前のレビューは最新スナップショットへ置き換える              |
 | [`github-pr-fix`](https://github.com/mjun0812/skills/blob/main/skills/github/github-pr-fix/SKILL.md)                         | PRの全問題(コンフリクト、CI失敗、レビューコメント)を専用worktree内で検出・修正する                                                                                    |
@@ -93,10 +93,10 @@ APMは以下のpackageを`agent-skills`、`antigravity`、`claude`、`codex`、`
 
 ### Docs & Notes
 
-| Skill                                                                                    | 用途                                                                                                         |
-| ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| [`doc-sync`](https://github.com/mjun0812/skills/blob/main/skills/docs/doc-sync/SKILL.md) | リポジトリ内のドキュメント(Markdown、docstring、OpenAPI、設定サンプル)を実装と差分比較し、乖離を更新する     |
-| [`exhtml`](https://github.com/mjun0812/skills/blob/main/skills/docs/exhtml/SKILL.md)     | 概念・仕組み・調査内容を、用語集・目次・図・コードを備えた1枚の自己完結HTMLで解説する (同梱のtemplateを使用) |
+| Skill                                                                                    | 用途                                                                                                                                           |
+| ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`doc-sync`](https://github.com/mjun0812/skills/blob/main/skills/docs/doc-sync/SKILL.md) | リポジトリ内のドキュメント(Markdown、docstring、OpenAPI、設定サンプル)を実装と差分比較し、乖離を更新する。ユーザーが名前で指定したときだけ動く |
+| [`exhtml`](https://github.com/mjun0812/skills/blob/main/skills/docs/exhtml/SKILL.md)     | 概念・仕組み・調査内容を、用語集・目次・図・コードを備えた1枚の自己完結HTMLで解説する (同梱のtemplateを使用)                                   |
 
 ### Japanese Writing
 
@@ -111,14 +111,14 @@ APMは以下のpackageを`agent-skills`、`antigravity`、`claude`、`codex`、`
 
 ### Misc
 
-| Skill                                                                                                              | 用途                                                                                                                                        |
-| ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`duckdb`](https://github.com/mjun0812/skills/blob/main/skills/tools/duckdb/SKILL.md)                              | DuckDB CLIでデータファイル(CSV、JSONL、JSON、Parquetなど)の調査・集計・結合・形式変換を行い、DuckDBの構文をdocsで確かめる                   |
-| [`ghostty-control`](https://github.com/mjun0812/skills/blob/main/skills/tools/ghostty-control/SKILL.md)            | macOSのGhosttyのwindow/tab/terminal(split pane)をAppleScriptで操作する。分割・フォーカス・内容の読み取り・コマンド送信と結果検証            |
-| [`resume-other-agent`](https://github.com/mjun0812/skills/blob/main/skills/delegation/resume-other-agent/SKILL.md) | 別のcoding agent(Codex / Claude Code)をsession IDで指定し、直前のcontextを復元してresumeする                                                |
-| [`test-prune`](https://github.com/mjun0812/skills/blob/main/skills/prompts/test-prune/SKILL.md)                    | コードベース内の全テストを精査し、削除・統合できるテストをリストアップする。ユーザーが名前で指定したときだけ動く                            |
-| [`wezterm-control`](https://github.com/mjun0812/skills/blob/main/skills/tools/wezterm-control/SKILL.md)            | weztermのpane/tab/windowを `wezterm cli` で操作する。分割・フォーカス・リサイズ・内容の読み取り・コマンド送信と結果検証                     |
-| [`writing-skills`](https://github.com/mjun0812/skills/blob/main/skills/agent-skill/writing-skills/SKILL.md)        | skillを作成・編集・レビューする。skillが無い状態とある状態でsubagentを実行し、agentが従うかを確かめる。obra/superpowersをもとに改変したもの |
+| Skill                                                                                                              | 用途                                                                                                                               |
+| ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| [`duckdb`](https://github.com/mjun0812/skills/blob/main/skills/tools/duckdb/SKILL.md)                              | DuckDB CLIでデータファイル(CSV、JSONL、JSON、Parquetなど)の調査・集計・結合・形式変換を行い、DuckDBの構文をdocsで確かめる          |
+| [`ghostty-control`](https://github.com/mjun0812/skills/blob/main/skills/tools/ghostty-control/SKILL.md)            | macOSのGhosttyのwindow/tab/terminal(split pane)をAppleScriptで操作する。分割・フォーカス・内容の読み取り・コマンド送信と結果検証   |
+| [`prune-test`](https://github.com/mjun0812/skills/blob/main/skills/prompts/prune-test/SKILL.md)                    | コードベース内の全テストを精査し、削除・統合できるテストをリストアップする。ユーザーが名前で指定したときだけ動く                   |
+| [`resume-other-agent`](https://github.com/mjun0812/skills/blob/main/skills/delegation/resume-other-agent/SKILL.md) | 別のcoding agent(Codex / Claude Code)をsession IDで指定し、直前のcontextを復元してresumeする。ユーザーが名前で指定したときだけ動く |
+| [`wezterm-control`](https://github.com/mjun0812/skills/blob/main/skills/tools/wezterm-control/SKILL.md)            | weztermのpane/tab/windowを `wezterm cli` で操作する。分割・フォーカス・リサイズ・内容の読み取り・コマンド送信と結果検証            |
+| [`writing-skills`](https://github.com/mjun0812/skills/blob/main/skills/agent-skill/writing-skills/SKILL.md)        | skillを作成・編集・レビューする。skillが無い状態とある状態でsubagentを実行し、agentが従うかを確かめる                              |
 
 ## Dependencies
 
@@ -176,7 +176,7 @@ graph LR
 
 以下のskillは他のskillへ委譲しません。
 
-`doc-sync`, `duckdb`, `exhtml`, `experiment-plan`, `ghostty-control`, `git-commit`, `git-fix-conflict`, `github-fix-ci`, `github-issue-create`, `github-issue-update`, `github-pr-review`, `github-resolve-pr-comment`, `japanese-writing`, `mjun-grilling`, `mjun-rule-lint`, `mjun-spec-review`, `resume-other-agent`, `self-review`, `test-prune`, `wezterm-control`, `writing-skills`.
+`doc-sync`, `duckdb`, `exhtml`, `experiment-plan`, `ghostty-control`, `git-commit`, `git-fix-conflict`, `github-fix-ci`, `github-issue-create`, `github-issue-update`, `github-pr-review`, `github-resolve-pr-comment`, `japanese-writing`, `mjun-grilling`, `mjun-rule-lint`, `mjun-spec-review`, `prune-test`, `resume-other-agent`, `self-review`, `wezterm-control`, `writing-skills`.
 
 `yomiyasu`も他のskillへ委譲しません。
 
