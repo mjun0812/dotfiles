@@ -74,4 +74,4 @@ pluginの読み込み順序には制約があり、`config/dot_config/sheldon/pl
 - スクリプトは原則としてzsh(`#!/usr/bin/env zsh`)で書く。
 - フォーマッタが壊す設定ファイルは、`.oxfmtrc.json` の `ignorePatterns` と、`.pre-commit-config.yaml` にあるoxfmtの `exclude` の両方に登録する。
 - テストとCIで確かめるのは、toolやappがインストールされ、設定ファイルが展開されていることだけにする。設定の中身(キー割り当てや値、補助スクリプトの動作など)が正しいかは、そのappやtoolを実際に使って判断する。
-- `main` にはrulesetでレビュー必須が設定されているが、owner(mjun0812)はbypassしてよい。PRは `gh pr merge --admin` でmergeし、軽微な変更は `main` へ直接commit・pushしてよい。
+- `main` にはrulesetでレビュー必須が設定されているが、owner(mjun0812)はbypassしてよい。PRは `gh pr merge --admin` でmergeし、軽微な変更は `main` へ直接commit・pushしてよい。このrepositoryへPRを出せるのはownerだけなので、ユーザーからmergeを依頼されたagentは、レビューを待たずに `gh pr merge --admin` を実行してよい。
