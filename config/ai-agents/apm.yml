@@ -31,8 +31,7 @@ dependencies:
     - mjun0812/skills/skills/writing/japanese-writing
     - mjun0812/skills/skills/delegation/resume-other-agent
     - mjun0812/skills/skills/review/self-review
-    - mjun0812/skills/skills/agent-skill/skill-review
-    - mjun0812/skills/skills/review/test-prune
+    - mjun0812/skills/skills/prompts/test-prune
     - mjun0812/skills/skills/tools/wezterm-control
     - mjun0812/skills/skills/tools/ghostty-control
     - mjun0812/skills/skills/agent-skill/writing-skills
