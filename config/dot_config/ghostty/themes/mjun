@@ -1,0 +1,26 @@
+# GhosttyとRexで共有するテーマ。Rexには client.theme.import で取り込む
+background = #000000
+foreground = #EAEAEA
+
+cursor-color = #4AA5F8
+cursor-text = #1A1B26
+
+selection-background = #283457
+selection-foreground = #C0CAF5
+
+palette = 0=#000000
+palette = 1=#EB6049
+palette = 2=#7DD981
+palette = 3=#F6CD45
+palette = 4=#4AA5F8
+palette = 5=#EB576A
+palette = 6=#84CFF6
+palette = 7=#EAEAFF
+palette = 8=#7B7B7B
+palette = 9=#EB6049
+palette = 10=#7DD981
+palette = 11=#F6CD45
+palette = 12=#4AA5F8
+palette = 13=#EB576A
+palette = 14=#84CFF6
+palette = 15=#EAEAEA

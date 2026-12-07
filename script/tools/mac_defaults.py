@@ -58,12 +58,14 @@ IGNORED_PATTERNS_BY_DOMAIN = {
         "update(Build|Found|Version)",
     ),
     "com.clipy-app.Clipy": ("appMigrationUserDefaultsCodable", "kCPYMigrate"),
-    # rex.serverはserverの動かし方で、Macごとに違う。残りは接続先、開いているwindow、既読などの状態
+    # rex.serverはserverの動かし方で、Macごとに違う。darkThemeIDは取り込んだテーマのIDで、取り込むたびに変わる。
+    # 残りは接続先、開いているwindow、既読などの状態
     "com.superlogical.rex": (
         "Onboarding",
         "RexSync",
         "Shortcuts\\..*Prompt",
         "Workspace\\.activityGrouping",
+        "Workspace\\.darkThemeID",
         "Workspace\\.lastFocusedSession",
         "Workspace\\.launchKeyboardLayoutID",
         "Workspace\\.openWindows",

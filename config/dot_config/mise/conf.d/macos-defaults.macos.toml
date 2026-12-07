@@ -239,7 +239,8 @@ thumbnailWidth = 100
 "Workspace.appIcon" = "dark"
 "Workspace.appIconVisibility" = "dockOnly"
 "Workspace.cursorShadersEnabled" = false
-"Workspace.darkThemeID" = "merino-dark"
+# ダークテーマには、Ghosttyと共有するconfig/dot_config/ghostty/themes/mjunを取り込んで使う (doc/macOS.md)。
+# 取り込んだテーマはバイナリで保存され、IDも取り込むたびに変わるので、darkThemeIDは宣言しない
 "Workspace.experiments.isAdvancedAppearanceEnabled" = true
 "Workspace.inactivePaneContentOpacity" = 0.7018267463235294
 "Workspace.inactivePaneFadeMode" = "both"
@@ -267,10 +268,17 @@ thumbnailWidth = 100
 "Workspace.terminalFontSmoothing" = false
 "Workspace.terminalPaddingColor" = "extend"
 "Workspace.terminalUsesDisplayP3" = true
-# usesAdvancedCustomizationをtrueにすると、windowTransparencyPercentの透過が効く
-"Workspace.usesAdvancedCustomization" = false
+# trueにすると、window*Percentの透過とぼかしが効く
+"Workspace.usesAdvancedCustomization" = true
+# Ghosttyはinactiveでも見た目を変えないので、Rexも変えない
+"Workspace.usesInactiveWindowStyles" = false
 "Workspace.usesPaneGlass" = true
 "Workspace.usesStandardInactiveWindowPaneStyles" = true
+# Ghosttyのbackground-opacity = 0.7とbackground-blur = 30に、画面上の色を測って合わせた値。
+# Rexはペインの地が少し明るく、背景の彩度も上げるので、透過は30ではなく46で釣り合う。ぼかしは100が半径30にあたる
+"Workspace.windowBlurPercent" = 100
+"Workspace.windowBrightnessPercent" = 0
+"Workspace.windowSaturationPercent" = 100
 "Workspace.windowTransparencyPercent" = 46
 # agentのhookに渡している --feature-session-naming=false と揃える
 "rex.agents.names-sessions" = false
