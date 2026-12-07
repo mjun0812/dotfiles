@@ -177,12 +177,6 @@ jobs:
               exit 1
             fi
           done
-          for d in config/ai-agents/skills/*(/); do
-            name=$(basename "$d")
-            for base in "$HOME/.agents/skills" "$HOME/.claude/skills" "$HOME/.gemini/antigravity-cli/skills"; do
-              check_link "$base/$name"
-            done
-          done
 
       - name: Verify mise installation
         run: |

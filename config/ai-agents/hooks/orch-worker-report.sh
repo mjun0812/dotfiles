@@ -6,7 +6,7 @@
 # pluginは端末のプロセスで動くので、MJUN_ORCH_WORKERがある端末でだけ呼ぶ。
 #
 # workerかどうかは、orchestratorが送った依頼の本文で見分ける。本文には報告ファイルのパスを指定する文があり
-# (skills/mjun-orchestrate/templates/worker-prompt.md)、UserPromptSubmitでそれを見つけたsessionを記録する。
+# (mjun0812/skillsのskills/mjun/mjun-orchestrate/templates/worker-prompt.md)、UserPromptSubmitでそれを見つけたsessionを記録する。
 # 環境変数は使えない。Codexは共有のdaemonでhookを動かすので、paneに付けた変数がhookに届かない。
 #
 # 宛先のpaneは起動時の値ではなくboardから読む。orchestratorのpaneは、ユーザーが移動するとIDが変わる。
