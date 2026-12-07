@@ -131,6 +131,9 @@ fi
 ################ [APM] ################
 log_section "Setting up APM..."
 apm update -g -y
+# apm.ymlから外したpackageは、apmが~/.claude/settings.jsonと~/.codex/hooks.json (どちらもsymlink) を
+# 書き換えられず、lockfileに残る。pruneに-gは無いので、user scopeのproject (~/.apm) で実行する
+(cd "$HOME/.apm" && apm prune)
 
 ################ [Claude Code] ################
 log_section "Setting up Claude Code..."
