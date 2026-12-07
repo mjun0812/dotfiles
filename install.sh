@@ -33,10 +33,20 @@ ln -snfv "$DOTPATH/config/dot_config/mise" "$CONFIG_DIR/mise"
 mise dot status --json |
     mise x jq -- jq -r '.files[] | select(.reason == "exists but is not a symlink") | .target' |
     while read -r target; do
+        src="$HOME/${target#\~/}"
+        # 先に外した古いlinkの配下にあった展開先は、もう存在しない
+        [[ -e $src ]] || continue
+        # 以前の配置で親ディレクトリごとlinkしていた展開先は、実体がrepositoryのファイルである。
+        # 退避するとrepositoryからファイルが消えて展開が止まるので、動かさずに古いlinkを外す
+        if [[ ${src:A} == "${DOTPATH:A}"/* ]]; then
+            while [[ ! -L $src ]]; do src="${src:h}"; done
+            rm "$src"
+            continue
+        fi
         backup="$DOTPATH/.backup/${target#\~/}"
         mkdir -p "${backup:h}"
         rm -rf "$backup"
-        mv "$HOME/${target#\~/}" "$backup"
+        mv "$src" "$backup"
     done
 mise dot apply --yes
 
@@ -130,6 +140,12 @@ fi
 
 ################ [APM] ################
 log_section "Setting up APM..."
+# dotfilesから消したファイルを指すsymlinkが展開先に残っていると、apmは展開を拒否し、何も入れずに終わる。
+# 参照先を.backup/に書き残してから外す
+python3 "$DOTPATH/script/tools/doctor.py" dangling | while read -r link; do
+    echo "$link -> $(readlink "$link")" >>"$DOTPATH/.backup/dangling_symlinks.txt"
+    unlink "$link"
+done
 apm update -g -y
 # apm.ymlから外したpackageは、apmが~/.claude/settings.jsonと~/.codex/hooks.json (どちらもsymlink) を
 # 書き換えられず、lockfileに残る。pruneに-gは無いので、user scopeのproject (~/.apm) で実行する

@@ -3,6 +3,7 @@
 
 check (既定): ずれを[分類]付きで1行ずつ表示する。ずれがあればexit 1
 mark: 確認を終えたcommit (HEAD) を記録する。次回のcheckは、それ以降のcommitを表示する
+dangling: dotfilesから消したファイルを指すsymlinkのパスを1行ずつ表示する。install.shが読んで外す
 
 ずれをどう直すかは判断が要るため、このscriptは何も変更しない。
 直し方の基準は.agents/skills/doctor/SKILL.mdにある。
@@ -39,7 +40,17 @@ AGENT_DIRS = (".claude/agents", ".codex/agents")
 # 深い階層まで辿ると時間がかかるので、dotfilesがsymlinkを置く深さに限る
 DANGLING_SCAN_DEPTH = 3
 DANGLING_SCAN_SKIP = frozenset(
-    {".cache", ".git", "node_modules", ".npm", ".bun", ".rustup", ".cargo", "go"}
+    {
+        ".cache",
+        ".git",
+        "node_modules",
+        ".npm",
+        ".bun",
+        ".rustup",
+        ".cargo",
+        "go",
+        ".Trash",
+    }
 )
 
 
@@ -49,7 +60,7 @@ def main() -> int:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument(
-        "command", nargs="?", choices=("check", "mark"), default="check"
+        "command", nargs="?", choices=("check", "mark", "dangling"), default="check"
     )
     args = parser.parse_args()
 
@@ -60,10 +71,18 @@ def main() -> int:
         print(f"{head[:7]} を確認済みとして {STATE_FILE} に記録した")
         return 0
 
+    if args.command == "dangling":
+        for path in dangling_links():
+            print(path)
+        return 0
+
     print_commits()
     findings = [
         *check_expected_links(),
-        *check_dangling_links(),
+        *(
+            f"[symlink-dangling] {path} -> {os.readlink(path)}"
+            for path in dangling_links()
+        ),
         *check_mise(),
         *check_brew_cask_management(),
         *check_jafix(),
@@ -124,7 +143,7 @@ def check_expected_links() -> Iterator[str]:
             yield f"[dotfiles-unapplied] {entry['path']} の {entry['edit']} が {entry['state']}"
 
 
-def check_dangling_links() -> Iterator[str]:
+def dangling_links() -> Iterator[Path]:
     """Dotfilesから消したファイルを指したまま残ったsymlinkを探す。"""
     for root, dirs, files in os.walk(HOME):
         depth = len(Path(root).relative_to(HOME).parts)
@@ -139,7 +158,7 @@ def check_dangling_links() -> Iterator[str]:
                 and not path.exists()
                 and os.readlink(path).startswith(f"{DOTPATH}/")
             ):
-                yield f"[symlink-dangling] {path} -> {os.readlink(path)}"
+                yield path
 
 
 def check_mise() -> Iterator[str]:
