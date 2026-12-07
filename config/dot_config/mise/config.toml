@@ -139,6 +139,13 @@ description = "Start the Codex app-server daemon"
 command = "~/.dotfiles/script/setup/setup_codex_daemon.sh run"
 restart = "on-failure"
 
+[bootstrap.services.rex-session-names]
+scope = "user"
+description = "Number the Rex sessions"
+command = "~/.dotfiles/script/services/rex-session-names.sh"
+# serverが止まるとscriptも終わるので、起動し直してserverを待つ
+restart = "always"
+
 [tasks.headroom-proxy]
 description = "Start the Headroom proxy"
 run = """
