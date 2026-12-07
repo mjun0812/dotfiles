@@ -22,12 +22,17 @@
   <img src="https://shieldcn.dev/badge/sheldon-20609F.svg?size=xs&logo=ri:RiPlugFill&logoColor=white" alt="sheldon">
   <img src="https://shieldcn.dev/badge/tmux-1BB91F.svg?size=xs&logo=tmux&logoColor=white" alt="tmux">
   <img src="https://shieldcn.dev/badge/herdr-17171A.svg?size=xs&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZD0ibSAxMC4zLDEuMSBjLTAuOCwwLjItMS44LDAuOC0yLjEsMS4zIGMtMC4xLDAuMi0wLjIsMC4yLTAuMSwwLjQgYyAwLjEsMC4yIDAuOSwxIDEuMiwxLjEgYyAwLjIsMC4xIDAuMiwwLjEgMC42LC0wLjEgYyAxLC0wLjUgMi4xLC0wLjQgMi44LDAuMyBjIDAuOSwwLjggMC45LDIuMiAwLDMgYy0wLjYsMC42LTEuNiwwLjYtMi4zLC0wIGwtMC4zLC0wLjIgbC0wLjEsMC4yIGMtMC4xLDAuMi0wLjEsMC43IDAsMSBjIDAuNCwwLjggMS42LDEuMyAyLjcsMSBjIDIuMSwtMC41IDMuMywtMi45IDIuNSwtNS4xIGMtMC4yLC0wLjYtMC41LC0xLTEsLTEuNiBjLTAuNCwtMC40LTAuNiwtMC41LTEuMSwtMC44IGMtMC4zLC0wLjItMC43LC0wLjMtMSwtMC40IGMtMC42LC0wLjEtMS40LC0wLjEtMS45LDAgeiBtLTMuNiwwLjEgYy0wLjcsMC4yLTEuMywwLjYtMS42LDEuMiBjLTAuMSwwLjItMC4yLDAuMy0wLjIsMC4zIGMgMCwwIDAuMSwtMCAwLjMsLTAuMSBjIDAuNCwtMC4yIDEuMywtMC40IDEuNywtMC40IGMgMC40LC0wIDAuNCwtMCAwLjgsLTAuNSBjIDAuMiwtMC4yIDAuNCwtMC41IDAuNCwtMC41IGMtMCwtMC0wLjEsLTAtMC4yLC0wLjEgYy0wLjMsLTAuMS0wLjgsLTAuMS0xLjIsMCB6IG0gMC4yLDEuOCBjLTAuOSwwLjEtMi4zLDAuNy0zLjMsMS40IGMtMS44LDEuMi0zLjQsMy41LTMuNiw0LjkgYy0wLjEsMC43IDAuMiwxLjUgMC43LDEuOSBjIDAuNiwwLjQgMSwwLjYgMi41LDAuNyBjIDAuNiwwIDEuMywwLjEgMS41LDAuMiBjIDAuNywwLjIgMS40LDAuNyAxLjYsMS4yIGMgMC4xLDAuMSAwLjEsMC41IDAuMiwwLjcgYyAwLjEsMSAwLjQsMS42IDEsMi4yIGMgMC4yLDAuMiAwLjQsMC40IDAuNCwwLjQgYyAwLDAtMC4xLDAuMi0wLjEsMC4zIGMtMC4yLDAuNC0wLjIsMS41LTAuMSwyLjEgYyAwLjIsMSAwLjksMS45IDEuOCwyLjMgYyAwLjMsMC4xIDAuNiwwLjMgMC43LDAuMyBjIDAuMSwwIDAuMywwLjEgMC4zLDAuMSBjIDAsMCAwLjEsMC4zIDAuMSwwLjYgYyAwLDAuMyAwLjEsMC41IDAuMSwwLjYgYyAwLDAgMi40LDAuMSA2LjcsMC4xIGwgNi42LDAgbCAwLC05LjMgbCAwLC05LjMgbC0wLjMsMC4xIGMtMC41LDAuMi0wLjgsMC40LTEuNCwwLjkgbC0wLjUsMC41IGwtMC4zLC0wLjMgYy0wLjcsLTAuNi0xLjQsLTAuOS0yLjMsLTAuOSBjLTAuNywtMC0xLjIsMC4xLTEuOCwwLjMgbC0wLjQsMC4yIGwtMC4yLC0wLjIgYy0wLjIsLTAuMy0wLjcsLTAuOC0wLjcsLTAuOCBjLTAsMCAwLDAuMiAwLDAuNCBjIDAuMSwwLjUgMCwxLjYtMC4xLDIuMSBjLTAuNiwxLjktMi4yLDMuMi00LDMuMiBjLTAuOSwwLTEuNiwtMC4yLTIuMiwtMC44IGMtMC4yLC0wLjItMC40LC0wLjQtMC41LC0wLjcgYy0wLjUsLTEtMCwtMi40IDAuNywtMi40IGMgMC4zLDAgMC40LDAuMSAwLjcsMC40IGMgMC40LDAuNSAxLDAuNSAxLjQsMC4xIGMgMC40LC0wLjQgMC40LC0wLjkgMC4yLC0xLjQgYy0wLjIsLTAuNS0wLjcsLTAuOC0xLjQsLTAuNyBjLTAuMywwLTAuNSwwLjEtMC44LDAuMiBjLTAuNSwwLjMtMC43LDAuMy0xLDAuMiBjLTAuNSwtMC4xLTEuNSwtMS0xLjgsLTEuNSBjLTAuMSwtMC4xLTAuMSwtMC4zLTAuMSwtMC4zIGMtMCwwLTAuMiwwLTAuNCwwLjEgeiBtLTEuNSwzIGMgMC43LDAuNSAwLjgsMC42IDAuOCwwLjggYyAwLDAuMS0wLDAuMi0wLjEsMC4zIGMtMCwwLTAuNCwwLjMtMC44LDAuNiBjLTAuNiwwLjQtMC44LDAuNS0wLjksMC41IGMtMC4yLC0wLTAuMywtMC4yLTAuMywtMC40IGMgMCwtMC4yIDAuMSwtMC4yIDAuNSwtMC41IGMgMC4zLC0wLjIgMC41LC0wLjQgMC41LC0wLjQgYyAwLC0wLTAuMiwtMC4yLTAuNCwtMC4zIGMtMC4yLC0wLjItMC41LC0wLjMtMC41LC0wLjQgYy0wLjEsLTAuMS0wLjEsLTAuNCAwLC0wLjYgYyAwLjIsLTAuMiAwLjQsLTAuMSAxLjIsMC41IHogbSAzLjEsMC41IGMgMC4xLDAuMSAwLjIsMC4zIDAuMSwwLjUgbC0wLjEsMC4yIGwtMC44LDAgYy0wLjgsMC0wLjgsMC0wLjksLTAuMSBjLTAuMSwtMC4yLTAuMSwtMC40LTAsLTAuNSBjIDAuMSwtMC4xIDAuMiwtMC4xIDAuOSwtMC4xIGMgMC42LDAgMC44LDAgMC45LDAuMSB6Ii8%2BPC9zdmc%2B&logoColor=white" alt="herdr">
+  <img src="https://shieldcn.dev/badge/Rex-27272A.svg?size=xs&logo=ri:RiTerminalWindowFill&logoColor=white" alt="Rex">
   <img src="https://shieldcn.dev/badge/mise-258577.svg?size=xs&logo=ri:RiTerminalBoxFill&logoColor=white" alt="mise">
   <br>
   <!-- Languages / Package Managers -->
   <img src="https://shieldcn.dev/badge/Python-3776AB.svg?size=xs&logo=python&logoColor=white" alt="Python">
   <img src="https://shieldcn.dev/badge/uv-DE5FE9.svg?size=xs&logo=uv&logoColor=white" alt="uv">
   <img src="https://shieldcn.dev/badge/Go-00ADD8.svg?size=xs&logo=go&logoColor=white" alt="Go">
+  <img src="https://shieldcn.dev/badge/Rust-000000.svg?size=xs&logo=rust&logoColor=white" alt="Rust">
+  <img src="https://shieldcn.dev/badge/Ruby-CC342D.svg?size=xs&logo=ruby&logoColor=white" alt="Ruby">
+  <img src="https://shieldcn.dev/badge/Node.js-5FA04E.svg?size=xs&logo=nodedotjs&logoColor=white" alt="Node.js">
+  <img src="https://shieldcn.dev/badge/Bun-000000.svg?size=xs&logo=bun&logoColor=white" alt="Bun">
   <img src="https://shieldcn.dev/badge/Vite%20Plus-646CFF.svg?size=xs&logo=vite&logoColor=white" alt="Vite Plus">
   <img src="https://shieldcn.dev/badge/pnpm-F69220.svg?size=xs&logo=pnpm&logoColor=white&valueColor=white" alt="pnpm">
   <br>
@@ -43,12 +48,16 @@
   <!-- AI Agents -->
   <img src="https://shieldcn.dev/badge/Claude%20Code-D97757.svg?size=xs&logo=claude&logoColor=white" alt="Claude Code">
   <img src="https://shieldcn.dev/badge/Codex-000000.svg?size=xs&logo=ri:RiOpenaiFill&logoColor=white" alt="Codex">
-  <img src="https://shieldcn.dev/badge/Gemini-8E75B2.svg?size=xs&logo=googlegemini&logoColor=white" alt="Gemini">
+  <img src="https://shieldcn.dev/badge/OpenCode-211E1E.svg?size=xs&logo=opencode&logoColor=white" alt="OpenCode">
   <img src="https://shieldcn.dev/badge/Antigravity-3087FB.svg?size=xs&logo=google&logoColor=white" alt="Antigravity">
-  <img src="https://shieldcn.dev/badge/Copilot-000000.svg?size=xs&logo=githubcopilot&logoColor=white" alt="GitHub Copilot">
   <br>
   <!-- macOS Apps -->
   <img src="https://shieldcn.dev/badge/Raycast-FF6363.svg?size=xs&logo=raycast&logoColor=white" alt="Raycast">
+  <img src="https://shieldcn.dev/badge/Hammerspoon-FFB100.svg?size=xs&logo=ri:RiHammerFill&logoColor=white&valueColor=white" alt="Hammerspoon">
+  <img src="https://shieldcn.dev/badge/Rift-3D59A1.svg?size=xs&logo=ri:RiLayoutGridFill&logoColor=white" alt="Rift">
+  <img src="https://shieldcn.dev/badge/Karabiner--Elements-4B5563.svg?size=xs&logo=ri:RiKeyboardBoxFill&logoColor=white" alt="Karabiner-Elements">
+  <img src="https://shieldcn.dev/badge/BetterTouchTool-1E88E5.svg?size=xs&logo=ri:RiCursorFill&logoColor=white" alt="BetterTouchTool">
+  <img src="https://shieldcn.dev/badge/OrbStack-7C3AED.svg?size=xs&logo=ri:RiBox3Fill&logoColor=white" alt="OrbStack">
   <br>
   <!-- Design -->
   <img src="https://shieldcn.dev/badge/Tokyo%20Night-1A1B26.svg?size=xs&logo=ri:RiMoonFill&logoColor=white" alt="Tokyo Night">
@@ -96,69 +105,79 @@ The [skill catalog](doc/skills.md) lists shared skills and their deployment targ
 
 ### CLI
 
-| Name            | Description                                           |
-| --------------- | ----------------------------------------------------- |
-| agent-browser   | Browser automation CLI for AI agents                  |
-| agent-desktop   | Desktop automation CLI for AI agents                  |
-| agentsview      | Session browser and usage analytics for AI agents     |
-| apm             | Agent package manager                                 |
-| ast-grep        | Structural code search and lint                       |
-| aws-cli         | AWS command-line interface                            |
-| bat             | Modern `cat` with syntax highlighting                 |
-| CLIProxyAPI     | OpenAI/Gemini/Claude compatible API proxy for AI CLIs |
-| cmake           | Build system generator                                |
-| copier          | Project template generator                            |
-| delta           | Git diff pager                                        |
-| duckdb          | In-process analytical SQL database                    |
-| dust            | Modern `du`                                           |
-| eza             | Modern `ls`                                           |
-| fd              | Modern `find`                                         |
-| fzf             | Fuzzy finder                                          |
-| gh              | GitHub CLI                                            |
-| git-lfs         | Git Large File Storage                                |
-| gitleaks        | Secret scanner                                        |
-| glances         | System monitor                                        |
-| headroom        | Token-compressing proxy for coding agents             |
-| herdr           | Terminal multiplexer for coding agents                |
-| huggingface_hub | Hugging Face Hub CLI (`hf`)                           |
-| hunk            | Review-first terminal diff viewer                     |
-| hyperfine       | Command-line benchmarking tool                        |
-| imagemagick     | Image processing                                      |
-| jactionlint     | GitHub Actions workflow linter                        |
-| jq              | JSON processor                                        |
-| kubectl         | Kubernetes CLI                                        |
-| mactop          | Apple Silicon monitor (macOS)                         |
-| mermaid-cli     | Mermaid diagram renderer (`mmdc`)                     |
-| ninja           | Build system                                          |
-| nvitop          | NVIDIA GPU process viewer                             |
-| oxfmt           | JS/TS/Markdown/JSON/YAML formatter                    |
-| playwriter      | Browser automation via an extension in your Chrome    |
-| pnpm            | Node.js package manager                               |
-| prek            | pre-commit runner in Rust                             |
-| resvg           | SVG renderer (macOS)                                  |
-| rex             | Terminal multiplexer server and CLI (Linux)           |
-| rift            | Tiling window manager, runs as a mise service (macOS) |
-| ripgrep         | Modern `grep`                                         |
-| rtk             | Token-reducing CLI proxy for LLMs                     |
-| ruff            | Python linter and formatter                           |
-| runpodctl       | RunPod CLI                                            |
-| sheldon         | Zsh plugin manager                                    |
-| shellcheck      | Shell script linter                                   |
-| shfmt           | Shell script formatter                                |
-| starship        | Cross-shell prompt                                    |
-| stylua          | Lua formatter                                         |
-| swiftlint       | Swift linter (macOS)                                  |
-| taplo           | TOML formatter                                        |
-| tex-fmt         | LaTeX formatter                                       |
-| tmux            | Terminal multiplexer                                  |
-| tree-sitter     | Parser generator tool                                 |
-| ty              | Python type checker                                   |
-| usage           | CLI specification tool                                |
-| uv              | Python package and tool manager                       |
-| vp              | Vite Plus CLI                                         |
-| yobirin         | Interactive notification CLI (macOS)                  |
-| yq              | YAML processor                                        |
-| zoxide          | Smart `cd` command                                    |
+| Name                    | Description                                                           |
+| ----------------------- | --------------------------------------------------------------------- |
+| agent-browser           | Browser automation CLI for AI agents                                  |
+| agent-desktop           | Desktop automation CLI for AI agents                                  |
+| agentsview              | Session browser and usage analytics for AI agents                     |
+| apm                     | Agent package manager                                                 |
+| ast-grep                | Structural code search and lint                                       |
+| aws-cli                 | AWS command-line interface                                            |
+| bat                     | Modern `cat` with syntax highlighting                                 |
+| bun                     | JavaScript runtime and package manager                                |
+| ccusage                 | Token usage and cost report for coding agents                         |
+| CLIProxyAPI             | OpenAI/Gemini/Claude compatible API proxy for AI CLIs                 |
+| cmake                   | Build system generator                                                |
+| copier                  | Project template generator                                            |
+| copilot-language-server | GitHub Copilot language server                                        |
+| delta                   | Git diff pager                                                        |
+| duckdb                  | In-process analytical SQL database                                    |
+| dust                    | Modern `du`                                                           |
+| eza                     | Modern `ls`                                                           |
+| fd                      | Modern `find`                                                         |
+| fzf                     | Fuzzy finder                                                          |
+| gh                      | GitHub CLI                                                            |
+| gh-stack                | GitHub CLI extension for stacked PRs                                  |
+| git-lfs                 | Git Large File Storage                                                |
+| gitleaks                | Secret scanner                                                        |
+| glances                 | System monitor                                                        |
+| headroom                | Token-compressing proxy for coding agents                             |
+| herdr                   | Terminal multiplexer for coding agents                                |
+| huggingface_hub         | Hugging Face Hub CLI (`hf`)                                           |
+| hunk                    | Review-first terminal diff viewer                                     |
+| hyperfine               | Command-line benchmarking tool                                        |
+| imagemagick             | Image processing                                                      |
+| ink                     | Terminal Markdown reader                                              |
+| jactionlint             | GitHub Actions workflow linter                                        |
+| jafix                   | Japanese text proofreader                                             |
+| jq                      | JSON processor                                                        |
+| kubectl                 | Kubernetes CLI                                                        |
+| leaf                    | Terminal Markdown previewer                                           |
+| lua-language-server     | Lua language server                                                   |
+| mactop                  | Apple Silicon monitor (macOS)                                         |
+| mermaid-cli             | Mermaid diagram renderer (`mmdc`)                                     |
+| nb-cli                  | Jupyter notebook CLI (`nb`)                                           |
+| ninja                   | Build system                                                          |
+| nvitop                  | NVIDIA GPU process viewer                                             |
+| oxfmt                   | JS/TS/Markdown/JSON/YAML formatter                                    |
+| playwriter              | Browser automation via an extension in your Chrome                    |
+| pnpm                    | Node.js package manager                                               |
+| prek                    | pre-commit runner in Rust                                             |
+| resvg                   | SVG renderer (macOS)                                                  |
+| rex                     | Terminal multiplexer (server and CLI on Linux, app settings on macOS) |
+| rift                    | Tiling window manager, runs as a mise service (macOS)                 |
+| ripgrep                 | Modern `grep`                                                         |
+| rtk                     | Token-reducing CLI proxy for LLMs                                     |
+| ruff                    | Python linter and formatter                                           |
+| runpodctl               | RunPod CLI                                                            |
+| sheldon                 | Zsh plugin manager                                                    |
+| shellcheck              | Shell script linter                                                   |
+| shfmt                   | Shell script formatter                                                |
+| starship                | Cross-shell prompt                                                    |
+| stylua                  | Lua formatter                                                         |
+| swiftlint               | Swift linter (macOS)                                                  |
+| taplo                   | TOML formatter                                                        |
+| tex-fmt                 | LaTeX formatter                                                       |
+| tmux                    | Terminal multiplexer                                                  |
+| tree-sitter             | Parser generator tool                                                 |
+| ty                      | Python type checker                                                   |
+| usage                   | CLI specification tool                                                |
+| uv                      | Python package and tool manager                                       |
+| vp                      | Vite Plus CLI                                                         |
+| xurl                    | CLI for authenticated X API requests                                  |
+| yobirin                 | Interactive notification CLI (macOS)                                  |
+| yq                      | YAML processor                                                        |
+| zoxide                  | Smart `cd` command                                                    |
 
 ## Design
 
