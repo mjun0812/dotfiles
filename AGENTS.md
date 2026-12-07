@@ -42,7 +42,7 @@ toolとパッケージは `config/dot_config/mise/` に宣言する。共通の�
 Claude Code・Codex・Gemini・OpenCodeの設定は `config/ai-agents/` にまとめている。
 
 - global指示は、Claude Code用の `claude/CLAUDE.md`、Codex用の `codex/AGENTS.md`、Gemini用の `gemini/GEMINI.md`、OpenCode用の `opencode/AGENTS.md` に分かれている。共通の節を変えたら、該当するファイルも直す。
-- 共有skillとcode-reviewer agentは [mjun0812/skills](https://github.com/mjun0812/skills) にあり、`apm.yml` で購読して `apm update -g -y` で展開する。このリポジトリの `config/ai-agents/skills/` には私用skill(`mjun-*`)だけを置き、`mise dot apply` が展開する。私用skillを追加したら `conf.d/dotfiles.toml` の3つの展開先にも宣言する。skillを追加・変更したら `doc/skills.md` と `doc/skills_ja.md` も更新する。
+- 共有skillは [mjun0812/skills](https://github.com/mjun0812/skills) にあり、`apm.yml` で購読して `apm update -g -y` で展開する。このリポジトリの `config/ai-agents/skills/` には私用skill(`mjun-*`)だけを置き、`mise dot apply` が展開する。私用skillを追加したら `conf.d/dotfiles.toml` の3つの展開先にも宣言する。skillを追加・変更したら `doc/skills.md` と `doc/skills_ja.md` も更新する。
 - このリポジトリ専用のskillは `.agents/skills/` に置き、`.claude/skills/` からsymlinkする。
 - Claude Codeのmodは `claude/mods/<name>/` に置き、`~/.claude/skills/<name>`、`~/.claude-bare/skills/<name>`、`~/.claude-pstack/skills/<name>` へフォルダごとlinkする(skillsフォルダにあるpluginは自動で読み込まれる)。
 - OpenCodeのpluginは `opencode/plugins/<name>/` に置き、`~/.config/opencode/plugins/<name>` へフォルダごとlinkする(そこにあるpluginは設定に書かなくても読み込まれる)。rtkのplugin `rtk.ts` はgit管理せず、`script/setup/setup_rtk.sh` が生成する。
