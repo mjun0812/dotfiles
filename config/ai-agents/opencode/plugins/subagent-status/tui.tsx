@@ -59,8 +59,6 @@ function RunningAgents(props: { context: Plugin.Context; sessionID: string }) {
 
   const assistant = (id: string) =>
     data.session.message.list(id).filter((message) => message.type === "assistant");
-  const tools = (id: string) =>
-    assistant(id).flatMap((message) => message.content.filter((part) => part.type === "tool"));
 
   // 列ごとに先頭を揃えるため、行ではなく列を単位に並べる。幅が足りないときは、shrinkが大きい列から省略する。
   const columns: {
@@ -90,13 +88,6 @@ function RunningAgents(props: { context: Plugin.Context; sessionID: string }) {
     },
     {
       shrink: 0,
-      value: (id) => {
-        const count = tools(id).length;
-        return count > 0 && `${count} ${count === 1 ? "tool" : "tools"}`;
-      },
-    },
-    {
-      shrink: 0,
       // 最後の応答の時点でサブエージェントのコンテキストに載っているtoken数
       value: (id) => {
         const usage = assistant(id).findLast((message) => message.tokens)?.tokens;
@@ -120,7 +111,9 @@ function RunningAgents(props: { context: Plugin.Context; sessionID: string }) {
       shrink: 100,
       // 直近に呼んだtool
       value: (id) => {
-        const tool = tools(id).at(-1);
+        const tool = assistant(id)
+          .flatMap((message) => message.content.filter((part) => part.type === "tool"))
+          .at(-1);
         if (!tool) return;
         // 入力を受け取っている途中のtoolは、inputがJSONの断片の文字列になっている。
         const input =
