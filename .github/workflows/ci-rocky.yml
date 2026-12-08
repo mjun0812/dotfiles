@@ -160,6 +160,7 @@ jobs:
             check_link "$home/.claude/$f"
           done
           check_link "$home/.claude/skills/agent-row"
+          check_link "$home/.claude/skills/orch-workers"
           check_link "$home/.codex/AGENTS.md"
           check_link "$home/.codex/hooks.json"
           check_link "$home/.gemini/GEMINI.md"

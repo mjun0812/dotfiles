@@ -1,0 +1,6 @@
+{
+  "name": "orch-workers",
+  "version": "0.1.0",
+  "description": "mjun-orchestrateのworkerの状態と直近の動作を入力欄の上の帯に並べる",
+  "types": "./types/index.d.ts"
+}
