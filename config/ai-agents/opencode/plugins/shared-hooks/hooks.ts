@@ -85,6 +85,12 @@ export function createHooks(ports: Ports): Hooks {
 
   return {
     async before(event) {
+      // workerの直近の動作は、toolの種類によらず書く。toolの実行を遅らせないよう、結果は待たない
+      void call(
+        "orch-worker-activity.sh",
+        { session_id: event.sessionID, tool_name: event.tool, tool_input: event.input },
+        10_000,
+      );
       if (event.tool !== "shell") return;
       const directory = await directoryOf(event.sessionID);
       if (directory === undefined) return;

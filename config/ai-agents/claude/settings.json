@@ -144,6 +144,15 @@
             "timeout": 45
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.dotfiles/config/ai-agents/hooks/orch-worker-activity.sh",
+            "timeout": 10
+          }
+        ]
       }
     ],
     "PostToolUse": [

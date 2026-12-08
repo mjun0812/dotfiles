@@ -1,0 +1,108 @@
+// mjun-orchestrateのorchestratorの画面で、workerごとの状態と直近の動作を入力欄の上の帯に並べる。
+// workerは別のHerdr paneで動くので、何をしているかはそのpaneへ移動するまで分からない。
+import { atom, read, update } from "claude-code";
+import type { Register } from "claude-code";
+
+import type { ShownTask, Snapshot, Task } from "../types";
+
+const REFRESH_MS = 3000;
+const snapshot = atom({ plugin: "orch-workers", key: "snapshot" } as const, null);
+
+// status.shのstateを、表示の分類 (作業中・判断待ち・待機中・未起動) に分ける
+const NEEDS_YOU = "needs you";
+const STYLES: Record<ShownTask["state"], { mark: string; label: string }> = {
+  working: { mark: "●", label: "working" },
+  "needs-user": { mark: "!", label: NEEDS_YOU },
+  blocked: { mark: "!", label: NEEDS_YOU },
+  idle: { mark: "◌", label: "idle" },
+  unknown: { mark: "◌", label: "idle" },
+  "no-pane": { mark: "◌", label: "idle" },
+  pending: { mark: "○", label: "pending" },
+};
+
+export const register: Register = (on) => {
+  on("session.start", async ($, e, next) => {
+    // Herdrの外ではorchestratorが動いていないので、何も読まない
+    const pane = await $.env.get("HERDR_PANE_ID");
+    if (!pane) return next(e);
+    // orchestratorがboardを書くのに使ったskillと同じ版で読むため、Claude Codeに展開されたskillのscriptを呼ぶ
+    const script = `${await $.env.get("HOME")}/.claude/skills/mjun-orchestrate/scripts/status.sh`;
+    let shown = "null";
+    $.clock.every(REFRESH_MS, async () => {
+      const ran = await $.process
+        .run(["zsh", script, "--json", "--pane", pane], { timeoutMs: REFRESH_MS })
+        .catch(() => undefined);
+      let tasks: Task[] = [];
+      try {
+        if (ran?.exitCode === 0) tasks = JSON.parse(ran.stdout).tasks;
+      } catch {
+        // 読めない出力は、taskが無いものとして扱う
+      }
+      // doneと、知らないstateのtaskは並べない
+      const shownTasks = tasks.filter((task): task is ShownTask =>
+        Object.hasOwn(STYLES, task.state),
+      );
+      // 経過時間は分の単位なので、時刻も分で切り捨てる。一覧か分が変わったときだけ書き、帯の描き直しを減らす
+      const now = Math.floor((await $.clock.now()) / 60_000) * 60;
+      const value: Snapshot | null = shownTasks.length ? { tasks: shownTasks, now } : null;
+      const json = JSON.stringify(value);
+      if (json === shown) return;
+      shown = json;
+      await update($, snapshot, () => value);
+    });
+    return next(e);
+  });
+
+  on("ui.render", { component: "AbovePrompt" }, async ($, e, next) => {
+    const value = await read($, snapshot);
+    if (e.props.hasSurvey || value === null) return next(e);
+    const { Box, Text } = $.ui.resolve(e);
+
+    const { tasks, now } = value;
+    const pending = tasks.filter((task) => task.state === "pending").length;
+    const waiting = tasks.filter((task) => STYLES[task.state].label === NEEDS_YOU).length;
+    const rows = tasks.map((task) => ({
+      task,
+      models: `[${[task.agent, task.model].filter(Boolean).join(" · ")}]`,
+    }));
+    const slugWidth = Math.max(...rows.map(({ task }) => task.slug.length));
+    const modelsWidth = Math.max(...rows.map(({ models }) => models.length));
+
+    return (
+      <Box flexDirection="column">
+        <Text wrap="truncate-end">
+          {tasks.length - pending} workers
+          {waiting > 0 && <Text color="warning"> · {waiting} waiting for you</Text>}
+          {pending > 0 && <Text dimColor> · {pending} pending</Text>}
+        </Text>
+        {rows.map(({ task, models }) => {
+          const { mark, label } = STYLES[task.state];
+          const isWaiting = label === NEEDS_YOU;
+          const note = task.state === "working" ? task.activity : task.note;
+          const elapsed = formatElapsed(task.started, now);
+          return (
+            <Text wrap="truncate-end" color={isWaiting ? "warning" : undefined}>
+              <Text
+                color={task.state === "working" ? "success" : undefined}
+                dimColor={!isWaiting && task.state !== "working"}
+              >
+                {mark}
+              </Text>{" "}
+              {task.slug.padEnd(slugWidth)}{" "}
+              <Text dimColor={!isWaiting}>
+                {models.padEnd(modelsWidth)} │ {label.padEnd(NEEDS_YOU.length)} │ {note ?? ""}
+                {elapsed && `  ${elapsed}`}
+              </Text>
+            </Text>
+          );
+        })}
+      </Box>
+    );
+  });
+};
+
+function formatElapsed(started: number | null, now: number) {
+  if (started === null) return "";
+  const minutes = Math.max(Math.floor((now - started) / 60), 0);
+  return minutes < 60 ? `${minutes}m` : `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
+}

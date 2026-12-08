@@ -133,6 +133,7 @@ jobs:
             check_link "$HOME/.claude/$f"
           done
           check_link "$HOME/.claude/skills/agent-row"
+          check_link "$HOME/.claude/skills/orch-workers"
           check_link "$HOME/.codex/AGENTS.md"
           check_link "$HOME/.codex/hooks.json"
           check_link "$HOME/.gemini/GEMINI.md"
