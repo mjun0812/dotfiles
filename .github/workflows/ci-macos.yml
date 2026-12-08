@@ -170,13 +170,24 @@ jobs:
             exit 1
           fi
           # MCP servers come from dependencies.mcp in apm.yml (written by apm, not symlinked)
+          # claude-pstack and codex-pstack get the same servers (written by setup_pstack.sh)
           for s in chrome-devtools drawio; do
-            if grep -q "\"$s\"" "$HOME/.claude.json" && grep -q "^\[mcp_servers\.$s\]" "$HOME/.codex/config.toml"; then
-              echo "✓ MCP server $s is configured"
-            else
-              echo "✗ MCP server $s is missing"
-              exit 1
-            fi
+            for f in "$HOME/.claude.json" "$HOME/.claude-pstack/.claude.json"; do
+              if grep -q "\"$s\"" "$f"; then
+                echo "✓ MCP server $s is configured in $f"
+              else
+                echo "✗ MCP server $s is missing in $f"
+                exit 1
+              fi
+            done
+            for f in "$HOME/.codex/config.toml" "$HOME/.codex-pstack/config.toml"; do
+              if grep -q "^\[mcp_servers\.$s\]" "$f"; then
+                echo "✓ MCP server $s is configured in $f"
+              else
+                echo "✗ MCP server $s is missing in $f"
+                exit 1
+              fi
+            done
           done
 
       - name: Verify mise installation

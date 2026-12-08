@@ -89,7 +89,7 @@ claude-bare() (
     export CLAUDE_CONFIG_DIR="$HOME/.claude-bare"
     command \claude --allow-dangerously-skip-permissions "$@"
 )
-# claude-bareの設定に、pstack (cursor/pluginsのplugin) とそのモデル設定、claude-pstack/skills.txtに並べた共有skillだけを足した設定ディレクトリで起動する。
+# claude-bareの設定に、pstack (cursor/pluginsのplugin) とそのモデル設定、claude-pstack/skills.txtに並べた共有skill、本体と同じMCPだけを足した設定ディレクトリで起動する。
 # 初回は`claude-pstack auth login`でログインする
 claude-pstack() (
     export CLAUDE_CONFIG_DIR="$HOME/.claude-pstack"
@@ -145,7 +145,7 @@ codex-bare() (
     fi
     USE_MISE_SHIMS=1 command \codex $profile -c "skills.config=[${(j:,:)disabled}]" "$@"
 )
-# codex-bareの設定に、pstackと一部の共有skillを足した設定ディレクトリで起動する。Codex向けの公式対応は無く、subagentは使えない。
+# codex-bareの設定に、pstackと一部の共有skill、本体と同じMCPを足した設定ディレクトリで起動する。Codex向けの公式対応は無く、subagentは使えない。
 # 初回は`codex-pstack login`でログインし、TUIの/hooksで通知のhookを承認する
 # `~/.agents/skills`のskillは、claude-pstack/skills.txtに並べたものを除いて無効にする。--profileはcodex-bareと同じく付ける
 codex-pstack() (

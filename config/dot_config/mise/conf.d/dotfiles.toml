@@ -62,6 +62,8 @@
 # ------------------------------------------------------------------------------
 # 共通
 "~/.apm/apm.yml" = "~/.dotfiles/config/ai-agents/apm.yml"
+# claude-pstack・codex-pstackへMCPだけを書くapmの置き場。本体の~/.apmと状態を分ける (setup_pstack.sh)
+"~/.apm-pstack/apm.yml" = "~/.dotfiles/config/ai-agents/apm.yml"
 
 # Claude Code
 "~/.claude/CLAUDE.md" = "~/.dotfiles/config/ai-agents/claude/CLAUDE.md"
