@@ -72,5 +72,18 @@
     { "action": "provider.use", "resource": "*", "effect": "deny" },
     { "action": "provider.use", "resource": "anthropic", "effect": "allow" },
     { "action": "provider.use", "resource": "openai", "effect": "allow" },
+    { "action": "provider.use", "resource": "openai-api", "effect": "allow" },
   ],
+  // OPENAI_API_KEYで課金するOpenAI。組み込みのopenaiは保存済みのChatGPTのsign-inを優先し、
+  // API keyを指定しても使わないので、別のIDで定義する。`-m openai-api/<model>` で選ぶ
+  "providers": {
+    "openai-api": {
+      "name": "OpenAI API",
+      "env": ["OPENAI_API_KEY"],
+      "package": "@opencode/ai/providers/openai/responses",
+      "models": {
+        "gpt-6.2-sol": { "modelID": "gpt-6.2-sol" },
+      },
+    },
+  },
 }
