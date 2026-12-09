@@ -82,6 +82,12 @@
       "env": ["OPENAI_API_KEY"],
       "package": "@opencode/ai/providers/openai/responses",
       "models": {
+        "gpt-6-astra": { "modelID": "gpt-6-astra", "name": "GPT-6 Astra (API key)" },
+        "gpt-6-luna": { "modelID": "gpt-6-luna", "name": "GPT-6 Luna (API key)" },
+        "gpt-6-sol": { "modelID": "gpt-6-sol", "name": "GPT-6 Sol (API key)" },
+        "gpt-6.1-sol": { "modelID": "gpt-6.1-sol", "name": "GPT-6.1 Sol (API key)" },
+        "gpt-6.1-terra": { "modelID": "gpt-6.1-terra", "name": "GPT-6.1 Terra (API key)" },
+        "gpt-6.2-astra": { "modelID": "gpt-6.2-astra", "name": "GPT-6.2 Astra (API key)" },
         "gpt-6.2-sol": { "modelID": "gpt-6.2-sol", "name": "GPT-6.2 Sol (API key)" },
       },
     },
