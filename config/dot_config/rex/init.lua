@@ -10,3 +10,25 @@ rex.bind("shift+enter", "pane.send_key", { key = "ctrl+j" })
 
 -- 既定はcmd+/
 rex.bind("cmd+b", "client.sidebar.toggle")
+
+-- Herdr (~/.config/herdr/config.toml)
+-- ctrl+bはシーケンスの起点にすると単独では端末へ届かないので、2回押しで送る
+rex.bind("ctrl+b>ctrl+b", "pane.send_key", { key = "ctrl+b" })
+
+rex.bind("ctrl+b>h", "pane.focus", { direction = "left" })
+rex.bind("ctrl+b>j", "pane.focus", { direction = "down" })
+rex.bind("ctrl+b>k", "pane.focus", { direction = "up" })
+rex.bind("ctrl+b>l", "pane.focus", { direction = "right" })
+rex.bind("ctrl+b>tab", "pane.focus_next")
+rex.bind("ctrl+b>shift+tab", "pane.focus_previous")
+
+rex.bind("ctrl+b>p", "client.tab.previous")
+rex.bind("ctrl+b>n", "client.tab.next")
+for i = 1, 9 do
+  rex.bind("ctrl+b>" .. i, "client.tab.goto", { index = i })
+end
+
+-- Herdrのworkspace = Rexのsession
+rex.bind("ctrl+b>up", "session.previous")
+rex.bind("ctrl+b>down", "session.next")
+rex.bind("ctrl+b>w", "session.switch")
