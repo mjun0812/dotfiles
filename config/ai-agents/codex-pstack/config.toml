@@ -1,0 +1,10 @@
+#:schema https://developers.openai.com/codex/config-schema.json
+
+# codex-bareのテンプレートに重ねる、pstack用のキーだけを置く。
+# status lineの提供元dotfiles-statuslineはMCPなので、MCPを置かないbareには書けない (MCPはsetup_pstack.shが書く)
+
+[features]
+tui_extensions_statusline = true
+
+[tui]
+status_line_provider = { server = "dotfiles-statusline", tool = "statusline" }

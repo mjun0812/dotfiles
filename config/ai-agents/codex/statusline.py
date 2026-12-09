@@ -177,6 +177,10 @@ def _render(
             permission_label = "YOLO"
         groups.append(_colored(permission_label, MODE_COLOR))
 
+    # codex-pstackなどの関数は、--profileに起動方式の名前を渡す
+    if profile := state.get("config", {}).get("profile"):
+        groups.append(profile)
+
     children = [groups[0]]
     for group in groups[1:]:
         children.append(_colored("│", MUTED_COLOR))

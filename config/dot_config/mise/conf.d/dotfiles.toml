@@ -76,6 +76,7 @@
 "~/.claude-bare/settings.json" = "~/.dotfiles/config/ai-agents/claude-bare/settings.json"
 "~/.claude-bare/skills/agent-row" = "~/.dotfiles/config/ai-agents/claude/mods/agent-row"
 "~/.claude-pstack/skills/agent-row" = "~/.dotfiles/config/ai-agents/claude/mods/agent-row"
+"~/.claude-pstack/skills/orch-workers" = "~/.dotfiles/config/ai-agents/claude/mods/orch-workers"
 "~/.claude-pstack/rules/pstack-models.md" = "~/.dotfiles/config/ai-agents/claude-pstack/pstack-models.md"
 
 # Codex
@@ -115,6 +116,8 @@
 # pstack用の設定は、bareのテンプレートを土台にする。pluginの登録はCLIが展開先へ書き足す
 "~/.claude-pstack/settings.json/dotfiles" = { source = "~/.dotfiles/config/ai-agents/claude-bare/settings.json", merge = true }
 "~/.codex-pstack/config.toml/dotfiles" = { source = "~/.dotfiles/config/ai-agents/codex-bare/config.toml", merge = true }
+# bareに無いMCPを使う表示の設定 (status line) を重ねる
+"~/.codex-pstack/config.toml/pstack" = { source = "~/.dotfiles/config/ai-agents/codex-pstack/config.toml", merge = true }
 # Antigravity CLIは起動のたびにファイルを書き直し、trustedWorkspacesを書き足す
 "~/.gemini/antigravity-cli/settings.json/dotfiles" = { source = "~/.dotfiles/config/ai-agents/gemini/antigravity-cli/settings.json", merge = true }
 # OpenCodeはTUIで設定を変えるたびにファイルをrenameで置き換え、herdrがpluginsを書き足す
