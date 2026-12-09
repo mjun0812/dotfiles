@@ -40,7 +40,7 @@ for file in "${(@f)$("$DOTPATH/config/ai-agents/hooks/edited-files.sh")}"; do
             fi
             jafix fix "${diff_args[@]}" -- "$target" >/dev/null 2>&1
             jafix check "${diff_args[@]}" --output-format json -- "$target" 2>/dev/null |
-                jq -r --arg file "$file" '.findings[] | "\($file):\(.line):\(.column): [\(.rule_id)] \(.message | gsub("\n"; " "))"' 2>/dev/null
+                jq -r --arg file "$file" '.findings[] | "\($file):\(.line):\(.column): [\(.rule_ids | join(", "))] \(.message | gsub("\n"; " "))"' 2>/dev/null
         )
         [[ -n $found ]] && report+=("$found")
         continue

@@ -120,7 +120,7 @@ for target in $targets; do
     fi
     bodies+=("$(<"$tmp/body.md")")
     out=$(jafix check --output-format json "$tmp/body.md" 2>/dev/null)
-    findings+=("${(@f)$(jq -r --arg label "$label" '.findings[] | "\($label):\(.line):\(.column): [\(.rule_id)] \(.message | gsub("\n"; " "))"' <<<"$out" 2>/dev/null)}")
+    findings+=("${(@f)$(jq -r --arg label "$label" '.findings[] | "\($label):\(.line):\(.column): [\(.rule_ids | join(", "))] \(.message | gsub("\n"; " "))"' <<<"$out" 2>/dev/null)}")
 done
 ((inline_fix)) && deny 'jafixで自動修正できる箇所があります。本文を.mdファイルに書き、--body-fileで渡してください。'
 findings=(${findings:#})
