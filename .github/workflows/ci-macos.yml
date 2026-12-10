@@ -47,6 +47,15 @@ jobs:
           echo "=== Checking dotfile symlinks ==="
           for f in config/dot/*; do
             name=".$(basename "$f")"
+            if [[ "$name" = ".cua-driver" ]]; then
+              # アプリが書き込む設定なので、symlinkではなくテンプレートのキーをマージした実ファイルになる
+              if [[ -f "$HOME/$name/config.json" && ! -L "$HOME/$name/config.json" ]]; then
+                echo "✓ $name/config.json is merged"
+                continue
+              fi
+              echo "✗ $name/config.json is NOT merged"
+              exit 1
+            fi
             if [[ -L "$HOME/$name" ]]; then
               echo "✓ $name is a symlink"
             else
