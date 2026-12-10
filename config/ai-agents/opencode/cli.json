@@ -4,5 +4,6 @@
   "animations": true,
   "cursor": { "style": "block", "blinking": false },
   "session": { "image_preview": true, "submit_scroll": "keep" },
-  "prompt": { "image_preview": true }
+  "prompt": { "image_preview": true },
+  "keybinds": { "agent.cycle": "none" }
 }
