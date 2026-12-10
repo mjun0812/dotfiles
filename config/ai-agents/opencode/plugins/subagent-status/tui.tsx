@@ -1,4 +1,4 @@
-// 実行中のサブエージェントと、mjun-orchestrateのworkerを、入力欄のすぐ上に1つ1行で並べる。
+// 実行中と終わった直後のサブエージェントと、mjun-orchestrateのworkerを、入力欄のすぐ上に1つ1行で並べる。
 // 標準の表示は入力欄の下の「↓ N subagents」だけで、何が動いているかは一覧を開くまで分からない。
 // workerは別のHerdr paneで動くので、何をしているかはそのpaneへ移動するまで分からない。
 import { Plugin } from "@opencode/plugin/tui";
@@ -36,8 +36,20 @@ const LEFT_BAR = {
   rightT: "",
 };
 
+const SPINNER_FRAMES = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
+const SPINNER_INTERVAL_MS = 80;
+// 終わったサブエージェントを、結果が読めるよう一覧に残す時間
+const FINISHED_LINGER_MS = 3_000;
+const OUTCOMES = {
+  succeeded: { mark: "✓", label: "done" },
+  failed: { mark: "✗", label: "failed" },
+  interrupted: { mark: "✗", label: "interrupted" },
+};
+
 function RunningAgents(props: { context: Plugin.Context; sessionID: string }) {
   const { data, theme } = props.context;
+  const [now, setNow] = createSignal(Date.now());
+  const [frame, setFrame] = createSignal(0);
 
   // familyは親と兄弟も含むので、サブエージェントの画面を開いているときに親を並べないよう、配下だけに絞る。
   const isUnder = (id: string) => {
@@ -50,25 +62,55 @@ function RunningAgents(props: { context: Plugin.Context; sessionID: string }) {
     }
     return false;
   };
+  const running = (id: string) => data.session.status(id) === "running";
+  // 実行が終わると、結果を持つidleのメッセージが末尾に入る。sessionの情報は遅れて更新されるので使わない。
+  const finished = (id: string) => {
+    const last = data.session.message.list(id).at(-1);
+    return last?.type === "idle" ? last : undefined;
+  };
   const agents = createMemo(() =>
-    data.session
-      .family(props.sessionID)
-      .filter((id) => isUnder(id) && data.session.status(id) === "running"),
+    data.session.family(props.sessionID).filter((id) => {
+      if (!isUnder(id)) return false;
+      if (running(id)) return true;
+      const idle = finished(id);
+      return idle !== undefined && now() - idle.time.created < FINISHED_LINGER_MS;
+    }),
   );
+  const runningCount = () => agents().filter(running).length;
 
-  // 経過時間を進めるための現在時刻。サブエージェントが動いている間だけ更新する。
-  const [now, setNow] = createSignal(Date.now());
+  // 経過時間とスピナーは、行が出ている間だけ進める。
+  // agentsは時刻が進むたびに作り直されるので、行の有無だけを見てtimerを張り直さないようにする。
+  const visible = createMemo(() => agents().length > 0);
   createEffect(() => {
-    if (agents().length === 0) return;
+    if (!visible()) return;
     setNow(Date.now());
-    const timer = setInterval(() => setNow(Date.now()), 1_000);
-    onCleanup(() => clearInterval(timer));
+    const clock = setInterval(() => setNow(Date.now()), 1_000);
+    const spinner = setInterval(
+      () => setFrame((value) => (value + 1) % SPINNER_FRAMES.length),
+      SPINNER_INTERVAL_MS,
+    );
+    onCleanup(() => {
+      clearInterval(clock);
+      clearInterval(spinner);
+    });
   });
 
   const assistant = (id: string) =>
     data.session.message.list(id).filter((message) => message.type === "assistant");
 
   const columns: Column<string>[] = [
+    {
+      fg: (id) =>
+        !running(id) && finished(id)?.outcome !== "succeeded"
+          ? theme.text.feedback.error.base
+          : theme.text.feedback.success.base,
+      shrink: 0,
+      value: (id) => {
+        if (running(id)) return SPINNER_FRAMES[frame()];
+        const idle = finished(id);
+        return idle && OUTCOMES[idle.outcome].mark;
+      },
+    },
     {
       fg: () => theme.text.base,
       shrink: 0,
@@ -104,16 +146,21 @@ function RunningAgents(props: { context: Plugin.Context; sessionID: string }) {
     },
     {
       shrink: 0,
-      // サブエージェントを起動してからの時間。親が追加の指示を送っても数え直さない。
+      // サブエージェントを起動してからの時間。親が追加の指示を送っても数え直さない。終わった後は進めない。
       value: (id) => {
         const session = data.session.get(id);
-        return session && formatElapsed(now() - session.time.created);
+        const end = running(id) ? now() : finished(id)?.time.created;
+        return session && end !== undefined && formatElapsed(end - session.time.created);
       },
     },
     {
       shrink: 100,
-      // 直近に呼んだtool
+      // 直近に呼んだtool。終わった後は結果
       value: (id) => {
+        if (!running(id)) {
+          const idle = finished(id);
+          return idle && OUTCOMES[idle.outcome].label;
+        }
         const tool = assistant(id)
           .flatMap((message) => message.content.filter((part) => part.type === "tool"))
           .at(-1);
@@ -136,7 +183,7 @@ function RunningAgents(props: { context: Plugin.Context; sessionID: string }) {
         color={theme.text.feedback.success.base}
         title={
           <text fg={theme.text.base}>
-            {agents().length} {agents().length === 1 ? "agent" : "agents"} running
+            {runningCount() || "No"} {runningCount() === 1 ? "agent" : "agents"} running
           </text>
         }
         rows={agents()}
