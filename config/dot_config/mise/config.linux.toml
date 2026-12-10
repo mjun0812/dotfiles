@@ -4,6 +4,9 @@
 "github:eza-community/eza" = "latest"
 "conda:tree-sitter-cli" = "latest"
 "pypi:apm-cli" = { version = "latest" }
+# macOSではCua Driverを使うので、Linuxにだけ入れる
+# bunがpackageのinstall scriptを止めるので、native binaryへのlinkをここで行う。止まったままだと毎回Node launcher経由で起動する
+"npm:agent-desktop" = { version = "latest", postinstall = 'node "$MISE_TOOL_INSTALL_PATH/node_modules/agent-desktop/scripts/postinstall.js"' }
 # headroom-aiはPython >= 3.10を要求するが、uvはsystemのpython3 (Rocky 9では3.9) を優先するためPython要件を明示する
 "pypi:headroom-ai" = { version = "latest", extras = "proxy,code", postinstall = '''
     systemctl --user restart dev.mise.headroom-proxy.service 2>/dev/null || true

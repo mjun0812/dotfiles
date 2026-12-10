@@ -80,6 +80,7 @@ tree-sitter = "latest"
 "brew-cask:mactex-no-gui" = "latest"
 "brew-cask:orbstack" = "latest"
 "brew-cask:terminal-browser" = "latest"
+"brew-cask:cuadriver" = "latest"
 
 [bootstrap.brew.taps]
 "acsandmann/tap" = "https://github.com/acsandmann/homebrew-tap.git"
