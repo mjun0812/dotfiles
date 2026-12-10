@@ -40,13 +40,12 @@ dependencies:
     - mjun0812/skills/skills/tools/terminal-browser
     - mjun0812/skills/skills/tools/x-read
     - mjun0812/skills/skills/agent-skill/writing-skills
-    # The mjun-* skills read each other's files by relative path, so all eight are listed.
+    # The mjun-* skills read each other's files by relative path, so all seven are listed.
     - mjun0812/skills/skills/mjun/mjun-grilling
     - mjun0812/skills/skills/mjun/mjun-implement
     - mjun0812/skills/skills/mjun/mjun-orchestrate
+    - mjun0812/skills/skills/mjun/mjun-principles
     - mjun0812/skills/skills/mjun/mjun-rule-lint
-    - mjun0812/skills/skills/mjun/mjun-spec-review
-    - mjun0812/skills/skills/mjun/mjun-specify
     - mjun0812/skills/skills/mjun/mjun-start
     - mjun0812/skills/skills/mjun/mjun-verify
     - vercel-labs/agent-browser/skills/agent-browser#>=0.36.0
