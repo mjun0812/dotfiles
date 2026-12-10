@@ -7,8 +7,11 @@
 #
 # rex skill setupは、~/.claude/skills/rexと~/.agents/skills/rexを置く。hookはdotfilesの設定に宣言済みで、内容が同じなら設定ファイルを書き換えない。
 # Rexの更新でhookの書式が変わると、symlink先であるrepositoryのファイルが書き換わるので、その差分はcommitする。
+#
+# セッション名をagentに付けさせる指示は、promptへの注入になるので切る。この選択はhookの行ではなくskillに記録され、
+# setupはskillに合わせてhookを書き直す。skillが無いmachineでも切れるように、毎回明示する。
 
 set -euo pipefail
 
 curl -fsSL https://pkgs.superlogical.com/rex/install.sh | sh -s -- --user
-"$HOME/.local/bin/rex" skill setup
+"$HOME/.local/bin/rex" skill setup --session-naming=false
