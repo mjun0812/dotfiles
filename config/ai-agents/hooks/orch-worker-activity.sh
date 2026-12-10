@@ -1,6 +1,6 @@
 #!/usr/bin/env zsh
 # mjun-orchestrateのworkerが呼ぶtoolを、報告ファイルと同じdirの <slug>.activity へ1行で書く。
-# orchestratorの画面 (Claude Codeのmod orch-workers、OpenCodeのplugin subagent-status、Codexのstatus line) は、
+# orchestratorの画面 (Claude Codeのmod orch-workers、OpenCodeのplugin orch-workers、Codexのstatus line) は、
 # mjun-orchestrateのstatus.shを通して、この1行をworkerの直近の動作として出す。
 # workerかどうかは、orch-worker-report.shが書いた目印 (中身は報告ファイルのパス) で見分ける。
 # Claude CodeとCodexはPreToolUseから、OpenCodeはplugin shared-hooksから、hookの入力JSONをstdinに渡して呼ぶ。
