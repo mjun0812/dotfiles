@@ -2,8 +2,10 @@
 
 import json
 import os
+import re
 import subprocess
 import sys
+import tempfile
 from collections.abc import Callable, Hashable
 from concurrent.futures import Future, ThreadPoolExecutor
 from time import monotonic, time
@@ -376,9 +378,29 @@ def _read_git_branch(cwd: str) -> str | None:
 def _read_workers(key: tuple[str, str | None]) -> list[dict[str, Any]]:
     """Read the workers of the mjun-orchestrate run in the thread's pane, if any.
 
-    Herdr's environment variables do not reach the provider, so find the pane by thread id.
+    The provider runs under a shared daemon, so the pane's environment variables do not reach it.
     """
     thread_id, cwd = key
+    try:
+        for pane in _herdr_panes(thread_id) or _rex_blocks(thread_id, cwd):
+            # status.sh looks for the board in the repository of its working directory.
+            result = subprocess.run(
+                ["zsh", STATUS_SCRIPT, "--json", "--pane", pane],
+                cwd=cwd,
+                capture_output=True,
+                text=True,
+                timeout=2,
+                check=True,
+            )
+            if tasks := json.loads(result.stdout)["tasks"]:
+                return tasks
+    except (OSError, subprocess.SubprocessError, json.JSONDecodeError):
+        pass
+    return []
+
+
+def _herdr_panes(thread_id: str) -> list[str]:
+    """Find the thread's Herdr pane by thread id. Empty outside Herdr."""
     try:
         listed = subprocess.run(
             ["herdr", "agent", "list"],
@@ -387,29 +409,58 @@ def _read_workers(key: tuple[str, str | None]) -> list[dict[str, Any]]:
             timeout=2,
             check=True,
         )
-        agents = json.loads(listed.stdout).get("result", {}).get("agents", [])
-        pane = next(
-            (
-                agent["pane_id"]
-                for agent in agents
-                if (agent.get("agent_session") or {}).get("value") == thread_id
-            ),
-            None,
-        )
-        if pane is None:
-            return []
-        # status.sh looks for the board in the repository of its working directory.
-        result = subprocess.run(
-            ["zsh", STATUS_SCRIPT, "--json", "--pane", pane],
-            cwd=cwd,
+    except (OSError, subprocess.SubprocessError):
+        return []
+    agents = json.loads(listed.stdout).get("result", {}).get("agents", [])
+    return [
+        agent["pane_id"]
+        for agent in agents
+        if (agent.get("agent_session") or {}).get("value") == thread_id
+    ]
+
+
+def _rex_blocks(thread_id: str, cwd: str | None) -> list[str]:
+    """List the Rex blocks of the Codex TUIs running in the thread's working directory.
+
+    Rex has no lookup from a thread id to its block. Only the orchestrator's block has a board,
+    so other TUIs in the same directory yield no tasks.
+    """
+    # A worker in the orchestrator's directory would otherwise show the orchestrator's workers.
+    # orch-worker-report.sh leaves this mark when a thread receives a worker's request.
+    if os.path.exists(os.path.join(tempfile.gettempdir(), f"mjun-orch-worker-{thread_id}")):
+        return []
+    processes = subprocess.run(
+        ["ps", "-axo", "pid=,tty=,ucomm="],
+        capture_output=True,
+        text=True,
+        timeout=2,
+        check=True,
+    )
+    blocks = []
+    for line in processes.stdout.splitlines():
+        pid, tty, *name = line.split()
+        # The daemon is also named codex, but has no terminal.
+        if name != ["codex"] or tty.startswith("?"):
+            continue
+        opened = subprocess.run(
+            ["lsof", "-a", "-d", "cwd", "-p", pid, "-Fn"],
             capture_output=True,
             text=True,
             timeout=2,
-            check=True,
+            check=False,
         )
-        return json.loads(result.stdout)["tasks"]
-    except (OSError, subprocess.SubprocessError, json.JSONDecodeError):
-        return []
+        if f"n{cwd}" not in opened.stdout.splitlines():
+            continue
+        environment = subprocess.run(
+            ["ps", "eww", "-o", "command=", "-p", pid],
+            capture_output=True,
+            text=True,
+            timeout=2,
+            check=False,
+        )
+        if block := re.search(r" REX_BLOCK=(\S+)", environment.stdout):
+            blocks.append(block[1])
+    return blocks
 
 
 if __name__ == "__main__":
