@@ -8,6 +8,8 @@ imagemagick = "latest"
 resvg = "latest"
 swiftlint = "latest"
 tree-sitter = "latest"
+# Linuxの配布物はglibc 2.35以上とALSAを要求するので、macOSにだけ入れる
+"github:DeepanshuMishraa/leaf" = { version = "latest", minimum_release_age = "0s", postinstall = '"$HOME"/.dotfiles/script/setup/setup_leaf.sh' }
 
 "pypi:headroom-ai" = { version = "latest", extras = "proxy,code", postinstall = '''
     launchctl kickstart -k gui/$(id -u)/dev.mise.headroom-proxy 2>/dev/null || true
@@ -77,6 +79,7 @@ tree-sitter = "latest"
 "brew-cask:xquartz" = "latest"
 "brew-cask:mactex-no-gui" = "latest"
 "brew-cask:orbstack" = "latest"
+"brew-cask:terminal-browser" = "latest"
 "brew-cask:cuadriver" = "latest"
 
 [bootstrap.brew.taps]

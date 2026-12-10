@@ -143,7 +143,7 @@ The [skill catalog](doc/skills.md) lists shared skills and their deployment targ
 | jafix                   | Japanese text proofreader                                             |
 | jq                      | JSON processor                                                        |
 | kubectl                 | Kubernetes CLI                                                        |
-| leaf                    | Terminal Markdown previewer                                           |
+| leaf                    | Terminal reader for documents, diffs and pull requests (macOS)        |
 | lua-language-server     | Lua language server                                                   |
 | mactop                  | Apple Silicon monitor (macOS)                                         |
 | mermaid-cli             | Mermaid diagram renderer (`mmdc`)                                     |
@@ -168,6 +168,7 @@ The [skill catalog](doc/skills.md) lists shared skills and their deployment targ
 | stylua                  | Lua formatter                                                         |
 | swiftlint               | Swift linter (macOS)                                                  |
 | taplo                   | TOML formatter                                                        |
+| terminal-browser        | Chromium browser drawn inside the terminal (macOS)                    |
 | tex-fmt                 | LaTeX formatter                                                       |
 | tmux                    | Terminal multiplexer                                                  |
 | tree-sitter             | Parser generator tool                                                 |

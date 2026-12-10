@@ -32,3 +32,12 @@ end
 rex.bind("ctrl+b>up", "session.previous")
 rex.bind("ctrl+b>down", "session.next")
 rex.bind("ctrl+b>w", "session.switch")
+
+-- leaf (文書・diff・PRのreader) の操作をcommand paletteへ足す。
+-- pluginはscript/setup/setup_leaf.shが書き出す。leafを入れていないmachineでは読み込まない
+local home = os.getenv("HOME")
+local leaf_plugin = io.open(home .. "/.config/rex/plugins/leaf/init.lua")
+if leaf_plugin then
+  leaf_plugin:close()
+  dofile(home .. "/.config/rex/plugins/leaf/init.lua").setup({ bin = { home .. "/.local/share/mise/shims/leaf" } })
+end

@@ -63,6 +63,15 @@
 # ------------------------------------------------------------------------------
 # CLIProxyAPIは起動時に、マシンごとのIDであるserver.server-idを書き足す
 "~/.config/cli-proxy-api/config.yaml/dotfiles" = { source = "~/.dotfiles/config/dot_config/cli-proxy-api/config.yaml", merge = true }
+# terminal-browserは設定画面での変更を書き込む。テレメトリの無効化は、zshenvを読まない起動経路でも効くようにここでも宣言する。
+# 更新はmise bootstrap packagesで行うので、更新確認の通信も止める
+"~/.config/terminal-browser/settings.json/dotfiles" = { source = "~/.dotfiles/config/dot_config/terminal-browser/settings.json", merge = true }
+
+# ------------------------------------------------------------------------------
+# ~/.local/state
+# ------------------------------------------------------------------------------
+# terminal-browserは起動時にagent向けskillを~/.claude/skillsなどへlinkする。辞退の記録を置いて止める
+"~/.local/state/terminal-browser/skills-choice" = "~/.dotfiles/config/terminal-browser/skills-choice"
 
 # ------------------------------------------------------------------------------
 # AI agent: 設定ファイル

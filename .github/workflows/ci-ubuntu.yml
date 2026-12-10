@@ -117,13 +117,20 @@ jobs:
             if [[ "$name" = "herdr" ]]; then
               target="$target/config.toml"
             fi
+            # アプリが書き込む設定は、symlinkではなくテンプレートのキーをマージした実ファイルになる
+            merged=""
             if [[ "$name" = "cli-proxy-api" ]]; then
-              # アプリが書き込む設定なので、symlinkではなくテンプレートのキーをマージした実ファイルになる
-              if [[ -f "$target/config.yaml" && ! -L "$target/config.yaml" ]]; then
-                echo "✓ .config/$name/config.yaml is merged"
+              merged="config.yaml"
+            fi
+            if [[ "$name" = "terminal-browser" ]]; then
+              merged="settings.json"
+            fi
+            if [[ -n "$merged" ]]; then
+              if [[ -f "$target/$merged" && ! -L "$target/$merged" ]]; then
+                echo "✓ .config/$name/$merged is merged"
                 continue
               fi
-              echo "✗ .config/$name/config.yaml is NOT merged"
+              echo "✗ .config/$name/$merged is NOT merged"
               exit 1
             fi
             if [[ "$name" = "hunk" ]]; then
