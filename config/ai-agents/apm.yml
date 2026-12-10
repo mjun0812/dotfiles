@@ -43,6 +43,7 @@ dependencies:
     - mjun0812/skills/skills/mjun/mjun-grilling
     - mjun0812/skills/skills/mjun/mjun-implement
     - mjun0812/skills/skills/mjun/mjun-orchestrate
+    - mjun0812/skills/skills/mjun/mjun-principles
     - mjun0812/skills/skills/mjun/mjun-rule-lint
     - mjun0812/skills/skills/mjun/mjun-spec-review
     - mjun0812/skills/skills/mjun/mjun-specify
