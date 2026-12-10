@@ -96,4 +96,18 @@ permission)
     ;;
 esac
 
-~/.dotfiles/script/notify/notify.sh "$TITLE" "$BODY" "$SESSION_ID" codex >/dev/null 2>&1 || true
+# notify.shは、REX_BLOCKがあるとRexのpaneのsessionとみなして通知を出さない。Codexは共有のdaemonで
+# hookを動かすので、ここに届くREX_BLOCKはdaemonを起動した端末のもので、sessionの端末とは関係が無い。
+# sessionの端末で動くTUIのプロセスを、sessionと同じcwdを持つことで探し、そのREX_BLOCKの有無を渡す。
+# 同じcwdのTUIがRexの外にもあれば、どちらのsessionか決められないので通知する。
+IN_REX=""
+while read -r TUI_PID; do
+    [[ $(lsof -a -d cwd -p "$TUI_PID" -Fn 2>/dev/null | sed -n 's/^n//p') == "$CWD" ]] || continue
+    if [[ " $(ps eww -o command= -p "$TUI_PID" 2>/dev/null) " != *" REX_BLOCK="* ]]; then
+        IN_REX=""
+        break
+    fi
+    IN_REX=1
+done < <(ps -axo pid=,tty=,ucomm= | awk '$2 != "??" && $3 == "codex" { print $1 }')
+
+REX_BLOCK="$IN_REX" ~/.dotfiles/script/notify/notify.sh "$TITLE" "$BODY" "$SESSION_ID" codex >/dev/null 2>&1 || true

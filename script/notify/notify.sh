@@ -9,6 +9,7 @@ set -euo pipefail
 #   - macOS: use yobirin, or AppleScript when yobirin is unavailable
 #     Clicking the yobirin notification returns to the pane of the session
 #     (WezTerm, Ghostty, and herdr inside either of them)
+#     No notification for a session in a Rex pane (REX_BLOCK is set)
 #
 # Usage:
 #   ./notify.sh "TITLE" "MESSAGE" [SESSION_ID] [PROFILE]
@@ -116,6 +117,9 @@ esac
 # Send native notification based on OS
 case "$OS_TYPE" in
 mac)
+    # Rexのpaneで動いているsessionでは、通知を出さない。
+    [[ -z ${REX_BLOCK:-} ]] || exit 0
+
     PANE_ID="${WEZTERM_PANE:-}"
     if [[ -z $PANE_ID && ${TERM_PROGRAM:-} == "WezTerm" ]] && command -v wezterm >/dev/null 2>&1 && command -v jq >/dev/null 2>&1; then
         CURRENT_TTY="$(ps -o tty= -p "$PPID" 2>/dev/null | tr -d ' ')"
