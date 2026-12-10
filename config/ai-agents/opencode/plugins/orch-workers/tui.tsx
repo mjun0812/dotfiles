@@ -1,5 +1,5 @@
 // orchestratorの入力欄のすぐ上に、mjun-orchestrateのworkerを1つ1行で並べる。
-// workerは別のHerdr paneで動くので、何をしているかはそのpaneへ移動するまで分からない。
+// workerはHerdrかRexの別のpaneで動くので、何をしているかはそのpaneへ移動するまで分からない。
 import { Plugin } from "@opencode/plugin/tui";
 import { execFile } from "node:child_process";
 import { homedir } from "node:os";
@@ -62,8 +62,9 @@ function Workers(props: { context: Plugin.Context }) {
   });
   const [now, setNow] = createSignal(Date.now());
 
-  // TUI pluginは端末のプロセスで動くので、paneの環境変数が読める。Herdrの外ではorchestratorが動いていない
-  const pane = process.env.HERDR_PANE_ID;
+  // TUI pluginは端末のプロセスで動くので、paneの環境変数が読める。HerdrとRexのどちらの外でもorchestratorは動いていない。
+  // orchestratorがboardに書くpane IDは、HerdrではpaneのID、RexではblockのIDである
+  const pane = process.env.HERDR_PANE_ID ?? process.env.REX_BLOCK;
   if (pane) {
     // orchestratorがboardを書くのに使ったskillと同じ版で読むため、OpenCodeに展開されたskillのscriptを呼ぶ
     const script = `${homedir()}/.config/opencode/skills/mjun-orchestrate/scripts/status.sh`;

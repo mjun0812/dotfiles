@@ -1,5 +1,5 @@
 // mjun-orchestrateのorchestratorの画面で、workerごとの状態と直近の動作を入力欄の上の帯に並べる。
-// workerは別のHerdr paneで動くので、何をしているかはそのpaneへ移動するまで分からない。
+// workerはHerdrかRexの別のpaneで動くので、何をしているかはそのpaneへ移動するまで分からない。
 import { atom, read, update } from "claude-code";
 import type { Register } from "claude-code";
 
@@ -22,8 +22,9 @@ const STYLES: Record<ShownTask["state"], { mark: string; label: string }> = {
 
 export const register: Register = (on) => {
   on("session.start", async ($, e, next) => {
-    // Herdrの外ではorchestratorが動いていないので、何も読まない
-    const pane = await $.env.get("HERDR_PANE_ID");
+    // HerdrとRexのどちらの外でもorchestratorは動いていないので、何も読まない。
+    // orchestratorがboardに書くpane IDは、HerdrではpaneのID、RexではblockのIDである
+    const pane = (await $.env.get("HERDR_PANE_ID")) ?? (await $.env.get("REX_BLOCK"));
     if (!pane) return next(e);
     // orchestratorがboardを書くのに使ったskillと同じ版で読むため、Claude Codeに展開されたskillのscriptを呼ぶ
     const script = `${await $.env.get("HOME")}/.claude/skills/mjun-orchestrate/scripts/status.sh`;
