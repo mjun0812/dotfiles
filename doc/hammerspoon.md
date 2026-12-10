@@ -27,7 +27,7 @@ Hammerspoon registers URL handlers via `hs.urlevent.bind`. They can be invoked f
 
 ### `hammerspoon://workspace-hud`
 
-Displays the workspace number passed via the `ws` query parameter as an overlay HUD near the bottom-center of the main screen. The HUD auto-hides after about 0.7 seconds. The handler only draws the value it receives, so any window manager can drive it.
+Displays the workspace number passed via the `ws` query parameter as an overlay HUD near the bottom-center of the main screen. The HUD auto-hides after about 0.7 seconds. The handler only draws the value it receives, so any window manager can drive it. A call with the same value as the previous one is ignored, so the caller can fire it on every focus change.
 
 Example:
 
@@ -41,7 +41,9 @@ open -g "hammerspoon://workspace-hud?ws=3"
 
 ## Window Manager Integration
 
-`run_on_start` in `config/dot_config/rift/config.toml` subscribes to the `workspace_changed` event with `rift-cli subscribe`. Each event opens `hammerspoon://workspace-hud?ws=<num>` to display the new workspace number.
+`run_on_start` in `config/dot_config/rift/config.toml` subscribes to the `workspace_changed` and `focused_window_changed` events with `rift-cli subscribe`. Each event opens `hammerspoon://workspace-hud?ws=<num>` to display the new workspace number.
+
+Rift emits `workspace_changed` only when a display starts showing a different workspace. Moving to a workspace that another display already shows only moves the focus, so `focused_window_changed` covers that case. Rift emits no event when that workspace has no window, so the HUD does not appear then.
 
 ## Workspace HUD Customization
 

@@ -8,9 +8,12 @@ mouse_follows_focus = false
 mouse_hides_on_focus = false
 hot_reload = true
 # ワークスペースを切り替えたら、HammerspoonのHUDに番号を出す。
+# workspace_changedは、ディスプレイに表示するワークスペースが変わったときにしか出ない。
+# 別のディスプレイで表示中のワークスペースへ移るときはフォーカスだけが動くので、focused_window_changedでも呼ぶ。
 # rift-cliは引数の末尾にイベントのJSONを足すので、sh -cの$0として捨てる。
 run_on_start = [
   "rift-cli subscribe cli --event workspace_changed --command /bin/sh --args -c --args 'open -g \"hammerspoon://workspace-hud?ws=$RIFT_WORKSPACE_NAME\"'",
+  "rift-cli subscribe cli --event focused_window_changed --command /bin/sh --args -c --args 'open -g \"hammerspoon://workspace-hud?ws=$RIFT_WORKSPACE_NAME\"'",
 ]
 default_disable = false
 

@@ -2,9 +2,16 @@
 -- ウィンドウマネージャーから渡されたワークスペース番号を画面中央下部に一時表示する。
 local workspaceCanvas = nil
 local workspaceHideTimer = nil
+local lastWorkspace = nil
 
 local function showWorkspaceHUD(workspace)
   workspace = tostring(workspace or "?")
+
+  -- 同じワークスペースの中でフォーカスが動いたときにも呼ばれるので、番号が変わったときだけ表示する
+  if workspace == lastWorkspace then
+    return
+  end
+  lastWorkspace = workspace
 
   if workspaceHideTimer then
     workspaceHideTimer:stop()
