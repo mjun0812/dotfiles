@@ -36,6 +36,9 @@ export AGENTSVIEW_TELEMETRY_ENABLED=0
 # Playwriterのテレメトリを無効化する (relay daemonが起動時に読むため、変更後は`playwriter serve restart`)
 export PLAYWRITER_TELEMETRY=0
 
+# terminal-browserのテレメトリ (利用状況とクラッシュレポート) を無効化する
+export TERMINAL_BROWSER_NO_TELEMETRY=1
+
 # uv/cargo-dist系インストーラにrcファイルを書き換えさせない
 export INSTALLER_NO_MODIFY_PATH=1
 

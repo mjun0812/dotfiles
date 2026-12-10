@@ -178,6 +178,13 @@ bash "$DOTPATH/script/setup/setup_hunk.sh"
 log_section "Setting up rtk..."
 zsh "$DOTPATH/script/setup/setup_rtk.sh"
 
+################ [leaf] ################
+# leafはmacOSにだけ入れる
+if [ "$(uname -s)" = "Darwin" ]; then
+    log_section "Setting up leaf..."
+    zsh "$DOTPATH/script/setup/setup_leaf.sh"
+fi
+
 ################ [Neovim (wait)] ################
 log_section "Setting up Neovim plugins..."
 wait $nvim_pid && nvim_status=0 || nvim_status=$?
