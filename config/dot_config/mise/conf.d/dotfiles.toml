@@ -112,18 +112,14 @@
 "~/.config/opencode/opencode.jsonc" = "~/.dotfiles/config/ai-agents/opencode/opencode.jsonc"
 "~/.config/opencode/plugins/yobirin-notify" = "~/.dotfiles/config/ai-agents/opencode/plugins/yobirin-notify"
 "~/.config/opencode/plugins/shared-hooks" = "~/.dotfiles/config/ai-agents/opencode/plugins/shared-hooks"
-"~/.config/opencode/plugins/subagent-status" = "~/.dotfiles/config/ai-agents/opencode/plugins/subagent-status"
 "~/.config/opencode/plugins/orch-workers" = "~/.dotfiles/config/ai-agents/opencode/plugins/orch-workers"
-"~/.config/opencode/plugins/auto-mode" = "~/.dotfiles/config/ai-agents/opencode/plugins/auto-mode"
 "~/.config/opencode/themes/opencode-transparent.json" = "~/.dotfiles/config/ai-agents/opencode/themes/opencode-transparent.json"
 # pstack用の設定は、本体の権限の設定に、pstackのskillとモデル設定を読ませる設定を重ねる。pluginは、通知と表示、承認のものだけを入れる
 "~/.opencode-pstack/opencode.jsonc" = "~/.dotfiles/config/ai-agents/opencode/opencode.jsonc"
 "~/.opencode-pstack/opencode.json" = "~/.dotfiles/config/ai-agents/opencode-pstack/opencode.json"
 "~/.opencode-pstack/pstack-models.md" = "~/.dotfiles/config/ai-agents/opencode-pstack/pstack-models.md"
 "~/.opencode-pstack/plugins/yobirin-notify" = "~/.dotfiles/config/ai-agents/opencode/plugins/yobirin-notify"
-"~/.opencode-pstack/plugins/subagent-status" = "~/.dotfiles/config/ai-agents/opencode/plugins/subagent-status"
 "~/.opencode-pstack/plugins/orch-workers" = "~/.dotfiles/config/ai-agents/opencode/plugins/orch-workers"
-"~/.opencode-pstack/plugins/auto-mode" = "~/.dotfiles/config/ai-agents/opencode/plugins/auto-mode"
 "~/.opencode-pstack/themes/opencode-transparent.json" = "~/.dotfiles/config/ai-agents/opencode/themes/opencode-transparent.json"
 
 # ------------------------------------------------------------------------------
@@ -140,7 +136,8 @@
 "~/.codex-pstack/config.toml/pstack" = { source = "~/.dotfiles/config/ai-agents/codex-pstack/config.toml", merge = true }
 # Antigravity CLIは起動のたびにファイルを書き直し、trustedWorkspacesを書き足す
 "~/.gemini/antigravity-cli/settings.json/dotfiles" = { source = "~/.dotfiles/config/ai-agents/gemini/antigravity-cli/settings.json", merge = true }
-# OpenCodeはTUIで設定を変えるたびにファイルをrenameで置き換え、herdrがpluginsを書き足す
+# OpenCodeはTUIで設定を変えるたびにファイルをrenameで置き換える。mergeは配列を丸ごと置き換えるので、
+# テンプレートのpluginsには、herdrが書き足す連携も含めてすべてを書く
 "~/.config/opencode/cli.json/dotfiles" = { source = "~/.dotfiles/config/ai-agents/opencode/cli.json", merge = true }
 "~/.opencode-pstack/cli.json/dotfiles" = { source = "~/.dotfiles/config/ai-agents/opencode/cli.json", merge = true }
 
