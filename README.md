@@ -108,7 +108,6 @@ The [skill catalog](doc/skills.md) lists shared skills and their deployment targ
 | Name                    | Description                                                           |
 | ----------------------- | --------------------------------------------------------------------- |
 | agent-browser           | Browser automation CLI for AI agents                                  |
-| agent-desktop           | Desktop automation CLI for AI agents                                  |
 | agentsview              | Session browser and usage analytics for AI agents                     |
 | apm                     | Agent package manager                                                 |
 | ast-grep                | Structural code search and lint                                       |
@@ -120,6 +119,7 @@ The [skill catalog](doc/skills.md) lists shared skills and their deployment targ
 | cmake                   | Build system generator                                                |
 | copier                  | Project template generator                                            |
 | copilot-language-server | GitHub Copilot language server                                        |
+| cua-driver              | Desktop automation driver for AI agents (macOS)                       |
 | delta                   | Git diff pager                                                        |
 | duckdb                  | In-process analytical SQL database                                    |
 | dust                    | Modern `du`                                                           |
