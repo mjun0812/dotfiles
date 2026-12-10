@@ -108,7 +108,7 @@ The [skill catalog](doc/skills.md) lists shared skills and their deployment targ
 | Name                    | Description                                                           |
 | ----------------------- | --------------------------------------------------------------------- |
 | agent-browser           | Browser automation CLI for AI agents                                  |
-| agent-desktop           | Desktop automation CLI for AI agents                                  |
+| agent-desktop           | Desktop automation CLI for AI agents (Linux)                          |
 | agentsview              | Session browser and usage analytics for AI agents                     |
 | apm                     | Agent package manager                                                 |
 | ast-grep                | Structural code search and lint                                       |
@@ -120,6 +120,7 @@ The [skill catalog](doc/skills.md) lists shared skills and their deployment targ
 | cmake                   | Build system generator                                                |
 | copier                  | Project template generator                                            |
 | copilot-language-server | GitHub Copilot language server                                        |
+| cua-driver              | Desktop automation driver for AI agents (macOS)                       |
 | delta                   | Git diff pager                                                        |
 | duckdb                  | In-process analytical SQL database                                    |
 | dust                    | Modern `du`                                                           |
@@ -142,7 +143,7 @@ The [skill catalog](doc/skills.md) lists shared skills and their deployment targ
 | jafix                   | Japanese text proofreader                                             |
 | jq                      | JSON processor                                                        |
 | kubectl                 | Kubernetes CLI                                                        |
-| leaf                    | Terminal Markdown previewer                                           |
+| leaf                    | Terminal reader for documents, diffs and pull requests (macOS)        |
 | lua-language-server     | Lua language server                                                   |
 | mactop                  | Apple Silicon monitor (macOS)                                         |
 | mermaid-cli             | Mermaid diagram renderer (`mmdc`)                                     |
@@ -167,6 +168,7 @@ The [skill catalog](doc/skills.md) lists shared skills and their deployment targ
 | stylua                  | Lua formatter                                                         |
 | swiftlint               | Swift linter (macOS)                                                  |
 | taplo                   | TOML formatter                                                        |
+| terminal-browser        | Chromium browser drawn inside the terminal (macOS)                    |
 | tex-fmt                 | LaTeX formatter                                                       |
 | tmux                    | Terminal multiplexer                                                  |
 | tree-sitter             | Parser generator tool                                                 |

@@ -22,6 +22,13 @@
 "~/.zshrc" = "~/.dotfiles/config/dot/zshrc"
 
 # ------------------------------------------------------------------------------
+# ホーム直下 (マージ)
+# アプリが書き込むファイルなのでsymlinkにせず、テンプレートのキーだけを書き込む
+# ------------------------------------------------------------------------------
+# Cua Driverのテレメトリは既定で有効なので、パッケージを入れて最初に起動するより前に無効にする
+"~/.cua-driver/config.json/dotfiles" = { source = "~/.dotfiles/config/dot/cua-driver/config.json", merge = true }
+
+# ------------------------------------------------------------------------------
 # ~/.config (ディレクトリごと): config/dot_config/<name> -> ~/.config/<name>
 # ------------------------------------------------------------------------------
 "~/.config/bat" = "~/.dotfiles/config/dot_config/bat"
@@ -56,6 +63,15 @@
 # ------------------------------------------------------------------------------
 # CLIProxyAPIは起動時に、マシンごとのIDであるserver.server-idを書き足す
 "~/.config/cli-proxy-api/config.yaml/dotfiles" = { source = "~/.dotfiles/config/dot_config/cli-proxy-api/config.yaml", merge = true }
+# terminal-browserは設定画面での変更を書き込む。テレメトリの無効化は、zshenvを読まない起動経路でも効くようにここでも宣言する。
+# 更新はmise bootstrap packagesで行うので、更新確認の通信も止める
+"~/.config/terminal-browser/settings.json/dotfiles" = { source = "~/.dotfiles/config/dot_config/terminal-browser/settings.json", merge = true }
+
+# ------------------------------------------------------------------------------
+# ~/.local/state
+# ------------------------------------------------------------------------------
+# terminal-browserは起動時にagent向けskillを~/.claude/skillsなどへlinkする。辞退の記録を置いて止める
+"~/.local/state/terminal-browser/skills-choice" = "~/.dotfiles/config/terminal-browser/skills-choice"
 
 # ------------------------------------------------------------------------------
 # AI agent: 設定ファイル
@@ -97,13 +113,15 @@
 "~/.config/opencode/plugins/yobirin-notify" = "~/.dotfiles/config/ai-agents/opencode/plugins/yobirin-notify"
 "~/.config/opencode/plugins/shared-hooks" = "~/.dotfiles/config/ai-agents/opencode/plugins/shared-hooks"
 "~/.config/opencode/plugins/subagent-status" = "~/.dotfiles/config/ai-agents/opencode/plugins/subagent-status"
+"~/.config/opencode/plugins/auto-mode" = "~/.dotfiles/config/ai-agents/opencode/plugins/auto-mode"
 "~/.config/opencode/themes/opencode-transparent.json" = "~/.dotfiles/config/ai-agents/opencode/themes/opencode-transparent.json"
-# pstack用の設定は、本体の権限の設定に、pstackのskillとモデル設定を読ませる設定を重ねる。pluginは、通知と表示のものだけを入れる
+# pstack用の設定は、本体の権限の設定に、pstackのskillとモデル設定を読ませる設定を重ねる。pluginは、通知と表示、承認のものだけを入れる
 "~/.opencode-pstack/opencode.jsonc" = "~/.dotfiles/config/ai-agents/opencode/opencode.jsonc"
 "~/.opencode-pstack/opencode.json" = "~/.dotfiles/config/ai-agents/opencode-pstack/opencode.json"
 "~/.opencode-pstack/pstack-models.md" = "~/.dotfiles/config/ai-agents/opencode-pstack/pstack-models.md"
 "~/.opencode-pstack/plugins/yobirin-notify" = "~/.dotfiles/config/ai-agents/opencode/plugins/yobirin-notify"
 "~/.opencode-pstack/plugins/subagent-status" = "~/.dotfiles/config/ai-agents/opencode/plugins/subagent-status"
+"~/.opencode-pstack/plugins/auto-mode" = "~/.dotfiles/config/ai-agents/opencode/plugins/auto-mode"
 "~/.opencode-pstack/themes/opencode-transparent.json" = "~/.dotfiles/config/ai-agents/opencode/themes/opencode-transparent.json"
 
 # ------------------------------------------------------------------------------

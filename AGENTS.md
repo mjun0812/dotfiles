@@ -54,7 +54,7 @@ Claude Code・Codex・Gemini・OpenCodeの設定は `config/ai-agents/` にま�
 - `opencode/cli.json` も同じ方式でマージする。OpenCodeがTUIで設定を変えるたびにファイルを置き換えるためである。herdrが書き足す `plugins` はテンプレートに書かない。
 - `claude-bare/` と `codex-bare/` は、`claude-bare`・`codex-bare` 関数が使う別の設定ディレクトリ(`~/.claude-bare`・`~/.codex-bare`)の設定である。global指示、rule、skill、MCPと、整形や指摘のようにagentの動作を変えるhookは置かない。通知やstatuslineのように動作を変えない設定と、権限、承認、言語、機能の設定だけを置く。本体の設定やhookを変えたら、bare側にも反映するかをこの基準で決める。
 - `claude-pstack`・`codex-pstack` 関数が使う設定ディレクトリ(`~/.claude-pstack`・`~/.codex-pstack`)は、bareのテンプレートをマージして作る。そこへ足すのは、pstackのモデル設定 `claude-pstack/pstack-models.md`、`claude-pstack/skills.txt` に並べたツール系の共有skill、本体と同じMCPだけである。pstack本体、skillのlink、MCPは `script/setup/setup_pstack.sh` が入れる。pstack専用のテンプレート `codex-pstack/config.toml` には、MCPを使うのでbareに置けない表示の設定(Codexのstatus line)だけを書き、bareのテンプレートに重ねてマージする。それ以外はbareを変えれば追従する。
-- `opencode-pstack` 関数が使う設定ディレクトリ(`~/.opencode-pstack`)には、本体の `opencode/opencode.jsonc` と、通知や表示のpluginをlinkする。そこへ足すのは、`opencode-pstack/` に置いたpstack用の設定とモデル設定、本体と同じMCPだけである。pstack本体は、`claude-pstack` に入れたものを `setup_pstack.sh` がlinkする。OpenCodeにbareは無いので、本体のpluginや設定を変えたら、pstack側にも入れるかをbareと同じ基準で決める。
+- `opencode-pstack` 関数が使う設定ディレクトリ(`~/.opencode-pstack`)には、本体の `opencode/opencode.jsonc` と、通知や表示、承認のpluginをlinkする。そこへ足すのは、`opencode-pstack/` に置いたpstack用の設定とモデル設定、本体と同じMCPだけである。pstack本体は、`claude-pstack` に入れたものを `setup_pstack.sh` がlinkする。OpenCodeにbareは無いので、本体のpluginや設定を変えたら、pstack側にも入れるかをbareと同じ基準で決める。
 - 表示の設定(status line、mod、表示のplugin、themeなど)とMCPは、本体に足したら `claude-pstack`・`codex-pstack`・`opencode-pstack` にも入れる。
 
 ## zsh
