@@ -5,5 +5,13 @@
   "cursor": { "style": "block", "blinking": false },
   "session": { "image_preview": true, "submit_scroll": "keep" },
   "prompt": { "image_preview": true },
+  "plugins": [
+    "./herdr-opencode",
+    "github:mjun0812/opencode-plugins#main::path:packages/subagent-status",
+    {
+      "package": "github:mjun0812/opencode-plugins#main::path:packages/auto-mode",
+      "options": { "keybind": "shift+tab" }
+    }
+  ],
   "keybinds": { "agent.cycle": "none" }
 }

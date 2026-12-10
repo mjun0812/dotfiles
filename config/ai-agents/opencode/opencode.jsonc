@@ -3,6 +3,8 @@
   "shell": "/bin/zsh",
   "update": "disable",
   "formatter": true,
+  // auto-modeにはサーバー側があるので、ここにも登録する。TUI側のoptions (keybind) はcli.jsonに書く
+  "plugins": ["github:mjun0812/opencode-plugins#main::path:packages/auto-mode"],
   "permissions": [
     { "action": "shell", "resource": "git push *", "effect": "ask" },
     { "action": "shell", "resource": "gh pr merge *", "effect": "ask" },
