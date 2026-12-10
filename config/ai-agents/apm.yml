@@ -37,6 +37,7 @@ dependencies:
     - mjun0812/skills/skills/prompts/prune-test
     - mjun0812/skills/skills/tools/wezterm-control
     - mjun0812/skills/skills/tools/ghostty-control
+    - mjun0812/skills/skills/tools/terminal-browser
     - mjun0812/skills/skills/tools/x-read
     - mjun0812/skills/skills/agent-skill/writing-skills
     # The mjun-* skills read each other's files by relative path, so all eight are listed.
@@ -53,6 +54,7 @@ dependencies:
     - remorses/playwriter/skills/playwriter
     - herdrdev/herdr/skills/herdr#>=0.8.0
     - modem-dev/hunk/packages/hunk/skills/hunk-review#>=0.24.0
+    - DeepanshuMishraa/leaf/skills/leaf#>=0.21.1
     - github/gh-stack/skills/gh-stack#>=0.1.0
     - jupyter-ai-contrib/nb-cli/skills/notebook-cli#>=0.0.10
     - nanaism/yomiyasu/skills/yomiyasu

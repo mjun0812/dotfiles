@@ -436,6 +436,7 @@
   "scm.inputFontFamily": "editor",
   "search.showLineNumbers": true,
   "security.workspace.trust.untrustedFiles": "open",
+  "terminal.integrated.enableImages": true,
   "terminal.integrated.enableMultiLinePasteWarning": "never",
   "terminal.integrated.mouseWheelScrollSensitivity": 3,
   "terminal.integrated.scrollback": 10000,
