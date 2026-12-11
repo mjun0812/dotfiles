@@ -21,7 +21,7 @@ profileは、本体の設定を読み込まずに何かを試すための、別�
 
 入れるpluginやskillの中身を読み、次を確かめる。当てはまれば、実装の前にユーザーへ伝えて扱いを決める。pluginは、一時の設定ディレクトリへ入れると中身を読める。一時ディレクトリを1つ作って `CLAUDE_CONFIG_DIR` に指定し、`setup_pstack.sh` と同じ形の `claude plugin marketplace add` と `claude plugin install -s user` を実行すると、その下の `plugins/cache/` に本体が入る。
 
-- **hookやMCPを同梱しているか(`hooks/`、`.mcp.json`)。** bareは、agentの動作を変えるhookとMCPを置かない設定である。同梱していれば「〜だけ足す」の意味が変わる。
+- **hookやMCPを同梱しているか(`hooks/`、`.mcp.json`)。** bareは、agentの動作を変えるhook(秘密の値を出力から伏せるhookを除く)とMCPを置かない設定である。同梱していれば「〜だけ足す」の意味が変わる。
 - **`~/.claude/` を固定で読み書きする箇所があるか(本体を `~/.claude` や `.claude/` でgrepする)。** 設定を書くskillや会話の履歴を読むskillは、`CLAUDE_CONFIG_DIR` を見ずに本体のディレクトリを指すことがある。`~/.claude/rules` は本体のClaude Code・Codex・OpenCodeが共有するruleへのlinkなので、そこへ書く機能は使わせない。必要な設定はdotfilesに置き、`~/.<agent>-<name>/rules/` へlinkする。
 - **Codexでどこまで動くか。** Claude Code向けのpluginは、Codexではskillだけが読まれ、subagentの定義は登録されない。ホームの `~/.agents/skills` のskillは関数で無効にできるが、Codexの組み込みskillと作業中のrepositoryの `.agents/skills` は残る。
 - **OpenCodeでどこまで動くか。** OpenCodeはClaude Code向けのpluginを入れられない。skillは設定の `skills` で本体のディレクトリを指して読ませ、subagentの定義はOpenCodeの書式に直した写しを置く。pluginがCursorやClaude Codeの用語(tool名、モデル名)で書かれていれば、どこまで読み替えを用意するかをユーザーと決める。

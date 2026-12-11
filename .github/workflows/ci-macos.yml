@@ -175,7 +175,7 @@ jobs:
             check_link "$HOME/.claude-pstack/skills/$s"
           done
           # opencode-pstack reads the pstack installed for claude-pstack through the pstack link (made by setup_pstack.sh)
-          for l in opencode.jsonc opencode.json pstack-models.md plugins/yobirin-notify plugins/orch-workers pstack; do
+          for l in opencode.jsonc opencode.json pstack-models.md plugins/yobirin-notify plugins/orch-workers plugins/mask-env pstack; do
             check_link "$HOME/.opencode-pstack/$l"
           done
           # subagent definitions are converted copies (written by setup_pstack.sh, not symlinked)
