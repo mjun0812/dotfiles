@@ -47,10 +47,10 @@ const WORKER_STATES: Record<string, { mark: string; label: string; waiting?: boo
   working: { mark: "●", label: "working" },
   "needs-user": { mark: "!", label: "needs you", waiting: true },
   blocked: { mark: "!", label: "needs you", waiting: true },
-  idle: { mark: "◌", label: "idle" },
-  unknown: { mark: "◌", label: "idle" },
-  "no-pane": { mark: "◌", label: "idle" },
-  pending: { mark: "○", label: "pending" },
+  idle: { mark: "■", label: "idle" },
+  unknown: { mark: "■", label: "idle" },
+  "no-pane": { mark: "■", label: "idle" },
+  pending: { mark: "·", label: "pending" },
 };
 const WORKERS_REFRESH_MS = 3_000;
 
