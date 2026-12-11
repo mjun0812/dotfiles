@@ -3,7 +3,7 @@
 import { Plugin } from "@opencode/plugin/tui";
 import { execFile } from "node:child_process";
 import { homedir } from "node:os";
-import { For, type JSX, Show, createSignal, onCleanup } from "solid-js";
+import { For, type JSX, Show, createEffect, createMemo, createSignal, onCleanup } from "solid-js";
 
 export default Plugin.define({
   id: "mjun.orch-workers",
@@ -42,9 +42,10 @@ interface Task {
   note: string | null;
 }
 
-// status.shのstateを、表示の分類 (作業中・判断待ち・待機中・未起動) に分ける。doneは並べない
-const WORKER_STATES: Record<string, { mark: string; label: string; waiting?: boolean }> = {
-  working: { mark: "●", label: "working" },
+// status.shのstateを、表示の分類 (作業中・判断待ち・待機中・未起動) に分ける。doneは並べない。
+// markの無い分類は、スピナーを回す
+const WORKER_STATES: Record<string, { mark?: string; label: string; waiting?: boolean }> = {
+  working: { label: "working" },
   "needs-user": { mark: "!", label: "needs you", waiting: true },
   blocked: { mark: "!", label: "needs you", waiting: true },
   idle: { mark: "■", label: "idle" },
@@ -53,6 +54,9 @@ const WORKER_STATES: Record<string, { mark: string; label: string; waiting?: boo
   pending: { mark: "·", label: "pending" },
 };
 const WORKERS_REFRESH_MS = 3_000;
+// コマと間隔は、subagent-statusのスピナーに合わせる
+const SPINNER_FRAMES = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
+const SPINNER_INTERVAL_MS = 80;
 
 function Workers(props: { context: Plugin.Context }) {
   const { theme } = props.context;
@@ -89,6 +93,18 @@ function Workers(props: { context: Plugin.Context }) {
     onCleanup(() => clearInterval(timer));
   }
 
+  // スピナーは、作業中のworkerがいる間だけ進める
+  const [frame, setFrame] = createSignal(0);
+  const spinning = createMemo(() => tasks().some((task) => task.state === "working"));
+  createEffect(() => {
+    if (!spinning()) return;
+    const timer = setInterval(
+      () => setFrame((value) => (value + 1) % SPINNER_FRAMES.length),
+      SPINNER_INTERVAL_MS,
+    );
+    onCleanup(() => clearInterval(timer));
+  });
+
   const state = (task: Task) => WORKER_STATES[task.state]!;
   // 判断待ちの行は、行全体を黄色にする
   const fg = (task: Task, color: Color) =>
@@ -101,7 +117,7 @@ function Workers(props: { context: Plugin.Context }) {
       shrink: 0,
       fg: (task) =>
         fg(task, task.state === "working" ? theme.text.feedback.success.base : theme.text.muted),
-      value: (task) => state(task).mark,
+      value: (task) => state(task).mark ?? SPINNER_FRAMES[frame()],
     },
     { shrink: 0, fg: (task) => fg(task, theme.text.base), value: (task) => task.slug },
     { shrink: 0, fg: (task) => fg(task, theme.text.muted), value: (task) => task.agent },
