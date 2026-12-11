@@ -21,6 +21,18 @@
         ]
       }
     ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "command": "~/.dotfiles/config/ai-agents/hooks/mask-env-hook.sh codex",
+            "timeout": 10,
+            "type": "command"
+          }
+        ],
+        "matcher": "^Bash$"
+      }
+    ],
     "SessionStart": [
       {
         "hooks": [

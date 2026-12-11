@@ -113,13 +113,15 @@
 "~/.config/opencode/plugins/yobirin-notify" = "~/.dotfiles/config/ai-agents/opencode/plugins/yobirin-notify"
 "~/.config/opencode/plugins/shared-hooks" = "~/.dotfiles/config/ai-agents/opencode/plugins/shared-hooks"
 "~/.config/opencode/plugins/orch-workers" = "~/.dotfiles/config/ai-agents/opencode/plugins/orch-workers"
+"~/.config/opencode/plugins/mask-env" = "~/.dotfiles/config/ai-agents/opencode/plugins/mask-env"
 "~/.config/opencode/themes/opencode-transparent.json" = "~/.dotfiles/config/ai-agents/opencode/themes/opencode-transparent.json"
-# pstack用の設定は、本体の権限の設定に、pstackのskillとモデル設定を読ませる設定を重ねる。pluginは、通知と表示、承認のものだけを入れる
+# pstack用の設定は、本体の権限の設定に、pstackのskillとモデル設定を読ませる設定を重ねる。pluginは、通知と表示、承認、秘密を伏せるものだけを入れる
 "~/.opencode-pstack/opencode.jsonc" = "~/.dotfiles/config/ai-agents/opencode/opencode.jsonc"
 "~/.opencode-pstack/opencode.json" = "~/.dotfiles/config/ai-agents/opencode-pstack/opencode.json"
 "~/.opencode-pstack/pstack-models.md" = "~/.dotfiles/config/ai-agents/opencode-pstack/pstack-models.md"
 "~/.opencode-pstack/plugins/yobirin-notify" = "~/.dotfiles/config/ai-agents/opencode/plugins/yobirin-notify"
 "~/.opencode-pstack/plugins/orch-workers" = "~/.dotfiles/config/ai-agents/opencode/plugins/orch-workers"
+"~/.opencode-pstack/plugins/mask-env" = "~/.dotfiles/config/ai-agents/opencode/plugins/mask-env"
 "~/.opencode-pstack/themes/opencode-transparent.json" = "~/.dotfiles/config/ai-agents/opencode/themes/opencode-transparent.json"
 
 # ------------------------------------------------------------------------------

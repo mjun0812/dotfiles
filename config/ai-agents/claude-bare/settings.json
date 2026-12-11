@@ -111,6 +111,18 @@
     "additionalDirectories": ["/tmp", "/private/tmp"]
   },
   "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.dotfiles/config/ai-agents/hooks/mask-env-hook.sh",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
     "SessionStart": [
       {
         "matcher": "*",

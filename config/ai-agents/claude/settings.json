@@ -165,6 +165,16 @@
             "timeout": 30
           }
         ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.dotfiles/config/ai-agents/hooks/mask-env-hook.sh",
+            "timeout": 10
+          }
+        ]
       }
     ],
     "SessionStart": [
