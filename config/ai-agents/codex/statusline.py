@@ -183,11 +183,7 @@ def _render(
     if profile := state.get("config", {}).get("profile"):
         groups.append(profile)
 
-    children = [groups[0]]
-    for group in groups[1:]:
-        children.append(_colored("│", MUTED_COLOR))
-        children.append(group)
-    return _row(children)
+    return _wrapping_row(groups)
 
 
 def _with_workers(
@@ -229,11 +225,11 @@ def _with_workers(
     if groups["pending"]:
         children.append(_colored(f"+{len(groups['pending'])} pending", MUTED_COLOR))
 
-    summary = [children[0]]
-    for child in children[1:]:
-        summary.append(_colored("│", MUTED_COLOR))
-        summary.append(child)
-    return {"type": "col", "props": {"gap": 0}, "children": [status_row, _row(summary)]}
+    return {
+        "type": "col",
+        "props": {"gap": 0},
+        "children": [status_row, _wrapping_row(children)],
+    }
 
 
 def _elapsed(started: int | None) -> str | None:
@@ -279,6 +275,17 @@ def _format_token_count(tokens: int) -> str:
     if tokens >= 1_000:
         return f"{tokens / 1_000:.1f}k"
     return str(tokens)
+
+
+def _wrapping_row(groups: list[Leaf]) -> dict[str, object]:
+    """Separate groups with bars, moving whole groups to the next line when the footer is narrow."""
+    # Codex wraps between direct children, so a bar stays on the line of the group before it.
+    children = [_row([group, _colored("│", MUTED_COLOR)]) for group in groups[:-1]]
+    return {
+        "type": "row",
+        "props": {"gap": 1, "wrap": "wrap"},
+        "children": [*children, groups[-1]],
+    }
 
 
 def _row(children: list[Leaf]) -> dict[str, object]:
