@@ -225,7 +225,7 @@ def _with_workers(
             text += f" · {activity}"
         children.append(_row([_colored("●", WORKING_COLOR), _colored(text, MUTED_COLOR)]))
     for task in groups["idle"]:
-        children.append(_colored(f"◌ {task['slug']} idle", MUTED_COLOR))
+        children.append(_colored(f"■ {task['slug']} idle", MUTED_COLOR))
     if groups["pending"]:
         children.append(_colored(f"+{len(groups['pending'])} pending", MUTED_COLOR))
 

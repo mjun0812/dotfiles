@@ -14,10 +14,10 @@ const STYLES: Record<ShownTask["state"], { mark: string; label: string }> = {
   working: { mark: "●", label: "working" },
   "needs-user": { mark: "!", label: NEEDS_YOU },
   blocked: { mark: "!", label: NEEDS_YOU },
-  idle: { mark: "◌", label: "idle" },
-  unknown: { mark: "◌", label: "idle" },
-  "no-pane": { mark: "◌", label: "idle" },
-  pending: { mark: "○", label: "pending" },
+  idle: { mark: "■", label: "idle" },
+  unknown: { mark: "■", label: "idle" },
+  "no-pane": { mark: "■", label: "idle" },
+  pending: { mark: "·", label: "pending" },
 };
 
 export const register: Register = (on) => {
@@ -58,6 +58,9 @@ export const register: Register = (on) => {
     const value = await read($, snapshot);
     if (e.props.hasSurvey || value === null) return next(e);
     const { Box, Text } = $.ui.resolve(e);
+    // スピナーを回せるのは、Clientを持つ面だけである。持たない面の表にもClientの名前はあり、描くと何も出ない
+    const Client =
+      e.surface === "terminal" || e.surface === "desktop" ? $.ui.resolve(e).Client : undefined;
 
     const { tasks, now } = value;
     const pending = tasks.filter((task) => task.state === "pending").length;
@@ -79,22 +82,28 @@ export const register: Register = (on) => {
         {rows.map(({ task, models }) => {
           const { mark, label } = STYLES[task.state];
           const isWaiting = label === NEEDS_YOU;
-          const note = task.state === "working" ? task.activity : task.note;
+          const isWorking = task.state === "working";
+          const color = isWaiting ? "warning" : undefined;
+          const note = isWorking ? task.activity : task.note;
           const elapsed = formatElapsed(task.started, now);
           return (
-            <Text wrap="truncate-end" color={isWaiting ? "warning" : undefined}>
-              <Text
-                color={task.state === "working" ? "success" : undefined}
-                dimColor={!isWaiting && task.state !== "working"}
-              >
-                {mark}
-              </Text>{" "}
-              {task.slug.padEnd(slugWidth)}{" "}
-              <Text dimColor={!isWaiting}>
-                {models.padEnd(modelsWidth)} │ {label.padEnd(NEEDS_YOU.length)} │ {note ?? ""}
-                {elapsed && `  ${elapsed}`}
+            <Box>
+              {Client && isWorking ? (
+                <Client key={task.slug} module="./spinner.tsx" props={mark} width={1} />
+              ) : (
+                <Text color={isWorking ? "success" : color} dimColor={!isWaiting && !isWorking}>
+                  {mark}
+                </Text>
+              )}
+              <Text wrap="truncate-end" color={color}>
+                {" "}
+                {task.slug.padEnd(slugWidth)}{" "}
+                <Text dimColor={!isWaiting}>
+                  {models.padEnd(modelsWidth)} │ {label.padEnd(NEEDS_YOU.length)} │ {note ?? ""}
+                  {elapsed && `  ${elapsed}`}
+                </Text>
               </Text>
-            </Text>
+            </Box>
           );
         })}
       </Box>
