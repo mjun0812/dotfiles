@@ -42,7 +42,18 @@ if [[ -n $HERDR_PANE ]]; then
     done < <(ps -axo tty=,ucomm= | awk '$2 == "herdr" && $1 != "??" { print $1 }')
 fi
 
-if ((${#PANE_TTYS[@]} > 0)) &&
+if [[ -n ${REX_BLOCK:-} ]]; then
+    # Rexのappにpaneのあるsessionとタブを表示させてから、paneへフォーカスを移す。
+    # macOSのrexはappの中にあり、hookのPATHに無いことがある。
+    REX_BIN="$(command -v rex || true)"
+    [[ -n $REX_BIN ]] || REX_BIN="/Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex"
+    REX_PANE="$("$REX_BIN" block inspect -s "$REX_BLOCK" "$REX_BLOCK" --json 2>/dev/null || true)"
+    "$REX_BIN" do session.select \
+        session_id="$(jq -r '.session_id' <<<"$REX_PANE")" \
+        window_id="$(jq -r '.block.window_id' <<<"$REX_PANE")" >/dev/null 2>&1 || true
+    "$REX_BIN" focus -s "$REX_BLOCK" "$REX_BLOCK" >/dev/null 2>&1 || true
+    open -b com.superlogical.rex >/dev/null 2>&1 || true
+elif ((${#PANE_TTYS[@]} > 0)) &&
     osascript "${BASH_SOURCE[0]%/*}/focus-ghostty-terminal.applescript" "${PANE_TTYS[@]}" >/dev/null 2>&1; then
     :
 elif [[ $PANE_ID =~ ^[0-9]+$ && $SESSION_ID =~ ^[[:alnum:]_-]+$ ]]; then
