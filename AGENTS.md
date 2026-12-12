@@ -1,78 +1,100 @@
 # dotfiles
 
-macOS / Linux向けのdotfiles。リポジトリ内のファイルをホームディレクトリへsymlinkで展開するので、編集は実環境にそのまま反映される。
+macOSとLinux向けのdotfilesリポジトリである。リポジトリ内のファイルをホームディレクトリへシンボリックリンクで展開するため、編集は実環境にそのまま反映される。
 
-`AGENTS.md` が実体で、`CLAUDE.md` はそこへのsymlinkである。
+`AGENTS.md`が実体で、`CLAUDE.md`はそこへのシンボリックリンクである。
 
 ## コマンド
 
 ```bash
-./install.sh                     # フルインストール。既存環境を上書きするので、検証はローカルで再実行せずCIで行う
-mise dot status                  # symlinkの展開状態
-mise dot apply                   # symlinkを展開する
-mise bootstrap packages status   # macOSのパッケージと宣言の差分
-mise bootstrap packages apply    # 宣言どおりにパッケージを入れる
-prek run --all-files             # フォーマットと検査 (pre-commit hookと同じ)
-./update.sh                      # ローカルのapp設定をdotfilesへ逆同期する
-python3 script/tools/doctor.py   # local環境がdotfilesの更新に追従しているかを調べる
+./install.sh                     # フルインストール(既存環境を上書きするため、検証はローカルではなくCIで行う)
+mise dot status                  # シンボリックリンクとマージの展開状態を確認する
+mise dot apply                   # 宣言どおりに設定ファイルを展開する
+mise bootstrap packages status   # macOSのパッケージと宣言の差分を確認する
+mise bootstrap packages apply    # 宣言どおりにパッケージをインストールする
+prek run --all-files             # フォーマットと静的検査(pre-commit hookと同じ)
+./update.sh                      # ローカルのアプリ設定をdotfilesへ逆同期する
+python3 script/tools/doctor.py   # ローカル環境がdotfilesの更新に追従しているか確認する
 ```
 
-`install.sh` の一部だけをやり直すときは、`script/setup/` の該当scriptを実行する。
+`install.sh`の一部だけをやり直すときは、`script/setup/`の該当スクリプトを直接実行する。
 
-## symlinkの展開
+## 設定ファイルの展開
 
-展開するファイルは `config/dot_config/mise/conf.d/dotfiles.toml` の `[dotfiles]` に宣言する。`config/dot/<name>` は `~/.<name>` へ、`config/dot_config/<name>` は `~/.config/<name>` へ展開する。
+展開するファイルは`config/dot_config/mise/conf.d/dotfiles.toml`の`[dotfiles]`に宣言する。`config/dot/<name>`は`~/.<name>`へ、`config/dot_config/<name>`は`~/.config/<name>`へ展開され、展開先にあった実ファイルは`.backup/`へ退避される。
 
-- `config/dot` や `config/dot_config` にファイルを足したら、`dotfiles.toml` にもエントリを足す。ファイルかディレクトリ1つにつき1エントリで並べ、`dot_prefix` は使わない。足し忘れはprekが検出する。
-- OSで展開先が変わるものは `variants` で分ける。
-- appが状態を書き込むディレクトリは、ディレクトリごとではなく設定ファイルだけをlinkする。
-- appが書き込む設定ファイルはlinkせず、`merge = true` でテンプレートのキーだけを書き込む(例: `cli-proxy-api/config.yaml`)。appが足したキーは、展開先にだけ残る。
-- `merge = true` のエントリは `variants` を使えない。展開先がOSで変わるものは、`conf.d/dotfiles.macos.toml` と `conf.d/dotfiles.linux.toml` に分けて宣言する(例: `config/rtk/config.toml`)。
-- 展開先にあった実ファイルは `.backup/` へ退避される。
+- `config/dot`や`config/dot_config`にファイルを足したら、`dotfiles.toml`にもエントリを足す。ファイルかディレクトリ1つにつき1エントリで並べ、`dot_prefix`は使わない。足し忘れは`prek`が検出する。
+- OSで展開先が変わるシンボリックリンクは、`variants`で分ける。
+- アプリが状態ファイルを書き込むディレクトリは、ディレクトリごとではなく設定ファイルだけをリンクする。
+- アプリ自身が書き換える設定ファイルはリンクせず、`merge = true`でテンプレートのキーだけを書き込む(例: `cli-proxy-api/config.yaml`)。マージではキーの削除ができず、配列は丸ごと置き換わる。
+- `merge = true`のエントリは`variants`を使えないため、OSで展開先が変わるものは`conf.d/dotfiles.macos.toml`と`conf.d/dotfiles.linux.toml`に分けて宣言する(例: `config/rtk/config.toml`)。
 
 ## パッケージ管理
 
-toolとパッケージは `config/dot_config/mise/` に宣言する。共通のものは `config.toml`、OS別のものは `config.macos.toml` と `config.linux.toml` に書く。
+ツールとパッケージは`config/dot_config/mise/`に宣言する。共通のものは`config.toml`、OS別のものは`config.macos.toml`と`config.linux.toml`に書く。
 
-- CLI toolは `[tools]` に宣言し、`mise install` で入れる。
-- Homebrewのformulaとcaskは、`config.macos.toml` の `[bootstrap.packages]` に `brew:<formula>` / `brew-cask:<cask>` として宣言し、`mise bootstrap packages apply` で入れる。tapは `[bootstrap.brew.taps]` に宣言する。`brew install` や `brew tap` などのbrewコマンドを直接使うのは、`mise bootstrap packages` で扱えない場合に限る。
+- CLIツールは`[tools]`に宣言し、`mise install`で入れる。
+- Homebrewのformulaとcaskは`config.macos.toml`の`[bootstrap.packages]`に`brew:<formula>`や`brew-cask:<cask>`として宣言し、`mise bootstrap packages apply`で入れる。tapは`[bootstrap.brew.taps]`に宣言する。`brew install`や`brew tap`を直接使うのは、`mise bootstrap packages`で扱えない場合に限る。
 
-## AI agentの設定
+## AIエージェントの設定
 
-Claude Code・Codex・Gemini・OpenCodeの設定は `config/ai-agents/` にまとめている。
+Claude Code、Codex、OpenCode、Antigravity(`config/ai-agents/gemini/`)の設定は`config/ai-agents/`にまとめている。基本方針は、**どのエージェントでも同じハーネス(共通指示、skill、MCP、rule、hook、権限、表示)になるように揃える**ことである。1つのエージェントへ設定やガードを足したり変えたりしたら、他のエージェントにも同等の仕組みを入れる。各エージェントの仕様上そのまま実現できない項目(Antigravityの`PostToolUse`出力マスク、`PermissionRequest`通知、設定ディレクトリの分離など)だけを例外として扱う。
 
-- global指示は、Claude Code用の `claude/CLAUDE.md`、Codex用の `codex/AGENTS.md`、Gemini用の `gemini/GEMINI.md`、OpenCode用の `opencode/AGENTS.md` に分かれている。共通の節を変えたら、該当するファイルも直す。
-- skillは [mjun0812/skills](https://github.com/mjun0812/skills) にあり、`apm.yml` で購読して `apm update -g -y` で展開する。購読するskillを変えたら `doc/skills.md` と `doc/skills_ja.md` も更新する。
-- このリポジトリ専用のskillは `.agents/skills/` に置き、`.claude/skills/` からsymlinkする。
-- Claude Codeのmodは `claude/mods/<name>/` に置き、`~/.claude/skills/<name>`、`~/.claude-bare/skills/<name>`、`~/.claude-pstack/skills/<name>` へフォルダごとlinkする(skillsフォルダにあるpluginは自動で読み込まれる)。
-- OpenCodeのpluginは `opencode/plugins/<name>/` に置き、`~/.config/opencode/plugins/<name>` へフォルダごとlinkする(そこにあるpluginは設定に書かなくても読み込まれる)。[mjun0812/opencode-plugins](https://github.com/mjun0812/opencode-plugins) で配っているpluginはここに置かず、`opencode/cli.json` と `opencode/opencode.jsonc` の `plugins` にGitの指定で書いて読み込む。rtkのplugin `rtk.ts` はgit管理せず、`script/setup/setup_rtk.sh` が生成する。
-- MCPサーバーは `apm.yml` の `dependencies.mcp` で管理し、apmが各agentの設定へ書き込む。agentごとの設定ファイルには直接書かない。claude-pstack・codex-pstackへは、`setup_pstack.sh` が別の置き場 `~/.apm-pstack` から同じ `apm.yml` で書かせる。apmはOpenCodeのMCPを `~/.config/opencode/opencode.json` にしか書けないので、`opencode-pstack` 関数が `OPENCODE_CONFIG` でそのファイルを追加で読ませる。
-- `rules/*.md` はClaude Code・Codex・OpenCodeが共有するので、frontmatterはClaude Codeと `hooks/codex-rules-hook.sh` の両方が読める書式に限る。書式は `script/tools/rule-paths.sh` が定義し、prekが確かめる。
-- hookのscriptは `hooks/` に置き、`claude/settings.json`、`codex/hooks.json`、OpenCodeのplugin `opencode/plugins/shared-hooks/` と `opencode/plugins/mask-env/` から呼ぶ。Codexのhook定義を変えると、TUIの `/hooks` で再承認が必要になる。
-- `codex/config.toml` はsymlinkせず、テンプレートにあるキーだけを `~/.codex/config.toml` へマージする。Codexが書き込むローカル状態を残すためである。キーの削除はできない。`[projects]` のようなローカル状態のテーブルと、apmが書き込む `[mcp_servers.*]` はテンプレートに書かない。
-- `gemini/antigravity-cli/settings.json` も同じ方式でマージする。Antigravity CLIが起動のたびにファイルを書き直すためである。CLIが書き足す `trustedWorkspaces` はテンプレートに書かない。
-- `opencode/cli.json` も同じ方式でマージする。OpenCodeがTUIで設定を変えるたびにファイルを置き換えるためである。マージは配列を丸ごと置き換えるので、`plugins` にはherdrが書き足す連携(`./herdr-opencode`)も含めてすべてを書く。
-- `claude-bare/` と `codex-bare/` は、`claude-bare`・`codex-bare` 関数が使う別の設定ディレクトリ(`~/.claude-bare`・`~/.codex-bare`)の設定である。global指示、rule、skill、MCPと、整形や指摘のようにagentの動作を変えるhookは置かない。通知やstatuslineのように動作を変えない設定と、権限、承認、言語、機能の設定、秘密の値を出力から伏せるhookだけを置く。本体の設定やhookを変えたら、bare側にも反映するかをこの基準で決める。
-- `claude-pstack`・`codex-pstack` 関数が使う設定ディレクトリ(`~/.claude-pstack`・`~/.codex-pstack`)は、bareのテンプレートをマージして作る。そこへ足すのは、pstackのモデル設定 `claude-pstack/pstack-models.md`、`claude-pstack/skills.txt` に並べたツール系の共有skill、本体と同じMCPだけである。pstack本体、skillのlink、MCPは `script/setup/setup_pstack.sh` が入れる。pstack専用のテンプレート `codex-pstack/config.toml` には、MCPを使うのでbareに置けない表示の設定(Codexのstatus line)だけを書き、bareのテンプレートに重ねてマージする。それ以外はbareを変えれば追従する。
-- `opencode-pstack` 関数が使う設定ディレクトリ(`~/.opencode-pstack`)には、本体の `opencode/opencode.jsonc` と、通知や表示、承認、秘密を伏せるpluginをlinkする。そこへ足すのは、`opencode-pstack/` に置いたpstack用の設定とモデル設定、本体と同じMCPだけである。pstack本体は、`claude-pstack` に入れたものを `setup_pstack.sh` がlinkする。OpenCodeにbareは無いので、本体のpluginや設定を変えたら、pstack側にも入れるかをbareと同じ基準で決める。
-- 表示の設定(status line、mod、表示のplugin、themeなど)とMCPは、本体に足したら `claude-pstack`・`codex-pstack`・`opencode-pstack` にも入れる。
+### 共通ハーネスの管理
+
+共通ハーネスを構成する7要素の管理元と揃え方は以下のとおりである。
+
+| 要素         | 管理元                                                                          | 揃え方                                                                                                    |
+| ------------ | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| 共通指示     | `claude/CLAUDE.md`、`codex/AGENTS.md`、`opencode/AGENTS.md`、`gemini/GEMINI.md` | 共通の節を変えたら4ファイルすべてを更新する                                                               |
+| skill        | `apm.yml`([mjun0812/skills](https://github.com/mjun0812/skills)など)            | `apm update -g -y`で展開し、購読を変えたら`doc/skills.md`と`doc/skills_ja.md`も更新する                   |
+| MCP          | `apm.yml`の`dependencies.mcp`                                                   | `apm`が各設定へ書き込むため、エージェント個別の設定ファイルへ直接書かない                                 |
+| rule         | `rules/*.md`                                                                    | Claude Codeは直接、CodexとOpenCodeはhook経由、Antigravityは`gemini/rules/*.md`から`@`展開で本文を取り込む |
+| hook         | `hooks/`                                                                        | Claude Code、Codex、Antigravityのhook設定と、OpenCodeのプラグインから共通スクリプトを呼ぶ                 |
+| 権限とガード | 各エージェントの権限設定と`PreToolUse` hook                                     | 機密ファイルの保護と危険コマンドの拒否を各エージェントで揃える                                            |
+| 表示         | 各エージェントのstatus lineや表示プラグイン                                     | モデル名、コンテキスト使用量、作業ディレクトリなどの表示情報を揃える                                      |
+
+共通ハーネスを編集するときの制約は次の3点である。
+
+- このリポジトリ専用のskillは`.agents/skills/`に置き、`.claude/skills/`からシンボリックリンクする。
+- `rules/*.md`のfrontmatterは、`script/tools/rule-paths.sh`が定義する書式に限る(`prek`が検証する)。
+- Codexのhook定義を変えると、TUIの`/hooks`で再承認が必要になる。
+
+### エージェントごとの個別仕様
+
+読み込み方式やマージ展開の制約など、エージェント固有の扱いをまとめる。
+
+- **Claude Codeのmod**: `claude/mods/<name>/`に置き、`~/.claude/skills/<name>`へフォルダごとリンクする(`skills/`配下のプラグインは自動読み込みされる)。`bare`と`pstack`へも、それぞれの基準に合うものをリンクする。
+- **OpenCodeのプラグイン**: ローカル管理のものは`opencode/plugins/<name>/`に置き、`~/.config/opencode/plugins/<name>`へフォルダごとリンクする。[mjun0812/opencode-plugins](https://github.com/mjun0812/opencode-plugins)で配布しているものはここに置かず、`opencode/cli.json`と`opencode/opencode.jsonc`の`plugins`にGit指定で書く。`rtk.ts`はgit管理せず、`script/setup/setup_rtk.sh`が生成する。
+- **マージ展開する設定ファイル**: アプリ自身がファイルを書き換えるため、`merge = true`で展開する。以下のキーはテンプレートに書かない、または欠落させない。
+  - `codex/config.toml`: `[projects]`などのローカル状態テーブルと、`apm`が書き込む`[mcp_servers.*]`は書かない。
+  - `gemini/antigravity-cli/settings.json`: 起動のたびに書き直されるため、`trustedWorkspaces`やデフォルト値と同じキーは書かない。
+  - `opencode/cli.json`: 配列が丸ごと置き換わるため、`plugins`にはherdrが足す`./herdr-opencode`も含めてすべて書く。
+
+### プロファイル(bareとpstack)
+
+本体の共通指示、rule、skill、動作を変えるhookを切り離して使うため、別設定ディレクトリのプロファイルを用意している。Antigravityは設定ディレクトリを公式に分離できないため未導入である。プロファイル追加や修正の詳細は`.agents/skills/agent-profile/SKILL.md`を参照する。
+
+- **bare(`claude-bare/`、`codex-bare/`)**: 通知やstatus lineのように動作を変えない設定、権限、承認、言語、機能の設定、秘密の値を出力から伏せるhookだけを置く。本体の設定やhookを変えたら、この基準でbare側にも反映するかを決める。
+- **pstack(`claude-pstack`、`codex-pstack`、`opencode-pstack`)**: bare相当の設定に、pstack本体、モデル設定(`pstack-models.md`)、`claude-pstack/skills.txt`のツール系共有skill、本体と同じMCPを足した環境である。pstack本体、共有skillのリンク、MCPの導入は`script/setup/setup_pstack.sh`が行う。
+- **本体変更時の追従**: 表示設定(status line、mod、表示プラグイン、テーマなど)とMCPを本体へ足したら、pstack側の全プロファイルにも反映する。OpenCodeにはbareが無いため、それ以外の設定変更はbareと同じ基準で`opencode-pstack`への反映を決める。
 
 ## zsh
 
-起動ファイルは、読まれるタイミングで役割を分けている。
+zshの起動ファイルは、読み込まれるタイミングで役割を分けている。
 
-| ファイル                      | 読まれるタイミング | 置くもの                  |
-| ----------------------------- | ------------------ | ------------------------- |
-| `config/dot/zshenv`           | 全shell            | 環境変数                  |
-| `config/dot/zprofile`         | login時に1回       | PATH                      |
-| `config/dot/zshrc`            | 対話shell          | 対話shellの初期化         |
-| `config/dot_config/zsh/*.zsh` | sheldonが読み込む  | option、補完、関数、alias |
+| ファイル                      | 読み込まれるタイミング | 置くもの                           |
+| ----------------------------- | ---------------------- | ---------------------------------- |
+| `config/dot/zshenv`           | すべてのシェル         | 環境変数                           |
+| `config/dot/zprofile`         | ログイン時に1回        | `PATH`                             |
+| `config/dot/zshrc`            | 対話シェル             | 対話シェルの初期化                 |
+| `config/dot_config/zsh/*.zsh` | sheldonが読み込む      | オプション、補完、関数、エイリアス |
 
-pluginの読み込み順序には制約があり、`config/dot_config/sheldon/plugins.toml` 冒頭のコメントに書いてある。
+プラグインの読み込み順序には制約があり、`config/dot_config/sheldon/plugins.toml`冒頭のコメントにまとめてある。
 
-## 規約
+## 開発規約
 
 - スクリプトは原則としてzsh(`#!/usr/bin/env zsh`)で書く。
-- フォーマッタが壊す設定ファイルは、`.oxfmtrc.json` の `ignorePatterns` と、`.pre-commit-config.yaml` にあるoxfmtの `exclude` の両方に登録する。
-- テストとCIで確かめるのは、toolやappがインストールされ、設定ファイルが展開されていることだけにする。設定の中身(キー割り当てや値、補助スクリプトの動作など)が正しいかは、そのappやtoolを実際に使って判断する。
-- `main` にはrulesetでレビュー必須が設定されているが、owner(mjun0812)はbypassしてよい。PRは `gh pr merge --admin` でmergeし、軽微な変更は `main` へ直接commit・pushしてよい。このrepositoryへPRを出せるのはownerだけなので、ユーザーからmergeを依頼されたagentは、レビューを待たずに `gh pr merge --admin` を実行してよい。
+- フォーマッタが壊す設定ファイルは、`.oxfmtrc.json`の`ignorePatterns`と`.pre-commit-config.yaml`にあるoxfmtの`exclude`の両方へ登録する。
+- テストとCIで確かめるのは、ツールやアプリのインストールと設定ファイルの展開だけにする。キー割り当てや設定値、補助スクリプトの動作の妥当性は、実運用で判断する。
+- `main`ブランチにはルールセットでレビュー必須が設定されているが、このリポジトリへPRを出せるのはオーナー(`mjun0812`)だけなのでバイパスしてよい。軽微な変更は`main`へ直接コミット・プッシュし、PRのマージを依頼されたらレビューを待たずに`gh pr merge --admin`を実行する。
