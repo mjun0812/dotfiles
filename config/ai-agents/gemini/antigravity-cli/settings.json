@@ -1,5 +1,11 @@
 {
   "allowNonWorkspaceAccess": true,
   "colorScheme": "tokyo night",
+  "permissions": {
+    "deny": ["command(sudo)", "read_file(.env)", "write_file(.env)"]
+  },
+  "statusLine": {
+    "command": "~/.gemini/antigravity-cli/statusline.py"
+  },
   "verbosity": "high"
 }

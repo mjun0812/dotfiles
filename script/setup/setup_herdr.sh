@@ -3,13 +3,13 @@ set -euo pipefail
 
 # setup_herdr.sh
 #
-# Claude Code / Codexのagent-state hookとOpenCodeの連携pluginを設置し、
+# Claude Code / Codex / Antigravity CLIのagent-state hookとOpenCodeの連携pluginを設置し、
 # dotfiles管理のherdr pluginをlinkし、GitHubで配布されているpluginを入れる。
 # miseのpostinstall (config/dot_config/mise/config.toml) からherdrの
 # install / upgrade時に呼ばれる。手動で再実行してもよい。
 #
 # hookの登録エントリはdotfiles側 (config/ai-agents/claude/settings.json,
-# config/ai-agents/codex/hooks.json) がOS非依存の~形式で所有する。
+# config/ai-agents/codex/hooks.json, config/ai-agents/gemini/hooks.json) がOS非依存の~形式で所有する。
 # herdrのinstallerは自分が書くquoted絶対パス形式のエントリしか
 # 自エントリと認識せず、~形式が登録済みでも絶対パス形式のエントリを
 # 重複追加するため、設置後にherdrが追記したエントリをjqで除去する。
@@ -30,6 +30,11 @@ if [ -d "$HOME/.codex" ]; then
     herdr integration install codex
 else
     echo "skip herdr integration install codex: $HOME/.codex not found"
+fi
+if [ -d "$HOME/.gemini/config" ]; then
+    herdr integration install antigravity-cli
+else
+    echo "skip herdr integration install antigravity-cli: $HOME/.gemini/config not found"
 fi
 
 normalize() {
@@ -62,6 +67,33 @@ normalize() {
 # set -eで終了するため、integration installの後始末である正規化を先に行う。
 normalize "$HOME/.claude/settings.json" 'bash ~/.claude/hooks/herdr-agent-state.sh '
 normalize "$HOME/.codex/hooks.json" 'bash ~/.codex/herdr-agent-state.sh '
+
+# Antigravity CLIのhooks.jsonはトップレベルがhook名のマップで、herdr integration installが
+# .herdrを絶対パス版で丸ごと上書きするため、commandのパスをOS非依存の~形式へ戻す
+if [ -f "$HOME/.gemini/config/hooks.json" ] && command -v jq >/dev/null 2>&1; then
+    tmp="$(mktemp)"
+    jq --arg canonical 'bash ~/.gemini/config/hooks/herdr-agent-state.sh ' '
+        if (.herdr | type) == "object" then
+            .herdr |= with_entries(
+                if (.value | type) == "array" then
+                    .value |= map(
+                        if (.command // "") | test("herdr-agent-state\\.sh") then
+                            .command |= sub("^bash .*herdr-agent-state\\.sh\u0027? "; $canonical)
+                        else
+                            .
+                        end
+                    )
+                else
+                    .
+                end
+            )
+        else
+            .
+        end
+    ' "$HOME/.gemini/config/hooks.json" >"$tmp"
+    cat "$tmp" >"$HOME/.gemini/config/hooks.json"
+    rm -f "$tmp"
+fi
 
 if [ -d "${XDG_CONFIG_HOME:-$HOME/.config}/opencode" ]; then
     herdr integration install opencode

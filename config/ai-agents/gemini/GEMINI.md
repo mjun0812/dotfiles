@@ -42,6 +42,12 @@
 - リポジトリ直下に用語集(`CONTEXT.md`, `.mjun/CONTEXT.md`)があればそれを読み、定義された語彙を使うこと。
 - リポジトリ内のドキュメントと既存コードの内容が矛盾する場合は、既存コードで実際に採用されている規約や実装方針を優先し、作業中に見つけたドキュメントとコードの不一致を最終回答で報告すること。
 
+## SubAgent
+
+- SubAgentはbackgroundで動き、完了するとmessageで届く。`sleep` などで完了をpollingしない。先に進められる作業が無ければ、ターンを終えて結果を待つ。
+- 実行中のSubAgentへ、進捗確認のために追加の `send_message` を送らない。結果はSubAgentの最終応答で受け取る。
+- SubAgentとして動くときは、親へ途中経過のmessageを送らず、結果は最終応答だけで返す。
+
 ## Tool
 
 - 選択肢付きでユーザーに確認するときは、CLIの選択式の質問機能を使い、回答を待つ。
@@ -49,6 +55,11 @@
 - ブラウザ操作では、ログイン状態が必要な操作とユーザーのChromeでの操作には `playwriter` skillを、ログインが不要な操作には `agent-browser` skillを使うこと。
 - デスクトップアプリの操作には、macOSでは `cua-driver` skillを、Linuxでは `agent-desktop` skillを使うこと。
 - データファイルの集計・変換・調査には `duckdb` skillを使うこと。プロジェクトのコードに組み込むデータ処理は、そのプロジェクトの既存の依存に従うこと。
+- pane・tab・windowの操作をterminalやmultiplexerの名前なしで頼まれたら、agentが動いている環境から操作先を決め、その名前を明示されたものとして扱うこと。次を上から順に確かめ、最初に当たったものを使う。どれにも当たらなければ、操作する前にユーザーに確認する。
+  1. `HERDR_ENV=1` ならHerdr (`herdr` skill)
+  2. `REX_BLOCK` があればRex (`rex` skill)
+  3. `TERM_PROGRAM=WezTerm` ならWezTerm (`wezterm-control` skill)
+  4. `TERM_PROGRAM=ghostty` ならGhostty (`ghostty-control` skill)
 
 ## Writing
 

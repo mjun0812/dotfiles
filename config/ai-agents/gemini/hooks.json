@@ -1,0 +1,99 @@
+{
+  "command-guard": {
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "command": "~/.dotfiles/config/ai-agents/hooks/agy-hook.sh pre-tool-run-command",
+            "timeout": 45,
+            "type": "command"
+          }
+        ],
+        "matcher": "run_command"
+      }
+    ]
+  },
+  "edit-report": {
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "command": "~/.dotfiles/config/ai-agents/hooks/agy-hook.sh post-tool-report",
+            "timeout": 30,
+            "type": "command"
+          }
+        ],
+        "matcher": "edit_file|write_file"
+      }
+    ],
+    "PreInvocation": [
+      {
+        "command": "~/.dotfiles/config/ai-agents/hooks/agy-hook.sh pre-invocation",
+        "timeout": 10,
+        "type": "command"
+      }
+    ]
+  },
+  "file-guard": {
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "command": "~/.dotfiles/config/ai-agents/hooks/agy-hook.sh pre-tool-file-guard",
+            "timeout": 10,
+            "type": "command"
+          }
+        ],
+        "matcher": "read_file|write_file|edit_file"
+      }
+    ]
+  },
+  "herdr": {
+    "PreInvocation": [
+      {
+        "command": "bash ~/.gemini/config/hooks/herdr-agent-state.sh session",
+        "timeout": 10,
+        "type": "command"
+      }
+    ]
+  },
+  "notify": {
+    "PreInvocation": [
+      {
+        "command": "~/.dotfiles/config/ai-agents/hooks/notify-agy-hook.sh pre_invocation",
+        "timeout": 10,
+        "type": "command"
+      }
+    ],
+    "Stop": [
+      {
+        "command": "~/.dotfiles/config/ai-agents/hooks/notify-agy-hook.sh stop",
+        "timeout": 10,
+        "type": "command"
+      }
+    ]
+  },
+  "orch-worker": {
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "command": "~/.dotfiles/config/ai-agents/hooks/agy-hook.sh pre-tool-activity",
+            "timeout": 10,
+            "type": "command"
+          }
+        ],
+        "matcher": "*"
+      }
+    ]
+  },
+  "wezterm-pane": {
+    "SessionStart": [
+      {
+        "command": "~/.dotfiles/config/ai-agents/hooks/agy-hook.sh session-start",
+        "timeout": 10,
+        "type": "command"
+      }
+    ]
+  }
+}

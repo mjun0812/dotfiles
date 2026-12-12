@@ -106,6 +106,9 @@
 
 # Gemini
 "~/.gemini/GEMINI.md" = "~/.dotfiles/config/ai-agents/gemini/GEMINI.md"
+"~/.gemini/config/hooks.json" = "~/.dotfiles/config/ai-agents/gemini/hooks.json"
+"~/.gemini/config/rules" = "~/.dotfiles/config/ai-agents/gemini/rules"
+"~/.gemini/antigravity-cli/statusline.py" = "~/.dotfiles/config/ai-agents/gemini/antigravity-cli/statusline.py"
 
 # OpenCode
 "~/.config/opencode/AGENTS.md" = "~/.dotfiles/config/ai-agents/opencode/AGENTS.md"

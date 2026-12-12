@@ -35,7 +35,12 @@ CODEX_LOCAL_STATE_TABLES = frozenset({"desktop", "projects"})
 # 値が昔のテンプレートと同じでも、消し忘れではない
 CODEX_LOCAL_CHOICE_KEYS = frozenset({"model", "model_reasoning_effort", "service_tier"})
 # apmが展開するskill・agentの置き場。dotfiles自身のsymlinkも同じ場所に置かれる
-SKILL_DIRS = (".agents/skills", ".claude/skills", ".gemini/antigravity-cli/skills")
+SKILL_DIRS = (
+    ".agents/skills",
+    ".claude/skills",
+    ".gemini/config/skills",
+    ".gemini/antigravity-cli/skills",
+)
 AGENT_DIRS = (".claude/agents", ".codex/agents")
 # 深い階層まで辿ると時間がかかるので、dotfilesがsymlinkを置く深さに限る
 DANGLING_SCAN_DEPTH = 3

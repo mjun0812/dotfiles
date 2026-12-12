@@ -153,6 +153,15 @@ jobs:
           check_link "$HOME/.codex/AGENTS.md"
           check_link "$HOME/.codex/hooks.json"
           check_link "$HOME/.gemini/GEMINI.md"
+          check_link "$HOME/.gemini/config/hooks.json"
+          check_link "$HOME/.gemini/config/rules"
+          check_link "$HOME/.gemini/antigravity-cli/statusline.py"
+          if [[ -f "$HOME/.gemini/antigravity-cli/settings.json" && ! -L "$HOME/.gemini/antigravity-cli/settings.json" ]]; then
+            echo "✓ .gemini/antigravity-cli/settings.json is merged"
+          else
+            echo "✗ .gemini/antigravity-cli/settings.json is NOT merged"
+            exit 1
+          fi
           if [[ -f "$HOME/.codex/config.toml" ]]; then
             echo "✓ .codex/config.toml exists"
           else
@@ -188,7 +197,7 @@ jobs:
           # MCP servers come from dependencies.mcp in apm.yml (written by apm, not symlinked)
           # claude-pstack and codex-pstack get the same servers (written by setup_pstack.sh)
           for s in chrome-devtools drawio; do
-            for f in "$HOME/.claude.json" "$HOME/.claude-pstack/.claude.json"; do
+            for f in "$HOME/.claude.json" "$HOME/.claude-pstack/.claude.json" "$HOME/.gemini/config/mcp_config.json"; do
               if grep -q "\"$s\"" "$f"; then
                 echo "✓ MCP server $s is configured in $f"
               else
