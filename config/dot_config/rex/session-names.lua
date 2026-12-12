@@ -1,5 +1,5 @@
 -- Rexが自動で付ける名前を付け直す。セッション名 (lunar-pineなど) は並び順の連番 "Session N" に、
--- タブの名前 ("Window 8390ae59" など) は "ディレクトリ名 ブランチ" にする。
+-- タブの名前 ("Window 8390ae59" など) は作業ディレクトリの名前にする。
 -- rex.onはinit.luaに書いても呼ばれないので、script/services/rex-session-names.shが常駐させる
 
 local function renumber()
@@ -30,9 +30,7 @@ local function rename_tabs()
       )
       local cwd = process and process.foreground and process.foreground.cwd
       if cwd then
-        -- gitの管理外やdetached HEADでは空になる
-        local branch = rex.exec({ "git", "-C", cwd, "branch", "--show-current" }).stdout:gsub("%s+$", "")
-        local label = (cwd:match("[^/]+$") or cwd) .. (branch ~= "" and " " .. branch or "")
+        local label = cwd:match("[^/]+$") or cwd
         -- scriptを起動し直すとtab_labelsは空になるので、付けたい名前と同じものも自分が付けた名前として扱う
         if
           window.label:match("^Window %x+$")
@@ -58,5 +56,5 @@ rex.after(0, renumber)
 rex.on("session_created", renumber)
 rex.on("session_destroyed", renumber)
 rex.on("session_moved", renumber)
--- cdやブランチの切り替えを知らせるイベントは無いので、定期的に見に行く
+-- cdを知らせるイベントは無いので、定期的に見に行く
 rex.every(5, rename_tabs)
