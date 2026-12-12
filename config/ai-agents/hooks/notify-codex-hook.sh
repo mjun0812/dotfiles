@@ -96,18 +96,19 @@ permission)
     ;;
 esac
 
-# notify.shは、REX_BLOCKがあるとRexのpaneのsessionとみなして通知を出さない。Codexは共有のdaemonで
-# hookを動かすので、ここに届くREX_BLOCKはdaemonを起動した端末のもので、sessionの端末とは関係が無い。
-# sessionの端末で動くTUIのプロセスを、sessionと同じcwdを持つことで探し、そのREX_BLOCKの有無を渡す。
-# 同じcwdのTUIがRexの外にもあれば、どちらのsessionか決められないので通知する。
-IN_REX=""
+# notify.shは、REX_BLOCKがあるとRexのpaneのsessionとみなし、通知を出すのをRexが前面にあるときに限る。
+# Codexは共有のdaemonでhookを動かすので、ここに届くREX_BLOCKはdaemonを起動した端末のもので、
+# sessionの端末とは関係が無い。sessionの端末で動くTUIのプロセスを、sessionと同じcwdを持つことで探し、
+# そのREX_BLOCKを渡す。同じcwdのTUIがRexの外にもあれば、どちらのsessionか決められないので常に通知する。
+TUI_REX_BLOCK=""
+REX_BLOCK_RE=' REX_BLOCK=([^ ]+) '
 while read -r TUI_PID; do
     [[ $(lsof -a -d cwd -p "$TUI_PID" -Fn 2>/dev/null | sed -n 's/^n//p') == "$CWD" ]] || continue
-    if [[ " $(ps eww -o command= -p "$TUI_PID" 2>/dev/null) " != *" REX_BLOCK="* ]]; then
-        IN_REX=""
+    if [[ ! " $(ps eww -o command= -p "$TUI_PID" 2>/dev/null) " =~ $REX_BLOCK_RE ]]; then
+        TUI_REX_BLOCK=""
         break
     fi
-    IN_REX=1
+    TUI_REX_BLOCK="${BASH_REMATCH[1]}"
 done < <(ps -axo pid=,tty=,ucomm= | awk '$2 != "??" && $3 == "codex" { print $1 }')
 
-REX_BLOCK="$IN_REX" ~/.dotfiles/script/notify/notify.sh "$TITLE" "$BODY" "$SESSION_ID" codex >/dev/null 2>&1 || true
+REX_BLOCK="$TUI_REX_BLOCK" ~/.dotfiles/script/notify/notify.sh "$TITLE" "$BODY" "$SESSION_ID" codex >/dev/null 2>&1 || true

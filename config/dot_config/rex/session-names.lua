@@ -1,4 +1,5 @@
--- Rexが自動で付けるセッション名 (lunar-pineなど) を、並び順の連番 "Session N" に付け直す。
+-- Rexが自動で付ける名前を付け直す。セッション名 (lunar-pineなど) は並び順の連番 "Session N" に、
+-- タブの名前 ("Window 8390ae59" など) は作業ディレクトリの名前にする。
 -- rex.onはinit.luaに書いても呼ばれないので、script/services/rex-session-names.shが常駐させる
 
 local function renumber()
@@ -13,8 +14,47 @@ local function renumber()
   end
 end
 
+-- このscriptがタブに付けた名前。`rex window new Diff` のように人やagentが付けた名前と見分ける
+local tab_labels = {}
+
+-- タブに名前が無いと、sidebarにはclaudeやcodexが端末に設定する題名 (会話の名前) が出る
+local function rename_tabs()
+  for _, session in ipairs(rex.call("session.list").sessions or {}) do
+    for _, window in ipairs(assert(rex.session.view({ session_id = session.session_id })).windows) do
+      -- terminalのpwdはshellが報告したときしか入らないので、前面のprocessの作業ディレクトリを使う。
+      -- terminalでないpane (leafなど) では失敗する
+      local process = rex.block.call(
+        "com.superlogical.terminal",
+        "process",
+        { session_id = session.session_id, block_id = window.focused_block_id }
+      )
+      local cwd = process and process.foreground and process.foreground.cwd
+      if cwd then
+        local label = cwd:match("[^/]+$") or cwd
+        -- scriptを起動し直すとtab_labelsは空になるので、付けたい名前と同じものも自分が付けた名前として扱う
+        if
+          window.label:match("^Window %x+$")
+          or window.label == label
+          or window.label == tab_labels[window.window_id]
+        then
+          tab_labels[window.window_id] = label
+          if window.label ~= label then
+            assert(rex.session.set_window_label({
+              session_id = session.session_id,
+              window_id = window.window_id,
+              label = label,
+            }))
+          end
+        end
+      end
+    end
+  end
+end
+
 -- 名前を変えられるのは、セッションのイベントを聞き始めた後である。scriptを読み終える前には変えられない
 rex.after(0, renumber)
 rex.on("session_created", renumber)
 rex.on("session_destroyed", renumber)
 rex.on("session_moved", renumber)
+-- cdを知らせるイベントは無いので、定期的に見に行く
+rex.every(5, rename_tabs)

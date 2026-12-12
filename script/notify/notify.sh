@@ -9,7 +9,7 @@ set -euo pipefail
 #   - macOS: use yobirin, or AppleScript when yobirin is unavailable
 #     Clicking the yobirin notification returns to the pane of the session
 #     (WezTerm, Ghostty, and herdr inside either of them)
-#     No notification for a session in a Rex pane (REX_BLOCK is set)
+#     A session in a Rex pane (REX_BLOCK is set) notifies only while Rex is frontmost
 #
 # Usage:
 #   ./notify.sh "TITLE" "MESSAGE" [SESSION_ID] [PROFILE]
@@ -117,8 +117,11 @@ esac
 # Send native notification based on OS
 case "$OS_TYPE" in
 mac)
-    # Rexのpaneで動いているsessionでは、通知を出さない。
-    [[ -z ${REX_BLOCK:-} ]] || exit 0
+    # Rexのpaneで動いているsessionは、Rexが背面にあるときはRexがmacOSの通知を出すので、ここでは出さない。
+    # 前面にあるときのRexは音を鳴らすだけで通知を出さないので、そのときだけ出す。
+    if [[ -n ${REX_BLOCK:-} && $(lsappinfo info -only bundleid "$(lsappinfo front)") != *'="com.superlogical.rex"'* ]]; then
+        exit 0
+    fi
 
     PANE_ID="${WEZTERM_PANE:-}"
     if [[ -z $PANE_ID && ${TERM_PROGRAM:-} == "WezTerm" ]] && command -v wezterm >/dev/null 2>&1 && command -v jq >/dev/null 2>&1; then
