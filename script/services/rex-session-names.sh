@@ -1,7 +1,7 @@
 #!/usr/bin/env zsh
 set -euo pipefail
 
-# Rexのセッション名を連番に付け直すscriptを、miseのuser serviceとして常駐させる。
+# Rexのセッション名とタブの名前を付け直すscriptを、miseのuser serviceとして常駐させる。
 # Rexにはscriptを常駐させる仕組みが無い
 
 # macOSのrexはappの中にあり、PATHに無い
