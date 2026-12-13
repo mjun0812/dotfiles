@@ -78,7 +78,8 @@
 # ------------------------------------------------------------------------------
 # 共通
 "~/.apm/apm.yml" = "~/.dotfiles/config/ai-agents/apm.yml"
-# claude-pstack・codex-pstackへMCPだけを書くapmの置き場。本体の~/.apmと状態を分ける (setup_pstack.sh)
+# MCPの展開状態をプロファイルごとに分ける。
+"~/.apm-bare/apm.yml" = "~/.dotfiles/config/ai-agents/apm.yml"
 "~/.apm-pstack/apm.yml" = "~/.dotfiles/config/ai-agents/apm.yml"
 
 # Claude Code
@@ -89,16 +90,19 @@
 # modは~/.claude/skills/<name>/にあるとplugin (<name>@skills-dir) として読み込まれる
 "~/.claude/skills/agent-row" = "~/.dotfiles/config/ai-agents/claude/mods/agent-row"
 "~/.claude/skills/orch-workers" = "~/.dotfiles/config/ai-agents/claude/mods/orch-workers"
+"~/.claude-bare/CLAUDE.md" = "~/.dotfiles/config/ai-agents/common.md"
+"~/.claude-pstack/CLAUDE.md" = "~/.dotfiles/config/ai-agents/common.md"
 "~/.claude-bare/settings.json" = "~/.dotfiles/config/ai-agents/claude-bare/settings.json"
 "~/.claude-bare/skills/agent-row" = "~/.dotfiles/config/ai-agents/claude/mods/agent-row"
 "~/.claude-pstack/skills/agent-row" = "~/.dotfiles/config/ai-agents/claude/mods/agent-row"
-"~/.claude-pstack/skills/orch-workers" = "~/.dotfiles/config/ai-agents/claude/mods/orch-workers"
 "~/.claude-pstack/rules/pstack-models.md" = "~/.dotfiles/config/ai-agents/claude-pstack/pstack-models.md"
 
 # Codex
 "~/.codex/AGENTS.md" = "~/.dotfiles/config/ai-agents/codex/AGENTS.md"
 "~/.codex/hooks.json" = "~/.dotfiles/config/ai-agents/codex/hooks.json"
 "~/.codex/rules/manual-approval.rules" = "~/.dotfiles/config/ai-agents/codex/rules/manual-approval.rules"
+"~/.codex-bare/AGENTS.md" = "~/.dotfiles/config/ai-agents/common.md"
+"~/.codex-pstack/AGENTS.md" = "~/.dotfiles/config/ai-agents/common.md"
 "~/.codex-bare/hooks.json" = "~/.dotfiles/config/ai-agents/codex-bare/hooks.json"
 "~/.codex-bare/rules/manual-approval.rules" = "~/.dotfiles/config/ai-agents/codex/rules/manual-approval.rules"
 "~/.codex-pstack/hooks.json" = "~/.dotfiles/config/ai-agents/codex-bare/hooks.json"
@@ -119,13 +123,20 @@
 "~/.config/opencode/plugins/mask-env" = "~/.dotfiles/config/ai-agents/opencode/plugins/mask-env"
 "~/.config/opencode/themes/opencode-transparent.json" = "~/.dotfiles/config/ai-agents/opencode/themes/opencode-transparent.json"
 # pstack用の設定は、本体の権限の設定に、pstackのskillとモデル設定を読ませる設定を重ねる。pluginは、通知と表示、承認、秘密を伏せるものだけを入れる
+"~/.opencode-bare/AGENTS.md" = "~/.dotfiles/config/ai-agents/common.md"
+"~/.opencode-pstack/AGENTS.md" = "~/.dotfiles/config/ai-agents/common.md"
 "~/.opencode-pstack/opencode.jsonc" = "~/.dotfiles/config/ai-agents/opencode/opencode.jsonc"
+"~/.opencode-bare/opencode.jsonc" = "~/.dotfiles/config/ai-agents/opencode/opencode.jsonc"
 "~/.opencode-pstack/opencode.json" = "~/.dotfiles/config/ai-agents/opencode-pstack/opencode.json"
 "~/.opencode-pstack/pstack-models.md" = "~/.dotfiles/config/ai-agents/opencode-pstack/pstack-models.md"
 "~/.opencode-pstack/plugins/yobirin-notify" = "~/.dotfiles/config/ai-agents/opencode/plugins/yobirin-notify"
-"~/.opencode-pstack/plugins/orch-workers" = "~/.dotfiles/config/ai-agents/opencode/plugins/orch-workers"
+"~/.opencode-bare/plugins/yobirin-notify" = "~/.dotfiles/config/ai-agents/opencode/plugins/yobirin-notify"
+"~/.opencode-pstack/plugins/shared-hooks" = "~/.dotfiles/config/ai-agents/opencode/plugins/shared-hooks"
+"~/.opencode-bare/plugins/shared-hooks" = "~/.dotfiles/config/ai-agents/opencode/plugins/shared-hooks"
 "~/.opencode-pstack/plugins/mask-env" = "~/.dotfiles/config/ai-agents/opencode/plugins/mask-env"
+"~/.opencode-bare/plugins/mask-env" = "~/.dotfiles/config/ai-agents/opencode/plugins/mask-env"
 "~/.opencode-pstack/themes/opencode-transparent.json" = "~/.dotfiles/config/ai-agents/opencode/themes/opencode-transparent.json"
+"~/.opencode-bare/themes/opencode-transparent.json" = "~/.dotfiles/config/ai-agents/opencode/themes/opencode-transparent.json"
 
 # ------------------------------------------------------------------------------
 # AI agent: マージ
@@ -137,14 +148,13 @@
 # pstack用の設定は、bareのテンプレートを土台にする。pluginの登録はCLIが展開先へ書き足す
 "~/.claude-pstack/settings.json/dotfiles" = { source = "~/.dotfiles/config/ai-agents/claude-bare/settings.json", merge = true }
 "~/.codex-pstack/config.toml/dotfiles" = { source = "~/.dotfiles/config/ai-agents/codex-bare/config.toml", merge = true }
-# bareに無いMCPを使う表示の設定 (status line) を重ねる
-"~/.codex-pstack/config.toml/pstack" = { source = "~/.dotfiles/config/ai-agents/codex-pstack/config.toml", merge = true }
 # Antigravity CLIは起動のたびにファイルを書き直し、trustedWorkspacesを書き足す
 "~/.gemini/antigravity-cli/settings.json/dotfiles" = { source = "~/.dotfiles/config/ai-agents/gemini/antigravity-cli/settings.json", merge = true }
 # OpenCodeはTUIで設定を変えるたびにファイルをrenameで置き換える。mergeは配列を丸ごと置き換えるので、
 # テンプレートのpluginsには、herdrが書き足す連携も含めてすべてを書く
 "~/.config/opencode/cli.json/dotfiles" = { source = "~/.dotfiles/config/ai-agents/opencode/cli.json", merge = true }
 "~/.opencode-pstack/cli.json/dotfiles" = { source = "~/.dotfiles/config/ai-agents/opencode/cli.json", merge = true }
+"~/.opencode-bare/cli.json/dotfiles" = { source = "~/.dotfiles/config/ai-agents/opencode/cli.json", merge = true }
 
 # ------------------------------------------------------------------------------
 # OSで展開先が変わるもの (variants)

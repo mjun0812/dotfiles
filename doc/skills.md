@@ -2,11 +2,20 @@
 
 This document describes the AI agent skills used from this repository and how they depend on each other.
 
-Skills are declared in [`config/ai-agents/apm.yml`](../config/ai-agents/apm.yml), and `install.sh` runs `apm update -g -y` to deploy them. The inventory below follows the explicit selections in that manifest.
+## Profile deployment
+
+Each dependency in [`apm.yml`](../config/ai-agents/apm.yml) sets its own `targets`. Use `[agent-skills, claude, antigravity]` for shared tool skills and `[claude, codex, opencode, antigravity]` for skills specific to the default profile. Codex and OpenCode discover `~/.agents/skills` directly. Claude Code uses symlinks for bare and pstack. Rex is managed separately.
+
+The default profile loads all subscribed skills. Bare loads shared skills. Pstack adds the pstack plugin skills to that set. All profiles share MCP servers. After changing targets, run the following commands from the repository root. With unchanged versions, `apm update` alone leaves the previous layout in place.
+
+```sh
+export APM_LEGACY_SKILL_PATHS=1
+apm update -g -y
+apm install -g --only apm
+zsh script/setup/setup_agent_profiles.sh
+```
 
 ## APM-managed Primitives
-
-APM deploys these packages to the `agent-skills` / `antigravity` / `claude` / `codex` / `opencode` targets.
 
 ### Skills
 

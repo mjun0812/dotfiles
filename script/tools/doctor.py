@@ -37,6 +37,8 @@ CODEX_LOCAL_CHOICE_KEYS = frozenset({"model", "model_reasoning_effort", "service
 # apmが展開するskill・agentの置き場。dotfiles自身のsymlinkも同じ場所に置かれる
 SKILL_DIRS = (
     ".agents/skills",
+    ".codex/skills",
+    ".config/opencode/skills",
     ".claude/skills",
     ".gemini/config/skills",
     ".gemini/antigravity-cli/skills",

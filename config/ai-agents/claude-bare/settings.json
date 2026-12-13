@@ -194,6 +194,18 @@
           }
         ]
       }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.dotfiles/config/ai-agents/hooks/gh-issue-guard-hook.sh",
+            "timeout": 45
+          }
+        ]
+      }
     ]
   },
   "statusLine": {

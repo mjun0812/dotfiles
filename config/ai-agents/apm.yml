@@ -15,48 +15,136 @@ dependencies:
   apm:
     # Each skill is listed by subpath: a whole-package entry with a skills: selection
     # is parked for Claude, which only loads a package with .claude-plugin as a whole plugin.
-    - mjun0812/skills/skills/docs/doc-sync
-    - mjun0812/skills/skills/tools/duckdb
-    - mjun0812/skills/skills/docs/exhtml
-    - mjun0812/skills/skills/planning/experiment-plan
-    - mjun0812/skills/skills/git/git-commit
-    - mjun0812/skills/skills/git/git-fix-conflict
-    - mjun0812/skills/skills/github/github-fix-ci
-    - mjun0812/skills/skills/github/github-issue-create
-    - mjun0812/skills/skills/github/github-issue-update
-    - mjun0812/skills/skills/github/github-pr-create
-    - mjun0812/skills/skills/github/github-pr-fix
-    - mjun0812/skills/skills/github/github-pr-review
-    - mjun0812/skills/skills/github/github-resolve-pr-comment
-    - mjun0812/skills/skills/github/work-report
-    - mjun0812/skills/skills/writing/japanese-writing
-    - mjun0812/skills/skills/delegation/resume-other-agent
-    - mjun0812/skills/skills/review/self-review
-    - mjun0812/skills/skills/review/snapshot-review
-    - mjun0812/skills/skills/prompts/prune-agent-text
-    - mjun0812/skills/skills/prompts/prune-test
-    - mjun0812/skills/skills/tools/wezterm-control
-    - mjun0812/skills/skills/tools/ghostty-control
-    - mjun0812/skills/skills/tools/terminal-browser
-    - mjun0812/skills/skills/tools/x-read
-    - mjun0812/skills/skills/agent-skill/writing-skills
+    - git: mjun0812/skills
+      path: skills/docs/doc-sync
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
+      path: skills/tools/duckdb
+      targets: [agent-skills, claude, antigravity]
+    - git: mjun0812/skills
+      path: skills/docs/exhtml
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
+      path: skills/planning/experiment-plan
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
+      path: skills/git/git-commit
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
+      path: skills/git/git-fix-conflict
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
+      path: skills/github/github-fix-ci
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
+      path: skills/github/github-issue-create
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
+      path: skills/github/github-issue-update
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
+      path: skills/github/github-pr-create
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
+      path: skills/github/github-pr-fix
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
+      path: skills/github/github-pr-review
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
+      path: skills/github/github-resolve-pr-comment
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
+      path: skills/github/work-report
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
+      path: skills/writing/japanese-writing
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
+      path: skills/delegation/resume-other-agent
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
+      path: skills/review/self-review
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
+      path: skills/review/snapshot-review
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
+      path: skills/prompts/prune-agent-text
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
+      path: skills/prompts/prune-test
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
+      path: skills/tools/wezterm-control
+      targets: [agent-skills, claude, antigravity]
+    - git: mjun0812/skills
+      path: skills/tools/ghostty-control
+      targets: [agent-skills, claude, antigravity]
+    - git: mjun0812/skills
+      path: skills/tools/terminal-browser
+      targets: [agent-skills, claude, antigravity]
+    - git: mjun0812/skills
+      path: skills/tools/x-read
+      targets: [agent-skills, claude, antigravity]
+    - git: mjun0812/skills
+      path: skills/agent-skill/writing-skills
+      targets: [claude, codex, opencode, antigravity]
     # The mjun-* skills read each other's files by relative path, so all seven are listed.
-    - mjun0812/skills/skills/mjun/mjun-grilling
-    - mjun0812/skills/skills/mjun/mjun-implement
-    - mjun0812/skills/skills/mjun/mjun-orchestrate
-    - mjun0812/skills/skills/mjun/mjun-principles
-    - mjun0812/skills/skills/mjun/mjun-rule-lint
-    - mjun0812/skills/skills/mjun/mjun-start
-    - mjun0812/skills/skills/mjun/mjun-verify
-    - vercel-labs/agent-browser/skills/agent-browser#>=0.36.0
-    - vercel-labs/agent-desktop/skills/agent-desktop#>=1.3.0
-    - trycua/cua/libs/cua-driver/rust/Skills/cua-driver
-    - remorses/playwriter/skills/playwriter
-    - herdrdev/herdr/skills/herdr#>=0.8.0
-    - modem-dev/hunk/packages/hunk/skills/hunk-review#>=0.24.0
-    - DeepanshuMishraa/leaf/skills/leaf#>=0.21.1
-    - jupyter-ai-contrib/nb-cli/skills/notebook-cli#>=0.0.10
-    - nanaism/yomiyasu/skills/yomiyasu
+    - git: mjun0812/skills
+      path: skills/mjun/mjun-grilling
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
+      path: skills/mjun/mjun-implement
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
+      path: skills/mjun/mjun-orchestrate
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
+      path: skills/mjun/mjun-principles
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
+      path: skills/mjun/mjun-rule-lint
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
+      path: skills/mjun/mjun-start
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
+      path: skills/mjun/mjun-verify
+      targets: [claude, codex, opencode, antigravity]
+    - git: vercel-labs/agent-browser
+      path: skills/agent-browser
+      ref: ">=0.36.0"
+      targets: [agent-skills, claude, antigravity]
+    - git: vercel-labs/agent-desktop
+      path: skills/agent-desktop
+      ref: ">=1.3.0"
+      targets: [agent-skills, claude, antigravity]
+    - git: trycua/cua
+      path: libs/cua-driver/rust/Skills/cua-driver
+      targets: [agent-skills, claude, antigravity]
+    - git: remorses/playwriter
+      path: skills/playwriter
+      targets: [agent-skills, claude, antigravity]
+    - git: herdrdev/herdr
+      path: skills/herdr
+      ref: ">=0.8.0"
+      targets: [agent-skills, claude, antigravity]
+    - git: modem-dev/hunk
+      path: packages/hunk/skills/hunk-review
+      ref: ">=0.24.0"
+      targets: [agent-skills, claude, antigravity]
+    - git: DeepanshuMishraa/leaf
+      path: skills/leaf
+      ref: ">=0.21.1"
+      targets: [agent-skills, claude, antigravity]
+    - git: jupyter-ai-contrib/nb-cli
+      path: skills/notebook-cli
+      ref: ">=0.0.10"
+      targets: [agent-skills, claude, antigravity]
+    - git: nanaism/yomiyasu
+      path: skills/yomiyasu
+      targets: [claude, codex, opencode, antigravity]
   # Written into each target's own MCP config (~/.claude.json, ~/.codex/config.toml,
   # ~/.gemini/config/mcp_config.json, ~/.config/opencode/opencode.json).
   # startup_timeout_sec is a Codex key passed

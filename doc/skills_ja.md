@@ -2,11 +2,20 @@
 
 このドキュメントは、本リポジトリから使うAI agent skillと、それらの依存関係について説明します。
 
-skillは [`config/ai-agents/apm.yml`](../config/ai-agents/apm.yml) に宣言され、`install.sh` が `apm update -g -y` を実行してデプロイします。以下の一覧はmanifestで明示的に選択した内容に従います。
+## プロファイルごとの展開先
+
+[`apm.yml`](../config/ai-agents/apm.yml) の各依存の `targets` で共有範囲を決めます。ツール操作用の共通skillは `[agent-skills, claude, antigravity]` に、通常専用のskillは `[claude, codex, opencode, antigravity]` に展開します。CodexとOpenCodeは共通の `~/.agents/skills` を直接読み、Claude Codeのbareとpstackはリンクを通して読みます。RexはAPMの管理外です。
+
+通常起動では全購読skill、bareでは共通skill、pstackでは共通skillとpstackを使います。MCPは全プロファイルで共通です。展開先を変更したら、リポジトリのルートで次のコマンドを実行します。バージョンが同じ場合、`apm update` だけでは配置が変わりません。
+
+```sh
+export APM_LEGACY_SKILL_PATHS=1
+apm update -g -y
+apm install -g --only apm
+zsh script/setup/setup_agent_profiles.sh
+```
 
 ## APM管理のPrimitives
-
-APMは以下のpackageを`agent-skills`、`antigravity`、`claude`、`codex`、`opencode`の各targetへデプロイします。
 
 ### Skills
 

@@ -10,12 +10,18 @@ const HOOKS_DIR = `${homedir()}/.dotfiles/config/ai-agents/hooks`;
 export default Plugin.define({
   id: "mjun.shared-hooks",
   async setup(ctx) {
-    const hooks = createHooks({
-      run: (script, payload, timeoutMs) => run(`${HOOKS_DIR}/${script}`, payload, timeoutMs),
-      directory: async (sessionID) => (await ctx.session.get({ sessionID })).location.directory,
-      putInstruction: (sessionID, key, value) =>
-        ctx.session.instructions.entry.put({ sessionID, key, value }),
-    });
+    const protectOnly = ["bare", "pstack"].some(
+      (name) => process.env.OPENCODE_CONFIG_DIR === `${homedir()}/.opencode-${name}`,
+    );
+    const hooks = createHooks(
+      {
+        run: (script, payload, timeoutMs) => run(`${HOOKS_DIR}/${script}`, payload, timeoutMs),
+        directory: async (sessionID) => (await ctx.session.get({ sessionID })).location.directory,
+        putInstruction: (sessionID, key, value) =>
+          ctx.session.instructions.entry.put({ sessionID, key, value }),
+      },
+      protectOnly,
+    );
     await ctx.tool.hook("execute.before", (event) => hooks.before(event));
     await ctx.tool.hook("execute.after", (event) => hooks.after(event));
   },
