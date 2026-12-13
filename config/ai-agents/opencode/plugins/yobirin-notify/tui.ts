@@ -1,5 +1,5 @@
 // OpenCodeの許可待ち・質問待ち・長いターンの終了・エラーを、yobirinのopencodeプロファイルで通知する。
-// mjun-orchestrateのworkerの完了通知と、通知クリックで戻るWezTermのwindowの記録も行う。
+// mjun-orchestrateのworkerのsessionの記録と、通知クリックで戻るWezTermのwindowの記録も行う。
 // サーバーは端末のpaneとは別のプロセスで常駐するので、WEZTERM_PANEやMJUN_ORCH_WORKERが見える端末側のpluginで行う。
 import { Plugin } from "@opencode/plugin/tui";
 import { spawn } from "node:child_process";
@@ -54,8 +54,8 @@ export default Plugin.define({
         capture(sessionID) {
           run(`${HOOKS}/capture-wezterm-pane-hook.sh`, [], { session_id: sessionID });
         },
-        report(event, sessionID, prompt) {
-          run(`${HOOKS}/orch-worker-report.sh`, [event], { session_id: sessionID, prompt });
+        report(sessionID, prompt) {
+          run(`${HOOKS}/orch-worker-report.sh`, ["turn_start"], { session_id: sessionID, prompt });
         },
       },
       process.env,

@@ -18,7 +18,7 @@ EVENT="${1:-stop}"
 INPUT="$(cat || true)"
 
 # mjun-orchestrateのworkerの状態は、orchestratorが受け取ってユーザーへ伝えるので、ここでは通知しない。
-# workerかどうかはorch-worker-report.shが依頼の本文から見分け、止まったときは報告の要点をorchestratorへ送る。
+# workerかどうかはorch-worker-report.shが依頼の本文から見分ける。
 # 依頼を受ける前 (起動時の確認など) は、orchestratorがpaneに付けるMJUN_ORCH_WORKERで見分ける。
 if printf '%s' "$INPUT" | "${BASH_SOURCE[0]%/*}/orch-worker-report.sh" "$EVENT" || [[ -n ${MJUN_ORCH_WORKER:-} ]]; then
     exit 0

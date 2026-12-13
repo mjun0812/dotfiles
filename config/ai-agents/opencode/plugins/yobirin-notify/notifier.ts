@@ -1,5 +1,5 @@
 // OpenCodeのイベントから、どの場面で何を通知するかを決める。
-// mjun-orchestrateのworkerの端末では、通知の代わりに完了通知を頼む。
+// mjun-orchestrateのworkerの端末では通知せず、workerのsessionの記録だけを頼む。
 // 通知クリックで戻るWezTermのwindowの記録も、ここで頼む。
 // OpenCodeにも外部コマンドにも依存させず、必要な操作はPortsで受け取る。
 
@@ -21,8 +21,8 @@ export interface Ports {
   cancel(sessionID: string): void;
   // 通知クリックで戻るWezTermのwindowとpaneを、入力した時点のものとして記録する
   capture(sessionID: string): void;
-  // mjun-orchestrateのworkerの入力と終了を、orchestratorへの完了通知の判定へ渡す
-  report(event: "turn_start" | "stop", sessionID: string, prompt?: string): void;
+  // mjun-orchestrateのworkerの入力を、workerのsessionの記録 (直近の動作の表示が使う) へ渡す
+  report(sessionID: string, prompt: string): void;
 }
 
 // OpenCodeのイベント (details)。使うのは type、created、data だけ
@@ -76,11 +76,7 @@ export function createNotifier(
     switch (type) {
       case "session.inbox.enqueued":
         if (!isUserInput(data) || data.sessionID !== ports.current()) return;
-        ports.report("turn_start", data.sessionID, data.item.payload.text);
-        return;
-      case "session.execution.succeeded":
-        if (!endsTurn(data.sessionID) || data.sessionID !== ports.current()) return;
-        ports.report("stop", data.sessionID);
+        ports.report(data.sessionID, data.item.payload.text);
         return;
     }
   };
