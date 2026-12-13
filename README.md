@@ -128,7 +128,6 @@ The [skill catalog](doc/skills.md) lists shared skills and their deployment targ
 | fd                      | Modern `find`                                                         |
 | fzf                     | Fuzzy finder                                                          |
 | gh                      | GitHub CLI                                                            |
-| gh-stack                | GitHub CLI extension for stacked PRs                                  |
 | git-lfs                 | Git Large File Storage                                                |
 | gitleaks                | Secret scanner                                                        |
 | glances                 | System monitor                                                        |

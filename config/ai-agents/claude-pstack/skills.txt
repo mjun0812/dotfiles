@@ -2,7 +2,6 @@ agent-browser
 agent-desktop
 cua-driver
 duckdb
-gh-stack
 ghostty-control
 herdr
 hunk-review
