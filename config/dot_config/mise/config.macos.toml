@@ -119,6 +119,12 @@ pgrep -fl 'caffeinate -dims' || echo 'caffeinate -dims: not running'
 pmset -g | grep SleepDisabled || echo 'SleepDisabled 0'
 """
 
+# Spotlightの除外リストには設定項目も公式のCLIも無く、root所有のファイルを書き換える。
+# 実行するterminalにフルディスクアクセスが要るので、install.shからは呼ばない
+[tasks.spotlight-exclude]
+description = "Exclude app caches from Spotlight indexing (needs sudo and Full Disk Access)"
+run = "zsh ~/.dotfiles/script/tools/spotlight_exclude.sh"
+
 # Quit Riftの正常終了ではlaunchdが起動し直さない (restart = "on-failure") ので、手で起動し直す。
 # -kで、動いている場合も止めてから起動する
 [tasks.rift-restart]
