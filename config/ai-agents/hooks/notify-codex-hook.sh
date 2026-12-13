@@ -24,7 +24,7 @@ EVENT="${1:-stop}"
 INPUT="$(cat || true)"
 
 # mjun-orchestrateのworkerの状態は、orchestratorが受け取ってユーザーへ伝えるので、ここでは通知しない。
-# workerかどうかはorch-worker-report.shが依頼の本文から見分け、止まったときは報告の要点をorchestratorへ送る。
+# workerかどうかはorch-worker-report.shが依頼の本文から見分ける。
 # Codexは共有のdaemonでhookを動かすので、orchestratorがpaneに付けるMJUN_ORCH_WORKERはここに届かない。
 if printf '%s' "$INPUT" | "${BASH_SOURCE[0]%/*}/orch-worker-report.sh" "$EVENT"; then
     exit 0
