@@ -12,8 +12,14 @@ set -euo pipefail
 #            codexのpostinstall (config/dot_config/mise/config.toml) とinstall.shから呼ぶ。
 #   run      service本体。daemonを起動し、serviceが終了してprocessが回収されないよう待機する。
 
-# zshenv経由でPATH (mise shims) を受け継ぎ、~/.zshrc.localからAPIキーなどをdaemonに渡す
+# ~/.zshrc.localからAPIキーなどをdaemonに渡す
 [[ ! -f ~/.zshrc.local ]] || source ~/.zshrc.local
+
+# miseのpostinstallでは.zprofileが読み込み済みでもPATHにshimsがない。
+# hookはdaemonのPATHを、shellのsnapshotは.zshrcのUSE_MISE_SHIMSを使う。
+typeset -U path
+path=("$HOME/.local/share/mise/shims" $path)
+export USE_MISE_SHIMS=1
 
 # miseのpostinstall中はMISE_TOOL_INSTALL_PATHのcodexを、それ以外はshimを使う
 codex=${MISE_TOOL_INSTALL_PATH:+$MISE_TOOL_INSTALL_PATH/codex}
