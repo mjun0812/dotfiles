@@ -198,6 +198,7 @@ opencode-pstack() (
 )
 
 # Antigravity-cli (agy)
+alias agy-full='command \agy --dangerously-skip-permissions'
 AGY_COMMMIT_MODEL="gemini-3.8-flash-medium"
 alias commit-agy='command \agy \
     --dangerously-skip-permissions \
