@@ -1,34 +1,20 @@
-# aliasと、コマンドの代替として使う関数。zsh-deferで最初のprompt後に読み込む。
+for cmd in cd cp gcc grep ln mkdir mv rm; do alias "$cmd=nocorrect $cmd"; done
+for cmd in find history rsync scp; do alias "$cmd=noglob $cmd"; done
+for cmd in {1..9}; do alias "$cmd=cd +$cmd"; done
+unset cmd
 
-# Directory stack
 alias d='dirs -v'
-for i in {1..9}; do alias "$i"="cd +$i"; done
-alias l='ls -1A'  # Lists in one column, hidden files.
-alias ll='ls -lh' # Lists human readable sizes.
-alias la='ll -A'  # Lists human readable sizes, hidden files.
-
-# Disable correction (setopt CORRECT).
-alias cd='nocorrect cd'
-alias cp='nocorrect cp'
-alias gcc='nocorrect gcc'
-alias grep='nocorrect grep'
-alias ln='nocorrect ln'
-alias mkdir='nocorrect mkdir'
-alias mv='nocorrect mv'
-alias rm='nocorrect rm'
-
-# Disable globbing.
-alias find='noglob find'
-alias history='noglob history'
-alias rsync='noglob rsync'
-alias scp='noglob scp'
-
-alias sync="~/workspace/sync.sh"
-alias nvs="nvidia-smi | grep -v Xorg | grep -v gnome"
-
-# Editors
+alias l='ls -1A'
+alias ll='ls -lh'
+alias la='ll -A'
+alias df='df -kh'
+alias du='du -kh'
+alias pbc='pbcopy'
+alias pbp='pbpaste'
 alias emacs='emacs -nw'
 alias vim='nvim'
+alias sync='~/workspace/sync.sh'
+alias nvs='nvidia-smi | grep -v Xorg | grep -v gnome'
 
 if command -v bat >/dev/null 2>&1; then
     alias cat="bat --style=plain --paging=never"
@@ -40,28 +26,13 @@ if command -v eza >/dev/null 2>&1; then
     alias lt='eza -T'
 fi
 
-# Clipboard for macOS
-alias pbc='pbcopy'
-alias pbp='pbpaste'
-
-# Disk Usage
-alias df='df -kh'
-alias du='du -kh'
-
-# Visual diff
 diff() {
     command diff -u "$@" | delta
     return $pipestatus[1]
 }
 
-# agentsview
-# serveの前に、~/.agentsview/remotes.tomlに書いたリモートのsessionを取得する
 agentsview() {
-    if [[ $1 == serve ]]; then
-        python3 ~/.dotfiles/script/tools/pull_agentsview_remotes.py
-    fi
+    [[ $1 == serve ]] && python3 ~/.dotfiles/script/tools/pull_agentsview_remotes.py
     command agentsview "$@"
 }
-
-# ローカルのログに、AgentsViewの同期済みセッションを加えて集計する。
 alias ccusage-all='python3 ~/.dotfiles/script/tools/ccusage_all.py'
