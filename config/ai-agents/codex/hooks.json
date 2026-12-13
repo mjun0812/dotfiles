@@ -99,16 +99,6 @@
       {
         "hooks": [
           {
-            "command": "~/.dotfiles/config/ai-agents/hooks/codex-spawn-agent-hook.sh",
-            "timeout": 10,
-            "type": "command"
-          }
-        ],
-        "matcher": "spawn_agent$"
-      },
-      {
-        "hooks": [
-          {
             "command": "echo 'request_user_input_asyncとsend_message_to_user_asyncは使わないこと。質問や確認はrequest_user_inputで出して回答を待ち、sleepやwaitで返信を待たないこと。' >&2; exit 2",
             "timeout": 10,
             "type": "command"
