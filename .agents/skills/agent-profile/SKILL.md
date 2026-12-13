@@ -11,7 +11,7 @@ description: Claude Code・Codex・OpenCodeを別の設定ディレクトリで�
 
 ## 共有範囲の変え方
 
-- skillは `config/ai-agents/apm.yml` の各依存の `targets` で分ける。APM 0.40.1では `APM_LEGACY_SKILL_PATHS=1` でエージェント別の展開先を使える。共通分だけに `agent-skills` を指定する。起動時に除外リストを作る必要はない。
+- skillは `config/ai-agents/apm/apm.yml` の各依存の `targets` で分ける。APM 0.40.1では `APM_LEGACY_SKILL_PATHS=1` でエージェント別の展開先を使える。共通分だけに `agent-skills` を指定する。起動時に除外リストを作る必要はない。
 - 配置を変えたら `doc/skills_ja.md` の手順で再展開する。`setup_agent_profiles.sh` がClaude Code用の共有リンクと、Claude Code・Codex用のMCPを更新する。OpenCodeでは通常起動と同じMCP設定を読む。
 - bareとpstackの指示は `config/ai-agents/common.md` を共有する。通常起動の指示を変える場合は4エージェントの指示を揃える。hookは保護と作業手順を分け、OpenCodeの `shared-hooks` も確認する。
 

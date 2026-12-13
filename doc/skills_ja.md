@@ -4,7 +4,7 @@
 
 ## プロファイルごとの展開先
 
-[`apm.yml`](../config/ai-agents/apm.yml) の各依存の `targets` で共有範囲を決めます。ツール操作用の共通skillは `[agent-skills, claude, antigravity]` に、通常専用のskillは `[claude, codex, opencode, antigravity]` に展開します。CodexとOpenCodeは共通の `~/.agents/skills` を直接読み、Claude Codeのbareとpstackはリンクを通して読みます。RexはAPMの管理外です。
+[`apm.yml`](../config/ai-agents/apm/apm.yml) の各依存の `targets` で共有範囲を決めます。ツール操作用の共通skillは `[agent-skills, claude, antigravity]` に、通常専用のskillは `[claude, codex, opencode, antigravity]` に展開します。CodexとOpenCodeは共通の `~/.agents/skills` を直接読み、Claude Codeのbareとpstackはリンクを通して読みます。RexはAPMの管理外です。
 
 通常起動では全購読skill、bareでは共通skill、pstackでは共通skillとpstackを使います。MCPは全プロファイルで共通です。展開先を変更したら、リポジトリのルートで次のコマンドを実行します。バージョンが同じ場合、`apm update` だけでは配置が変わりません。
 

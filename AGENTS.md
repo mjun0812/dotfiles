@@ -54,8 +54,9 @@ Claude Code、Codex、OpenCode、Antigravity(`config/ai-agents/gemini/`)の設�
 | 権限とガード | 各エージェントの権限設定と`PreToolUse` hook                                     | 機密ファイルの保護と危険コマンドの拒否を各エージェントで揃える                                            |
 | 表示         | 各エージェントのstatus lineや表示プラグイン                                     | モデル名、コンテキスト使用量、作業ディレクトリなどの表示情報を揃える                                      |
 
-共通ハーネスを編集するときの制約は次の3点である。
+共通ハーネスを編集するときの制約は次のとおりである。
 
+- `apm.yml`は`config/ai-agents/apm/`に置く。APMはマニフェスト配下をパッケージのソースとみなし、そこを指すhook設定のリンクへの書き込みを拒否する。
 - このリポジトリ専用のskillは`.agents/skills/`に置き、`.claude/skills/`からシンボリックリンクする。
 - `rules/*.md`のfrontmatterは、`script/tools/rule-paths.sh`が定義する書式に限る(`prek`が検証する)。
 - Codexのhook定義を変えると、TUIの`/hooks`で再承認が必要になる。

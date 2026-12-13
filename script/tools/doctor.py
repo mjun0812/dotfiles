@@ -328,7 +328,7 @@ def check_codex_stale_keys() -> Iterator[str]:
     apm_mcp = set(
         re.findall(
             r"^\s+- name: (\S+)",
-            (DOTPATH / "config/ai-agents/apm.yml").read_text(),
+            (DOTPATH / "config/ai-agents/apm/apm.yml").read_text(),
             re.MULTILINE,
         )
     )

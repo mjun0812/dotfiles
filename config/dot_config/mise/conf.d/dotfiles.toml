@@ -77,10 +77,10 @@
 # AI agent: 設定ファイル
 # ------------------------------------------------------------------------------
 # 共通
-"~/.apm/apm.yml" = "~/.dotfiles/config/ai-agents/apm.yml"
+"~/.apm/apm.yml" = "~/.dotfiles/config/ai-agents/apm/apm.yml"
 # MCPの展開状態をプロファイルごとに分ける。
-"~/.apm-bare/apm.yml" = "~/.dotfiles/config/ai-agents/apm.yml"
-"~/.apm-pstack/apm.yml" = "~/.dotfiles/config/ai-agents/apm.yml"
+"~/.apm-bare/apm.yml" = "~/.dotfiles/config/ai-agents/apm/apm.yml"
+"~/.apm-pstack/apm.yml" = "~/.dotfiles/config/ai-agents/apm/apm.yml"
 
 # Claude Code
 "~/.claude/CLAUDE.md" = "~/.dotfiles/config/ai-agents/claude/CLAUDE.md"
