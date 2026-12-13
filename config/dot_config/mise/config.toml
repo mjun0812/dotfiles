@@ -3,7 +3,8 @@
 [tools]
 # Languages and Runtimes
 go = "latest"
-rust = "latest"
+rust = { version = "latest", mr_boxington = true }
+mr-boxington = "latest"
 node = "lts"
 bun = "latest"
 pnpm = "latest"
