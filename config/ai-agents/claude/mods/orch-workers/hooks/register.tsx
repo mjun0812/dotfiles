@@ -14,10 +14,10 @@ const STYLES: Record<ShownTask["state"], { mark: string; label: string }> = {
   working: { mark: "●", label: "working" },
   "needs-user": { mark: "!", label: NEEDS_YOU },
   blocked: { mark: "!", label: NEEDS_YOU },
-  idle: { mark: "■", label: "idle" },
-  unknown: { mark: "■", label: "idle" },
-  "no-pane": { mark: "■", label: "idle" },
-  pending: { mark: "·", label: "pending" },
+  idle: { mark: "󰏤", label: "idle" },
+  unknown: { mark: "󰏤", label: "idle" },
+  "no-pane": { mark: "󰏤", label: "idle" },
+  pending: { mark: "", label: "pending" },
 };
 
 export const register: Register = (on) => {
@@ -72,36 +72,43 @@ export const register: Register = (on) => {
     const slugWidth = Math.max(...rows.map(({ task }) => task.slug.length));
     const modelsWidth = Math.max(...rows.map(({ models }) => models.length));
 
+    const divider = "┄".repeat(Math.max(e.props.bodyColumns ?? 40, 1));
+
     return (
       <Box flexDirection="column">
         <Text wrap="truncate-end">
-          {tasks.length - pending} workers
+          <Text dimColor>{tasks.length - pending} workers</Text>
           {waiting > 0 && <Text color="warning"> · {waiting} waiting for you</Text>}
           {pending > 0 && <Text dimColor> · {pending} pending</Text>}
+        </Text>
+        <Text dimColor wrap="clip">
+          {divider}
         </Text>
         {rows.map(({ task, models }) => {
           const { mark, label } = STYLES[task.state];
           const isWaiting = label === NEEDS_YOU;
           const isWorking = task.state === "working";
           const color = isWaiting ? "warning" : undefined;
+          const statusColor = isWorking ? "success" : color;
+          const isMuted = !isWaiting && !isWorking;
           const note = isWorking ? task.activity : task.note;
           const elapsed = formatElapsed(task.started, now);
           return (
-            <Box>
+            <Box gap={1}>
+              <Text color={statusColor} dimColor={isMuted}>
+                ▎
+              </Text>
               {Client && isWorking ? (
                 <Client key={task.slug} module="./spinner.tsx" props={mark} width={1} />
               ) : (
-                <Text color={isWorking ? "success" : color} dimColor={!isWaiting && !isWorking}>
+                <Text color={statusColor} dimColor={isMuted}>
                   {mark}
                 </Text>
               )}
-              <Text wrap="truncate-end" color={color}>
-                {" "}
-                {task.slug.padEnd(slugWidth)}{" "}
-                <Text dimColor={!isWaiting}>
-                  {models.padEnd(modelsWidth)} │ {label.padEnd(NEEDS_YOU.length)} │ {note ?? ""}
-                  {elapsed && `  ${elapsed}`}
-                </Text>
+              <Text wrap="truncate-end" color={color} dimColor={!isWaiting}>
+                {task.slug.padEnd(slugWidth)} {models.padEnd(modelsWidth)} │{" "}
+                {label.padEnd(NEEDS_YOU.length)} │ {note ?? ""}
+                {elapsed && `  ${elapsed}`}
               </Text>
             </Box>
           );
