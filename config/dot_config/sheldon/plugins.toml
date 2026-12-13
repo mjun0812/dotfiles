@@ -53,7 +53,7 @@ apply = ["defer"]
 
 [plugins.zsh-aliases]
 local = "~/.config/zsh"
-use = ["aliases.zsh"]
+use = ["aliases.zsh", "agents.zsh"]
 apply = ["defer"]
 
 [plugins.zsh-autosuggestions]

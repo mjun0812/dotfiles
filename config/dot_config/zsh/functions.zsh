@@ -1,5 +1,5 @@
 # 外部toolのshell integration、zle widget、hook関数。最初のpromptに不要なのでzsh-deferで遅延して読み込む。
-# コマンドの代替として使う関数 (diff, claudexなど) はaliases.zshにある。
+# コマンドの代替として使う関数 (diff, agentsviewなど) はaliases.zshにある。
 # mise activate (~/.zshrc) の後で評価されるため、mise管理のtoolがPATHにある。
 
 # zoxide / fzf
