@@ -44,6 +44,8 @@ SKILL_DIRS = (
     ".gemini/antigravity-cli/skills",
 )
 AGENT_DIRS = (".claude/agents", ".codex/agents")
+# apm以外のinstaller (rex skill setupなど) が直接置くため、apmの管理外でも正常なskill
+APM_EXTERNAL_SKILLS = frozenset({"rex"})
 # 深い階層まで辿ると時間がかかるので、dotfilesがsymlinkを置く深さに限る
 DANGLING_SCAN_DEPTH = 3
 DANGLING_SCAN_SKIP = frozenset(
@@ -236,7 +238,11 @@ def check_apm() -> Iterator[str]:
         if not root.is_dir():
             continue
         for entry in sorted(root.iterdir()):
-            if entry.is_symlink() or not (entry / "SKILL.md").exists():
+            if (
+                entry.is_symlink()
+                or entry.name in APM_EXTERNAL_SKILLS
+                or not (entry / "SKILL.md").exists()
+            ):
                 continue
             if f"{skill_dir}/{entry.name}" not in deployed:
                 yield f"[apm-unmanaged] {entry} はapmの管理外"
