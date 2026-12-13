@@ -54,23 +54,29 @@ diff() {
     return $pipestatus[1]
 }
 
+# agent本体をshim経由で起動すると、miseが各toolの実体をshimsより前に追加する。
+# 本体だけ直接起動し、hookとshellでは実行のたびにmiseにversionを選ばせる。
+_run_mise_agent() {
+    local executable
+    executable=$(mise which "$1") || return
+    shift
+    USE_MISE_SHIMS=1 PATH="$HOME/.local/share/mise/shims:$PATH" "$executable" "$@"
+}
+
 # Claude Code
 CLAUDE_COMMIT_MODEL="sonnet"
-# Claude Codeは起動元のPATHをsnapshotして使い回す。mise activateが入れる実体のpathはtoolの更新で
-# 消えるので、versionを都度解決するshimsを先頭に置いて起動する
-alias claude='PATH="$HOME/.local/share/mise/shims:$PATH" claude --allow-dangerously-skip-permissions'
-alias commit-cc='command \claude \
+alias claude='_run_mise_agent claude --allow-dangerously-skip-permissions'
+alias commit-cc='_run_mise_agent claude \
     --model="${CLAUDE_COMMIT_MODEL}" \
     --dangerously-skip-permissions \
     -p "/git-commit en"'
-alias commit-cc-ja='command \claude \
+alias commit-cc-ja='_run_mise_agent claude \
     --model="${CLAUDE_COMMIT_MODEL}" \
     --dangerously-skip-permissions \
     -p "/git-commit ja"'
 claude-headroom() (
     export ANTHROPIC_BASE_URL="http://127.0.0.1:8787"
-    command \claude \
-        --allow-dangerously-skip-permissions "$@"
+    claude "$@"
 )
 claudex() (
     export ANTHROPIC_BASE_URL="http://127.0.0.1:8317"
@@ -81,19 +87,19 @@ claudex() (
     export ANTHROPIC_DEFAULT_OPUS_MODEL="gpt-6.1-sol"
     export ANTHROPIC_DEFAULT_SONNET_MODEL="gpt-6-luna"
     export ANTHROPIC_DEFAULT_HAIKU_MODEL="gpt-6-luna"
-    command \claude --allow-dangerously-skip-permissions "$@"
+    claude "$@"
 )
 # 動作を変える設定 (CLAUDE.md、rules、skill、MCP、整形などのhook) を読まない設定ディレクトリで起動する。
 # 初回は`claude-bare auth login`でログインする
 claude-bare() (
     export CLAUDE_CONFIG_DIR="$HOME/.claude-bare"
-    command \claude --allow-dangerously-skip-permissions "$@"
+    claude "$@"
 )
 # claude-bareの設定に、pstack (cursor/pluginsのplugin) とそのモデル設定、claude-pstack/skills.txtに並べた共有skill、本体と同じMCPだけを足した設定ディレクトリで起動する。
 # 初回は`claude-pstack auth login`でログインする
 claude-pstack() (
     export CLAUDE_CONFIG_DIR="$HOME/.claude-pstack"
-    command \claude --allow-dangerously-skip-permissions "$@"
+    claude "$@"
 )
 
 # agentsview
@@ -109,14 +115,13 @@ agentsview() {
 alias ccusage-all='python3 ~/.dotfiles/script/tools/ccusage_all.py'
 
 # Codex
-# USE_MISE_SHIMSは、Codexがsnapshotを作るshellでzshrcにmiseのshimsを使わせる
-alias codex='USE_MISE_SHIMS=1 codex'
-alias codex-full='USE_MISE_SHIMS=1 command \codex \
+alias codex='_run_mise_agent codex'
+alias codex-full='codex \
     --yolo \
     --dangerously-bypass-hook-trust'
 # headroomはapp-serverを経由しないようにする
 codex-headroom() {
-    USE_MISE_SHIMS=1 command \codex \
+    codex \
         -c model_provider=headroom \
         -c 'model_providers.headroom.name="headroom"' \
         -c 'model_providers.headroom.base_url="http://127.0.0.1:8787/v1"' \
@@ -143,7 +148,7 @@ codex-bare() (
     if [[ $1 == (agents|login|logout|plugin|app-server|remote-control|app|completion|update|doctor|debug|apply|a|migrate-rollouts|cloud|exec-server|features|help) ]]; then
         profile=()
     fi
-    USE_MISE_SHIMS=1 command \codex $profile -c "skills.config=[${(j:,:)disabled}]" "$@"
+    codex $profile -c "skills.config=[${(j:,:)disabled}]" "$@"
 )
 # codex-bareの設定に、pstackと一部の共有skill、本体と同じMCPを足した設定ディレクトリで起動する。Codex向けの公式対応は無く、subagentは使えない。
 # 初回は`codex-pstack login`でログインし、TUIの/hooksで通知のhookを承認する
@@ -161,16 +166,16 @@ codex-pstack() (
     if [[ $1 == (agents|login|logout|plugin|app-server|remote-control|app|completion|update|doctor|debug|apply|a|migrate-rollouts|cloud|exec-server|features|help) ]]; then
         profile=()
     fi
-    USE_MISE_SHIMS=1 command \codex $profile -c "skills.config=[${(j:,:)disabled}]" "$@"
+    codex $profile -c "skills.config=[${(j:,:)disabled}]" "$@"
 )
 CODEX_COMMIT_MODEL="gpt-6-luna"
-alias commit-codex='command \codex exec \
+alias commit-codex='codex exec \
     --dangerously-bypass-approvals-and-sandbox \
     --dangerously-bypass-hook-trust \
     -m "${CODEX_COMMIT_MODEL}" \
     -c model_reasoning_effort=low \
     "git-commit skillを使って英語でコミットしてください。" 2>/dev/null'
-alias commit-codex-ja='command \codex exec \
+alias commit-codex-ja='codex exec \
     --dangerously-bypass-approvals-and-sandbox \
     --dangerously-bypass-hook-trust \
     -m "${CODEX_COMMIT_MODEL}" \
@@ -178,6 +183,7 @@ alias commit-codex-ja='command \codex exec \
     "git-commit skillを使って日本語でコミットしてください。" 2>/dev/null'
 
 # OpenCode
+alias opencode='_run_mise_agent opencode'
 # 本体のglobal指示とskillを読まず、pstackとclaude-pstack/skills.txtに並べた共有skill、本体と同じMCPだけを足した設定ディレクトリで起動する。
 # OPENCODE_CONFIG_DIRは共有サーバーには反映されないので、専用のサーバー (--standalone) で動かす。認証とsessionは本体と共有する。
 # `~/.agents/skills`のskillは環境変数では外せないので、skills.txtに無いものを起動のたびにpoliciesで拒否する
@@ -194,17 +200,18 @@ opencode-pstack() (
         denied+=("{\"action\":\"skill.use\",\"resource\":\"${skill:h:t}\",\"effect\":\"deny\"}")
     done
     export OPENCODE_CONFIG_CONTENT="{\"policies\":[${(j:,:)denied}]}"
-    command \opencode --standalone "$@"
+    opencode --standalone "$@"
 )
 
 # Antigravity-cli (agy)
-alias agy-full='command \agy --dangerously-skip-permissions'
+alias agy='_run_mise_agent agy'
+alias agy-full='agy --dangerously-skip-permissions'
 AGY_COMMMIT_MODEL="gemini-3.8-flash-medium"
-alias commit-agy='command \agy \
+alias commit-agy='agy \
     --dangerously-skip-permissions \
     --model="${AGY_COMMMIT_MODEL}" \
     -p "cd $(pwd) && git-commit skillを使って英語でコミットしてください。"'
-alias commit-agy-ja='command \agy \
+alias commit-agy-ja='agy \
     --dangerously-skip-permissions \
     --model="${AGY_COMMMIT_MODEL}" \
     -p "cd $(pwd) && git-commit skillを使って日本語でコミットしてください。"'
