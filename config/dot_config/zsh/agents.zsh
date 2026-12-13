@@ -34,38 +34,27 @@ alias claude-bare='CLAUDE_CONFIG_DIR="$HOME/.claude-bare" claude'
 alias claude-pstack='CLAUDE_CONFIG_DIR="$HOME/.claude-pstack" claude'
 alias codex-bare='_run_agent_profile codex bare'
 alias codex-pstack='_run_agent_profile codex pstack'
+alias opencode-bare='_run_agent_profile opencode bare'
 alias opencode-pstack='_run_agent_profile opencode pstack'
 
-# 設定ディレクトリを替えても両CLIは~/.agents/skillsを読むため、不要なskillを無効にする。
 _run_agent_profile() (
-    local agent=$1 profile=$2 skill
+    local agent=$1 profile=$2
     shift 2
-    local -a keep=() disabled=()
-    [[ $profile == pstack ]] && keep=(${(f)"$(<$HOME/.dotfiles/config/ai-agents/claude-pstack/skills.txt)"})
-    for skill in $HOME/.agents/skills/*/SKILL.md(N); do
-        ((${keep[(Ie)${skill:h:t}]})) && continue
-        if [[ $agent == codex ]]; then
-            disabled+=("{path=\"$skill\",enabled=false}")
-        else
-            disabled+=("{\"action\":\"skill.use\",\"resource\":\"${skill:h:t}\",\"effect\":\"deny\"}")
-        fi
-    done
-
-    if [[ $agent == codex ]]; then
-        export CODEX_HOME="$HOME/.codex-$profile"
-        local -a args=(-p "$profile")
-        if [[ $1 == (agents|login|logout|plugin|app-server|remote-control|app|completion|update|doctor|debug|apply|a|migrate-rollouts|cloud|exec-server|features|help) ]]; then
-            args=()
-        fi
-        codex "${args[@]}" -c "skills.config=[${(j:,:)disabled}]" "$@"
+    if [[ $agent == opencode ]]; then
+        export OPENCODE_CONFIG_DIR="$HOME/.opencode-$profile"
+        export OPENCODE_CONFIG="$HOME/.config/opencode/opencode.json"
+        export OPENCODE_DISABLE_CLAUDE_CODE=1
+        opencode --standalone "$@"
         return
     fi
 
-    export OPENCODE_CONFIG_DIR="$HOME/.opencode-$profile"
-    export OPENCODE_CONFIG="$HOME/.config/opencode/opencode.json"
-    export OPENCODE_DISABLE_CLAUDE_CODE=1
-    export OPENCODE_CONFIG_CONTENT="{\"policies\":[${(j:,:)disabled}]}"
-    opencode --standalone "$@"
+    export CODEX_HOME="$HOME/.codex-$profile"
+    # loginなどのサブコマンドは-pを受け付けない。
+    local -a args=(-p "$profile")
+    if [[ $1 == (agents|login|logout|plugin|app-server|remote-control|app|completion|update|doctor|debug|apply|a|migrate-rollouts|cloud|exec-server|features|help) ]]; then
+        args=()
+    fi
+    codex "${args[@]}" "$@"
 )
 
 CLAUDE_COMMIT_MODEL="sonnet"

@@ -107,6 +107,23 @@
           }
         ]
       }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.dotfiles/config/ai-agents/hooks/codex-deny-hook.sh --protect-only",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "~/.dotfiles/config/ai-agents/hooks/gh-issue-guard-hook.sh",
+            "timeout": 45
+          }
+        ]
+      }
     ]
   }
 }

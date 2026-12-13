@@ -47,15 +47,16 @@ Claude Code、Codex、OpenCode、Antigravity(`config/ai-agents/gemini/`)の設�
 | 要素         | 管理元                                                                          | 揃え方                                                                                                    |
 | ------------ | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | 共通指示     | `claude/CLAUDE.md`、`codex/AGENTS.md`、`opencode/AGENTS.md`、`gemini/GEMINI.md` | 共通の節を変えたら4ファイルすべてを更新する                                                               |
-| skill        | `apm.yml`([mjun0812/skills](https://github.com/mjun0812/skills)など)            | `apm update -g -y`で展開し、購読を変えたら`doc/skills.md`と`doc/skills_ja.md`も更新する                   |
+| skill        | `apm.yml`([mjun0812/skills](https://github.com/mjun0812/skills)など)            | 購読や展開先を変えたら`doc/skills.md`と`doc/skills_ja.md`も更新する                                       |
 | MCP          | `apm.yml`の`dependencies.mcp`                                                   | `apm`が各設定へ書き込むため、エージェント個別の設定ファイルへ直接書かない                                 |
 | rule         | `rules/*.md`                                                                    | Claude Codeは直接、CodexとOpenCodeはhook経由、Antigravityは`gemini/rules/*.md`から`@`展開で本文を取り込む |
 | hook         | `hooks/`                                                                        | Claude Code、Codex、Antigravityのhook設定と、OpenCodeのプラグインから共通スクリプトを呼ぶ                 |
 | 権限とガード | 各エージェントの権限設定と`PreToolUse` hook                                     | 機密ファイルの保護と危険コマンドの拒否を各エージェントで揃える                                            |
 | 表示         | 各エージェントのstatus lineや表示プラグイン                                     | モデル名、コンテキスト使用量、作業ディレクトリなどの表示情報を揃える                                      |
 
-共通ハーネスを編集するときの制約は次の3点である。
+共通ハーネスを編集するときの制約は次のとおりである。
 
+- `apm.yml`は`config/ai-agents/apm/`に置く。APMはマニフェスト配下をパッケージのソースとみなし、そこを指すhook設定のリンクへの書き込みを拒否する。
 - このリポジトリ専用のskillは`.agents/skills/`に置き、`.claude/skills/`からシンボリックリンクする。
 - `rules/*.md`のfrontmatterは、`script/tools/rule-paths.sh`が定義する書式に限る(`prek`が検証する)。
 - Codexのhook定義を変えると、TUIの`/hooks`で再承認が必要になる。
@@ -73,11 +74,12 @@ Claude Code、Codex、OpenCode、Antigravity(`config/ai-agents/gemini/`)の設�
 
 ### プロファイル(bareとpstack)
 
-本体の共通指示、rule、skill、動作を変えるhookを切り離して使うため、別設定ディレクトリのプロファイルを用意している。Antigravityは設定ディレクトリを公式に分離できないため未導入である。プロファイル追加や修正の詳細は`.agents/skills/agent-profile/SKILL.md`を参照する。
+Claude Code、Codex、OpenCodeでは、起動時に作業方針を切り替える。Antigravityは通常起動だけに対応する。展開方法と検証手順は`.agents/skills/agent-profile/SKILL.md`を参照する。
 
-- **bare(`claude-bare/`、`codex-bare/`)**: 通知やstatus lineのように動作を変えない設定、権限、承認、言語、機能の設定、秘密の値を出力から伏せるhookだけを置く。本体の設定やhookを変えたら、この基準でbare側にも反映するかを決める。
-- **pstack(`claude-pstack`、`codex-pstack`、`opencode-pstack`)**: bare相当の設定に、pstack本体、モデル設定(`pstack-models.md`)、`claude-pstack/skills.txt`のツール系共有skill、本体と同じMCPを足した環境である。pstack本体、共有skillのリンク、MCPの導入は`script/setup/setup_pstack.sh`が行う。
-- **本体変更時の追従**: 表示設定(status line、mod、表示プラグイン、テーマなど)とMCPを本体へ足したら、pstack側の全プロファイルにも反映する。OpenCodeにはbareが無いため、それ以外の設定変更はbareと同じ基準で`opencode-pstack`への反映を決める。
+- 全プロファイルで表示、通知、端末連携、権限、機密情報と他人のIssueの保護、ツール操作用のskill、MCPを共有する。
+- `bare`は共通部分だけを使う。`pstack`はこれにpstackとモデル設定を足す。両者の指示は`config/ai-agents/common.md`に置く。
+- 通常起動では全購読skillと各エージェントの指示、開発用のrule、RTK、校正、レビュー、委譲制御、orch-workersを使う。
+- skillの共有範囲は`apm.yml`の各依存の`targets`で指定する。展開後に`script/setup/setup_agent_profiles.sh`でClaude Codeのリンクと各プロファイルのMCPを更新する。pstack固有の導入は`script/setup/setup_pstack.sh`で行う。
 
 ## zsh
 

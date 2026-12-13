@@ -28,6 +28,8 @@ if [[ $tool_name == Bash && $cmd == *zshrc.local* ]]; then
     reason="~/.zshrc.local にはtokenやAPIキーがあるので、読まないこと。内容が必要なら、ユーザーに必要な部分だけを尋ねること。"
 elif [[ $tool_name == Bash ]] && grep -qE "$rm_rf_protected" <<<"${cmd//[\"\']/}"; then
     reason="ホームやシステムのディレクトリへのrm -rfは禁止。一時ファイルは/tmpか/private/tmpに置くこと。それ以外の削除が必要なら、ユーザーに依頼すること。"
+elif [[ ${1:-} == --protect-only ]]; then
+    exit 0
 elif grep -qE '^\*\*\* (Add File|Update File|Move to): .*\.ipynb$' <<<"$cmd"; then
     reason=".ipynbはraw JSONとして編集しないこと。nb-cli (nbコマンド) で編集し、nb-cliで行えない操作にだけJupytextを使うこと。"
 elif [[ $tool_name == Bash ]] && grep -qE '(^|[;&|])[[:space:]]*(apply_patch|applypatch)([[:space:]]|$)' <<<"$cmd"; then

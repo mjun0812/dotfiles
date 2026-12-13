@@ -15,6 +15,9 @@ export PAGER='less'
 # completion.zshのcompinit -Cがその作りたてのdumpを使うので_miseなどが登録されない。compinitはcompletion.zshだけで行う
 skip_global_compinit=1
 
+# Codexの通常用skillを共通の~/.agents/skillsから分離する
+export APM_LEGACY_SKILL_PATHS=1
+
 # Tool settings
 export CUDA_HOME="/usr/local/cuda"
 

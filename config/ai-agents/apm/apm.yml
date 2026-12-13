@@ -1,0 +1,172 @@
+name: mjun
+version: 1.0.0
+description: APM project for mjun
+author: Junya Morioka
+# Which agent platforms to deploy to.
+# Resolution order: --target flag > this field > auto-detect from filesystem.
+# Accepted values: agent-skills, antigravity, claude, codex, copilot, cursor, gemini, grok-build, kiro, opencode, windsurf
+targets:
+  - agent-skills
+  - antigravity
+  - claude
+  - codex
+  - opencode
+dependencies:
+  apm:
+    # Each skill is listed by subpath: a whole-package entry with a skills: selection
+    # is parked for Claude, which only loads a package with .claude-plugin as a whole plugin.
+    - git: mjun0812/skills
+      path: skills/docs/doc-sync
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
+      path: skills/tools/duckdb
+      targets: [agent-skills, claude, antigravity]
+    - git: mjun0812/skills
+      path: skills/docs/exhtml
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
+      path: skills/planning/experiment-plan
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
+      path: skills/git/git-commit
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
+      path: skills/git/git-fix-conflict
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
+      path: skills/github/github-fix-ci
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
+      path: skills/github/github-issue-create
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
+      path: skills/github/github-issue-update
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
+      path: skills/github/github-pr-create
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
+      path: skills/github/github-pr-fix
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
+      path: skills/github/github-pr-review
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
+      path: skills/github/github-resolve-pr-comment
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
+      path: skills/github/work-report
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
+      path: skills/writing/japanese-writing
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
+      path: skills/delegation/resume-other-agent
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
+      path: skills/review/self-review
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
+      path: skills/review/snapshot-review
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
+      path: skills/prompts/prune-agent-text
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
+      path: skills/prompts/prune-test
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
+      path: skills/tools/wezterm-control
+      targets: [agent-skills, claude, antigravity]
+    - git: mjun0812/skills
+      path: skills/tools/ghostty-control
+      targets: [agent-skills, claude, antigravity]
+    - git: mjun0812/skills
+      path: skills/tools/terminal-browser
+      targets: [agent-skills, claude, antigravity]
+    - git: mjun0812/skills
+      path: skills/tools/x-read
+      targets: [agent-skills, claude, antigravity]
+    - git: mjun0812/skills
+      path: skills/agent-skill/writing-skills
+      targets: [claude, codex, opencode, antigravity]
+    # The mjun-* skills read each other's files by relative path, so all seven are listed.
+    - git: mjun0812/skills
+      path: skills/mjun/mjun-grilling
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
+      path: skills/mjun/mjun-implement
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
+      path: skills/mjun/mjun-orchestrate
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
+      path: skills/mjun/mjun-principles
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
+      path: skills/mjun/mjun-rule-lint
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
+      path: skills/mjun/mjun-start
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
+      path: skills/mjun/mjun-verify
+      targets: [claude, codex, opencode, antigravity]
+    - git: vercel-labs/agent-browser
+      path: skills/agent-browser
+      ref: ">=0.36.0"
+      targets: [agent-skills, claude, antigravity]
+    - git: vercel-labs/agent-desktop
+      path: skills/agent-desktop
+      ref: ">=1.3.0"
+      targets: [agent-skills, claude, antigravity]
+    - git: trycua/cua
+      path: libs/cua-driver/rust/Skills/cua-driver
+      targets: [agent-skills, claude, antigravity]
+    - git: remorses/playwriter
+      path: skills/playwriter
+      targets: [agent-skills, claude, antigravity]
+    - git: herdrdev/herdr
+      path: skills/herdr
+      ref: ">=0.8.0"
+      targets: [agent-skills, claude, antigravity]
+    - git: modem-dev/hunk
+      path: packages/hunk/skills/hunk-review
+      ref: ">=0.24.0"
+      targets: [agent-skills, claude, antigravity]
+    - git: DeepanshuMishraa/leaf
+      path: skills/leaf
+      ref: ">=0.21.1"
+      targets: [agent-skills, claude, antigravity]
+    - git: jupyter-ai-contrib/nb-cli
+      path: skills/notebook-cli
+      ref: ">=0.0.10"
+      targets: [agent-skills, claude, antigravity]
+    - git: nanaism/yomiyasu
+      path: skills/yomiyasu
+      targets: [claude, codex, opencode, antigravity]
+  # Written into each target's own MCP config (~/.claude.json, ~/.codex/config.toml,
+  # ~/.gemini/config/mcp_config.json, ~/.config/opencode/opencode.json).
+  # startup_timeout_sec is a Codex key passed
+  # through to every target; bunx's first download exceeds Codex's 10s default.
+  mcp:
+    - name: chrome-devtools
+      registry: false
+      transport: stdio
+      command: bunx
+      args: ["chrome-devtools-mcp@latest"]
+      startup_timeout_sec: 120
+    - name: drawio
+      registry: false
+      transport: stdio
+      command: bunx
+      args: ["@drawio/mcp@latest"]
+      startup_timeout_sec: 120
+    - name: dotfiles-statusline
+      targets: [codex]
+      registry: false
+      transport: stdio
+      command: zsh
+      args: ["-c", "exec python3 -u ~/.dotfiles/config/ai-agents/codex/statusline.py"]
+includes: auto
+scripts: {}

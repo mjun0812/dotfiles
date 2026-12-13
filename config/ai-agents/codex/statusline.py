@@ -33,7 +33,7 @@ BRAILLE = "\N{BRAILLE PATTERN BLANK}⣀⣄⣤⣦⣶⣷⣿"
 GIT_REFRESH_SECONDS = 2
 WORKERS_REFRESH_SECONDS = 3
 # Read with the skill version deployed for Codex, the one the orchestrator used to write the board.
-STATUS_SCRIPT = os.path.expanduser("~/.agents/skills/mjun-orchestrate/scripts/status.sh")
+STATUS_SCRIPT = os.path.expanduser("~/.codex/skills/mjun-orchestrate/scripts/status.sh")
 ACTIVITY_MAX_LEN = 24
 # Map status.sh states to display groups (waiting, working, idle, pending).
 # Other states (idle, unknown, no-pane) count as idle; done tasks are not shown.
@@ -115,7 +115,8 @@ def _respond(
         thread = state.get("thread", {})
         # Herdr reports no session id until the thread has replied once, so skip the lookup until then.
         tasks = []
-        if thread_id := thread.get("id"):
+        thread_id = thread.get("id")
+        if thread_id and state.get("config", {}).get("profile") not in ("bare", "pstack"):
             key = (thread_id, thread.get("workspace", {}).get("cwd"))
             tasks = workers.get(key) or []
         tree = _with_workers(_render(state, git_branch), tasks)

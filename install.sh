@@ -146,9 +146,12 @@ python3 "$DOTPATH/script/tools/doctor.py" dangling | while read -r link; do
     echo "$link -> $(readlink "$link")" >>"$DOTPATH/.backup/dangling_symlinks.txt"
     unlink "$link"
 done
+# 初回は起動時に新しい.zshenvをまだ読み込んでいない。
+export APM_LEGACY_SKILL_PATHS=1
 apm update -g -y
-# apm.ymlから外したpackageは、apmが~/.claude/settings.jsonと~/.codex/hooks.json (どちらもsymlink) を
-# 書き換えられず、lockfileに残る。pruneに-gは無いので、user scopeのproject (~/.apm) で実行する
+# バージョンが同じでもtargetsの変更を反映し、旧配置を片づける。
+apm install -g --only apm || exit 1
+# pruneに-gは無いので、user scopeのproject (~/.apm) で実行する。
 (cd "$HOME/.apm" && apm prune)
 
 ################ [Claude Code] ################
@@ -156,11 +159,14 @@ log_section "Setting up Claude Code..."
 zsh "$DOTPATH/script/setup/setup_claude_code.sh"
 
 ################ [Rex] ################
-# macOSのappは手で入れる。pstackがRexのskillをlinkするので、pstackより先に入れる
+# macOSのappは手で入れる。共通skillをリンクする前にRexを入れる。
 if [ "$(uname -s)" != "Darwin" ]; then
     log_section "Setting up Rex..."
     zsh "$DOTPATH/script/setup/setup_rex.sh"
 fi
+
+log_section "Setting up shared agent profiles..."
+zsh "$DOTPATH/script/setup/setup_agent_profiles.sh" || exit 1
 
 ################ [pstack] ################
 log_section "Setting up pstack..."

@@ -47,7 +47,7 @@ interface Decision {
 
 const EDIT_TOOLS = new Set(["edit", "write", "patch"]);
 
-export function createHooks(ports: Ports): Hooks {
+export function createHooks(ports: Ports, protectOnly = false): Hooks {
   // 書き換えの知らせは、書き換えたコマンドの結果と一緒に届ける。beforeとafterは呼び出しIDで対応づける
   const notices = new Map<string, string>();
 
@@ -86,11 +86,12 @@ export function createHooks(ports: Ports): Hooks {
   return {
     async before(event) {
       // workerの直近の動作は、toolの種類によらず書く。toolの実行を遅らせないよう、結果は待たない
-      void call(
-        "orch-worker-activity.sh",
-        { session_id: event.sessionID, tool_name: event.tool, tool_input: event.input },
-        10_000,
-      );
+      if (!protectOnly)
+        void call(
+          "orch-worker-activity.sh",
+          { session_id: event.sessionID, tool_name: event.tool, tool_input: event.input },
+          10_000,
+        );
       if (event.tool !== "shell") return;
       const directory = await directoryOf(event.sessionID);
       if (directory === undefined) return;
@@ -102,6 +103,12 @@ export function createHooks(ports: Ports): Hooks {
         tool_name: "Bash",
         tool_input: { command },
       });
+
+      if (protectOnly) {
+        const issue = await decide("gh-issue-guard-hook.sh", payload(event.input.command), 45_000);
+        if (issue?.permissionDecision === "deny") throw new Error(issue.permissionDecisionReason);
+        return;
+      }
 
       const guard = await decide("shell-path-guard-hook.sh", payload(event.input.command), 10_000);
       if (guard?.permissionDecision === "deny") throw new Error(guard.permissionDecisionReason);
@@ -116,6 +123,7 @@ export function createHooks(ports: Ports): Hooks {
     },
 
     async after(event) {
+      if (protectOnly) return;
       if (event.tool === "shell") {
         const notice = notices.get(event.id);
         notices.delete(event.id);

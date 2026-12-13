@@ -8,6 +8,7 @@ allow_login_shell = true
 suppress_unstable_features_warning = true
 
 [features]
+tui_extensions_statusline = true
 shell_snapshot = true
 multi_agent = true
 hooks = true
@@ -31,6 +32,7 @@ experimental_use_profile = true
 hide_rate_limit_model_nudge = true
 
 [tui]
+status_line_provider = { server = "dotfiles-statusline", tool = "statusline" }
 resume_cwd = "session"
 terminal_title = ["spinner", "project"]
 notifications = false
