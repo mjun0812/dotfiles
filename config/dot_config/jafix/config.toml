@@ -1,5 +1,5 @@
 # jafixの共通設定。agent用のhook (config/ai-agents/hooks) と、手元での `jafix check` / `jafix fix` が使う。
-# 設定を書かなくても有効なルール (全角括弧、日本語と英数字・半角括弧の間の空白、康熙部首など) はそのまま使う。
+# 設定を書かなくても有効なルール (全角括弧、康熙部首など) はそのまま使う。
 
 [builtin]
 # AIが多用する語と書き方
@@ -30,6 +30,7 @@ yomiyasu-fragment-run = true
 yomiyasu-cleft-list-ending = true
 yomiyasu-copy-comma-noun = true
 yomiyasu-bare-verb-chain = true
+yomiyasu-renyo-noun = true
 # ダッシュで挟む挿入句と、ダッシュで終える列挙。「用語 — 説明」の区切りには使うので、yomiyasu-dash-decorationは入れない
 yomiyasu-dash-insertion = true
 yomiyasu-dash-list-ending = true
@@ -38,6 +39,12 @@ yomiyasu-dash-list-ending = true
 preset-ja-technical-writing = true
 # PRの表や箇条書きでは1文が長くなるので、長さでは指摘しない
 sentence-length = false
+max-comma = false
+max-kanji-continuous-len = false
+no-exclamation-question-mark = false
+no-hankaku-kana = false
+ja-unnatural-alphabet = false
+no-short-topic-comma = true
 # 文体は文書ごとに決めるので、見出し・本文・箇条書きのそれぞれで多いほうに合わせる
 no-mix-dearu-desumasu = { preferInHeader = "", preferInBody = "", preferInList = "", strict = false }
 # さ入れ言葉とさ抜き言葉
@@ -45,3 +52,13 @@ no-mix-dearu-desumasu = { preferInHeader = "", preferInBody = "", preferInList =
 # 全角の数字とアルファベットを半角にする
 "2.1.8.算用数字" = true
 "2.1.9.アルファベット" = true
+
+# 日本語と半角英数字、インラインコード、強調、リンク、太字の間の空白を削除する
+ja-space-between-half-and-full-width = true
+ja-space-around-code = true
+ja-space-around-emphasis = true
+ja-space-around-link = true
+ja-space-around-strong = true
+
+ja-space-after-exclamation = true
+ja-space-after-question = true
