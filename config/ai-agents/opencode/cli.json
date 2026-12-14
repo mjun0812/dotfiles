@@ -8,6 +8,7 @@
   "plugins": [
     "./herdr-opencode",
     "github:mjun0812/opencode-plugins#main::path:packages/subagent-status",
+    "github:mjun0812/opencode-plugins#main::path:packages/sidechat",
     {
       "package": "github:mjun0812/opencode-plugins#main::path:packages/auto-mode",
       "options": { "keybind": "shift+tab" }
