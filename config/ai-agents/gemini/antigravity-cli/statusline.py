@@ -3,6 +3,7 @@
 
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -12,8 +13,12 @@ if sys.platform == "win32":
 data = json.load(sys.stdin)
 
 BRAILLE = " ⣀⣄⣤⣦⣶⣷⣿"
-R = "\033[0m"
+# Claude Codeがstatus lineの文字に使う灰色。agyは色を付けずに描くので、
+# 自分で付けて見た目を揃える。リセットのたびにこの色へ戻す。
+GRAY = "\033[38;2;153;153;153m"
+R = f"\033[0m{GRAY}"
 DIM = "\033[2m"
+SEP = f" {DIM}│{R} "
 
 
 def gradient(pct):
@@ -145,8 +150,15 @@ used_tokens = sum(
 )
 parts.append(f"{ctx} {_format_token_count(used_tokens)}")
 
+excluded_quota_prefix = None
+if model_name:
+    model_key = f"{model_info.get('id') or ''} {model_info.get('display_name') or ''}"
+    excluded_quota_prefix = "3p-" if "gemini" in model_key.lower() else "gemini-"
+
 for bucket_name, bucket in (data.get("quota") or {}).items():
     if not isinstance(bucket, dict) or bucket.get("disabled"):
+        continue
+    if excluded_quota_prefix and bucket_name.startswith(excluded_quota_prefix):
         continue
     remaining = bucket.get("remaining_fraction")
     if remaining is None:
@@ -165,4 +177,13 @@ cycle_mode = data.get("cycle_mode")
 if cycle_mode:
     parts.append(cycle_mode)
 
-print(f" {DIM}│{R} ".join(parts), end="")
+# agyは幅を超えた行を切り捨てるので、収まらない項目は次の行へ送る。
+width = data.get("terminal_width") or float("inf")
+lines = [[]]
+for part in parts:
+    line = SEP.join([*lines[-1], part])
+    if lines[-1] and len(re.sub(r"\033\[[0-9;]*m", "", line)) > width:
+        lines.append([])
+    lines[-1].append(part)
+
+print("\n".join(GRAY + SEP.join(line) for line in lines), end="")

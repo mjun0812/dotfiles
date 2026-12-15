@@ -57,7 +57,7 @@ _run_agent_profile() (
     codex "${args[@]}" "$@"
 )
 
-CLAUDE_COMMIT_MODEL="sonnet"
+CLAUDE_COMMIT_MODEL="haiku"
 CODEX_COMMIT_MODEL="gpt-6-luna"
 AGY_COMMMIT_MODEL="gemini-3.8-flash-medium"
 
