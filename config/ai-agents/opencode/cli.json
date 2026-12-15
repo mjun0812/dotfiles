@@ -3,7 +3,7 @@
   "theme": { "name": "opencode-transparent" },
   "animations": true,
   "cursor": { "style": "block", "blinking": false },
-  "session": { "image_preview": true, "submit_scroll": "keep" },
+  "session": { "image_preview": true, "submit_scroll": "keep", "verbosity": "medium" },
   "prompt": { "image_preview": true },
   "plugins": [
     "./herdr-opencode",
