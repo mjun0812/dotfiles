@@ -2,12 +2,12 @@
 
 import json
 import os
-import re
 import subprocess
 import sys
 import tempfile
 from collections.abc import Callable, Hashable
 from concurrent.futures import Future, ThreadPoolExecutor
+from itertools import takewhile
 from pathlib import Path
 from time import monotonic, time
 from typing import Any, Generic, TypeVar
@@ -114,7 +114,6 @@ def _respond(
             raise ValueError("Unknown resource URI")
         state = params.get("_meta", {}).get("com.openai/codex-statusline-state", {})
         thread = state.get("thread", {})
-        # Herdr reports no session id until the thread has replied once, so skip the lookup until then.
         tasks = []
         thread_id = thread.get("id")
         if thread_id and state.get("config", {}).get("profile") not in ("bare", "pstack"):
@@ -385,108 +384,46 @@ def _read_git_branch(cwd: str) -> str | None:
 
 
 def _read_workers(key: tuple[str, str | None]) -> list[dict[str, Any]]:
-    """Read the workers of the mjun-orchestrate run in the thread's pane, if any.
-
-    The provider runs under a shared daemon, so the pane's environment variables do not reach it.
-    """
     thread_id, cwd = key
+    if (Path(tempfile.gettempdir()) / f"mjun-orch-worker-{thread_id}").exists():
+        return []
     try:
-        # Avoid polling Herdr and scanning all Codex processes in every idle TUI.
-        if not _has_active_board(Path(cwd or ".").resolve()):
+        run = _orchestrator_run(Path(cwd or ".").resolve(), thread_id)
+        if run is None:
             return []
-        for pane in _herdr_panes(thread_id) or _rex_blocks(thread_id, cwd):
-            # status.sh looks for the board in the repository of its working directory.
-            result = subprocess.run(
-                ["zsh", "-f", STATUS_SCRIPT, "--json", "--pane", pane],
-                cwd=cwd,
-                capture_output=True,
-                text=True,
-                timeout=2,
-                check=True,
-            )
-            if tasks := json.loads(result.stdout)["tasks"]:
-                return tasks
-    except (OSError, subprocess.SubprocessError, json.JSONDecodeError):
-        pass
-    return []
-
-
-def _has_active_board(directory: Path) -> bool:
-    for root in (directory, *directory.parents):
-        if (root / ".git").exists():
-            return any(
-                not re.search(r"^- Ended: ", board.read_text(), re.MULTILINE)
-                for board in (root / ".mjun/orchestrate").glob("*/board.md")
-            )
-    return False
-
-
-def _herdr_panes(thread_id: str) -> list[str]:
-    """Find the thread's Herdr pane by thread id. Empty outside Herdr."""
-    try:
-        listed = subprocess.run(
-            ["herdr", "agent", "list"],
+        result = subprocess.run(
+            ["zsh", "-f", STATUS_SCRIPT, "--json", str(run)],
+            cwd=cwd,
             capture_output=True,
             text=True,
             timeout=2,
             check=True,
         )
-    except (OSError, subprocess.SubprocessError):
+        return json.loads(result.stdout)["tasks"]
+    except (OSError, subprocess.SubprocessError, json.JSONDecodeError):
         return []
-    agents = json.loads(listed.stdout).get("result", {}).get("agents", [])
-    return [
-        agent["pane_id"]
-        for agent in agents
-        if (agent.get("agent_session") or {}).get("value") == thread_id
-    ]
 
 
-def _rex_blocks(thread_id: str, cwd: str | None) -> list[str]:
-    """List the Rex blocks of the Codex TUIs running in the thread's working directory.
-
-    Rex has no lookup from a thread id to its block. Only the orchestrator's block has a board,
-    so other TUIs in the same directory yield no tasks.
-    """
-    # A worker in the orchestrator's directory would otherwise show the orchestrator's workers.
-    # orch-worker-report.sh leaves this mark when a thread receives a worker's request.
-    if os.path.exists(os.path.join(tempfile.gettempdir(), f"mjun-orch-worker-{thread_id}")):
-        return []
-    processes = subprocess.run(
-        ["ps", "-axo", "pid=,tty=,ucomm="],
-        capture_output=True,
-        text=True,
-        timeout=2,
-        check=True,
-    )
-    blocks = []
-    for line in processes.stdout.splitlines():
-        pid, tty, *name = line.split()
-        # The daemon is also named codex, but has no terminal.
-        if name != ["codex"] or tty.startswith("?"):
+def _orchestrator_run(directory: Path, thread_id: str) -> Path | None:
+    # board.sh records the owning thread when it adds the first task. Only status.sh
+    # needs to query the multiplexer, even when several TUIs share the checkout.
+    for root in (directory, *directory.parents):
+        if not (root / ".git").exists():
             continue
-        opened = subprocess.run(
-            ["lsof", "-a", "-d", "cwd", "-p", pid, "-Fn"],
-            capture_output=True,
-            text=True,
-            timeout=2,
-            check=False,
-        )
-        if f"n{cwd}" not in opened.stdout.splitlines():
-            continue
-        environment = subprocess.run(
-            ["ps", "eww", "-o", "command=", "-p", pid],
-            capture_output=True,
-            text=True,
-            timeout=2,
-            check=False,
-        )
-        if block := re.search(r" REX_BLOCK=(\S+)", environment.stdout):
-            blocks.append(block[1])
-    return blocks
+        boards = (root / ".mjun/orchestrate").glob("*/board.md")
+        for board in sorted(boards, key=lambda p: p.stat().st_mtime_ns, reverse=True):
+            with board.open() as stream:
+                header = list(takewhile(lambda line: not line.startswith("## "), stream))
+            if f"- Codex thread: {thread_id}\n" in header:
+                if any(line.startswith("- Ended: ") for line in header):
+                    return None
+                return board.parent
+        break
+    return None
 
 
 if __name__ == "__main__":
-    # Prefer installed binaries over mise shims for both the pane lookup and status.sh.
+    # Prefer installed binaries over mise shims when running status.sh.
     paths = os.environ["PATH"].split(os.pathsep)
     paths.sort(key=lambda path: path.endswith("/mise/shims"))
     os.environ["PATH"] = os.pathsep.join(paths)
