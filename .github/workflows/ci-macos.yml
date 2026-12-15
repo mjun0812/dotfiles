@@ -89,7 +89,7 @@ jobs:
               echo "✗ .config/$name/$merged is NOT merged"
               exit 1
             fi
-            if [[ "$name" = "hunk" ]]; then
+            if [[ "$name" = "hunk" || "$name" = "worktrunk" ]]; then
               target="$target/config.toml"
             fi
             if [[ "$name" = "gh" ]]; then
