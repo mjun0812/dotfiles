@@ -61,6 +61,8 @@ Claude Code、Codex、OpenCode、Antigravity(`config/ai-agents/gemini/`)の設�
 - `rules/*.md`のfrontmatterは、`script/tools/rule-paths.sh`が定義する書式に限る(`prek`が検証する)。
 - Codexのhook定義を変えると、TUIの`/hooks`で再承認が必要になる。
 
+外部リポジトリから購読するskillはAPMで管理する。自作の`mjun0812/skills`も対象とする。追加・更新は`config/ai-agents/apm/apm.yml`と[展開手順](doc/skills_ja.md#プロファイルごとの展開先)に従い、各エージェントの展開先へ直接コピーしない。自作skillの変更は配布元に反映してからAPMで取得する。
+
 ### エージェントごとの個別仕様
 
 読み込み方式やマージ展開の制約など、エージェント固有の扱いをまとめる。
