@@ -53,7 +53,7 @@
 - ブラウザ操作では、ログイン状態が必要な操作とユーザーのChromeでの操作には `playwriter` skillを、ログインが不要な操作には `agent-browser` skillを使うこと。
 - デスクトップアプリの操作には、macOSでは `cua-driver` skillを、Linuxでは `agent-desktop` skillを使うこと。
 - Gitリポジトリでファイルを変更するときは、変更の大小を問わず、依頼専用のworktreeで作業する。依頼用のworktreeがあれば再利用し、ユーザーが作業場所を指定した場合はその指定を優先する。
-- worktreeの作成・切り替え・削除にはWorktrunk(`wt`)を使い、保存先はWorktrunkの設定に従う。操作方法は`worktrunk` skillを参照する。レビューや検証で特定のcommitを固定する一時的なdetached worktreeには`git worktree`を使ってよい。
+- worktreeの作成・切り替え・削除にはWorktrunk(`wt`)を優先する。`wt`がPATHにあれば`worktrunk` skillを参照し、保存先はWorktrunkの設定に従う。`wt`がPATHになければ`git worktree`を使う。レビューや検証で特定のcommitを固定する一時的なdetached worktreeには`git worktree`を使ってよい。
 - データファイルの集計・変換・調査には `duckdb` skillを使うこと。プロジェクトのコードに組み込むデータ処理は、そのプロジェクトの既存の依存に従うこと。
 - pane・tab・windowの操作をterminalやmultiplexerの名前なしで頼まれたら、agentが動いている環境から操作先を決め、その名前を明示されたものとして扱うこと。次を上から順に確かめ、最初に当たったものを使う。どれにも当たらなければ、操作する前にユーザーに確認する。
   1. `HERDR_ENV=1` ならHerdr (`herdr` skill)
