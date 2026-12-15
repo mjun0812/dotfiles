@@ -98,7 +98,28 @@ ln -sfn bin/codex "$MISE_TOOL_INSTALL_PATH/codex"
 # mise管理のPythonではなく、homeのvenvを使うようにする
 _.path = ["~/.venv/bin"]
 
+# mise経由の補完はTabを押すたびに起動コストがかかるため、レジストリの自動補完を無効にする。
+[completions]
+ast-grep = false
+delta = false
+gh = false
+gitleaks = false
+herdr = false
+kubectl = false
+pnpm = false
+prek = false
+ruff = false
+starship = false
+taplo = false
+tree-sitter = false
+ty = false
+uv = false
+uvx = false
+yq = false
+
 [settings]
+# completion.zshがfpathを設定する前にmiseが.zcompdumpを作るのを防ぐ。
+packslip.compinit = false
 upgrade.auto_prune = false
 idiomatic_version_file_enable_tools = []
 pypi.uvx = true
