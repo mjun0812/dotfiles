@@ -8,6 +8,7 @@ import sys
 import tempfile
 from collections.abc import Callable, Hashable
 from concurrent.futures import Future, ThreadPoolExecutor
+from pathlib import Path
 from time import monotonic, time
 from typing import Any, Generic, TypeVar
 
@@ -390,10 +391,13 @@ def _read_workers(key: tuple[str, str | None]) -> list[dict[str, Any]]:
     """
     thread_id, cwd = key
     try:
+        # Avoid polling Herdr and scanning all Codex processes in every idle TUI.
+        if not _has_active_board(Path(cwd or ".").resolve()):
+            return []
         for pane in _herdr_panes(thread_id) or _rex_blocks(thread_id, cwd):
             # status.sh looks for the board in the repository of its working directory.
             result = subprocess.run(
-                ["zsh", STATUS_SCRIPT, "--json", "--pane", pane],
+                ["zsh", "-f", STATUS_SCRIPT, "--json", "--pane", pane],
                 cwd=cwd,
                 capture_output=True,
                 text=True,
@@ -405,6 +409,16 @@ def _read_workers(key: tuple[str, str | None]) -> list[dict[str, Any]]:
     except (OSError, subprocess.SubprocessError, json.JSONDecodeError):
         pass
     return []
+
+
+def _has_active_board(directory: Path) -> bool:
+    for root in (directory, *directory.parents):
+        if (root / ".git").exists():
+            return any(
+                not re.search(r"^- Ended: ", board.read_text(), re.MULTILINE)
+                for board in (root / ".mjun/orchestrate").glob("*/board.md")
+            )
+    return False
 
 
 def _herdr_panes(thread_id: str) -> list[str]:
@@ -472,6 +486,10 @@ def _rex_blocks(thread_id: str, cwd: str | None) -> list[str]:
 
 
 if __name__ == "__main__":
+    # Prefer installed binaries over mise shims for both the pane lookup and status.sh.
+    paths = os.environ["PATH"].split(os.pathsep)
+    paths.sort(key=lambda path: path.endswith("/mise/shims"))
+    os.environ["PATH"] = os.pathsep.join(paths)
     # Two workers keep the branch and worker lookups from waiting on each other.
     with ThreadPoolExecutor(max_workers=2) as executor:
         _main(
