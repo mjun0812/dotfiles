@@ -1,6 +1,7 @@
 #!/usr/bin/env zsh
 # agentが編集したファイルのうち、今回変わった行を校正し、残った指摘をagentへ返すPostToolUse hook。
 #   - Markdown: jafix fixで直し、jafix checkで確認する (設定はconfig/dot_config/jafix/config.toml)。
+#     日本語以外と判定した本文 (英語の文書や段落) は、--skip-non-japaneseで直さず、指摘もしない。
 #   - シェルスクリプト: shellcheckの指摘と、Pythonなど他の言語のコードを`-c` / `-e`やheredocでべた書きした行。
 #     zshのscriptはshellcheckの対象外 (shellcheckはzshに対応しておらず、bashとして読ませると誤った指摘が出る)
 # 変わった行: gitで追跡中のファイルはHEADとの差分で追加・変更された行。追跡外・git管理外のファイルは全行。
@@ -38,8 +39,8 @@ for file in "${(@f)$("$DOTPATH/config/ai-agents/hooks/edited-files.sh")}"; do
                 git rev-parse -q --verify HEAD >/dev/null; then
                 diff_args=(--diff)
             fi
-            jafix fix "${diff_args[@]}" -- "$target" >/dev/null 2>&1
-            jafix check "${diff_args[@]}" --output-format json -- "$target" 2>/dev/null |
+            jafix fix --skip-non-japanese "${diff_args[@]}" -- "$target" >/dev/null 2>&1
+            jafix check --skip-non-japanese "${diff_args[@]}" --output-format json -- "$target" 2>/dev/null |
                 jq -r --arg file "$file" '.findings[] | "\($file):\(.line):\(.column): [\(.rule_ids | join(", "))] \(.message | gsub("\n"; " "))"' 2>/dev/null
         )
         [[ -n $found ]] && report+=("$found")
