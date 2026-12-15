@@ -40,6 +40,9 @@ dependencies:
       path: skills/github/github-issue-create
       targets: [claude, codex, opencode, antigravity]
     - git: mjun0812/skills
+      path: skills/github/github-issue-resolve
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
       path: skills/github/github-issue-update
       targets: [claude, codex, opencode, antigravity]
     - git: mjun0812/skills
@@ -141,6 +144,12 @@ dependencies:
     - git: jupyter-ai-contrib/nb-cli
       path: skills/notebook-cli
       ref: ">=0.0.10"
+      targets: [agent-skills, claude, antigravity]
+    - git: max-sixty/worktrunk
+      path: skills/worktrunk
+      targets: [agent-skills, claude, antigravity]
+    - git: max-sixty/worktrunk
+      path: skills/wt-switch-create
       targets: [agent-skills, claude, antigravity]
     - git: nanaism/yomiyasu
       path: skills/yomiyasu
