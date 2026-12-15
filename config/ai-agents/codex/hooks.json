@@ -99,7 +99,7 @@
       {
         "hooks": [
           {
-            "command": "echo 'request_user_input_asyncとsend_message_to_user_asyncは使わないこと。質問や確認はrequest_user_inputで出して回答を待ち、sleepやwaitで返信を待たないこと。' >&2; exit 2",
+            "command": "echo 'request_user_input_asyncとsend_message_to_user_asyncは使わないこと。質問や確認は直ちにtools.message_user__request_user_inputで行うこと。functions.execのyield_time_msを150000に設定し、質問だけを実行すること。ユーザーの回答を得るまで、他の作業を一切進めないこと。タイムアウトを回答や承認とみなさないこと。推測で先へ進まないこと。ユーザーの返信をsleepやwaitで待たないこと。' >&2; exit 2",
             "timeout": 10,
             "type": "command"
           }
