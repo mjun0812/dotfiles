@@ -54,17 +54,29 @@ const WORKER_STATES: Record<string, { mark?: string; label: string; waiting?: bo
   pending: { mark: "", label: "pending" },
 };
 const WORKERS_REFRESH_MS = 3_000;
+const WORKERS_TIMEOUT_MS = 10_000;
 // コマと間隔は、subagent-statusのスピナーに合わせる
 const SPINNER_FRAMES = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
 const SPINNER_INTERVAL_MS = 80;
 
+// status.shが呼ぶjqやrexのmise shim経由の遅延を避けるため、実バイナリを優先する
+const SCRIPT_ENV = (() => {
+  const path = process.env.PATH;
+  if (!path) return process.env;
+  const parts = path.split(":");
+  parts.sort((a, b) => Number(a.endsWith("/mise/shims")) - Number(b.endsWith("/mise/shims")));
+  return { ...process.env, PATH: parts.join(":") };
+})();
+
 function Workers(props: { context: Plugin.Context }) {
   const { theme } = props.context;
+  const currentMinute = () => Math.floor(Date.now() / 60_000) * 60;
   // 同じ一覧が返るたびに描き直さないよう、中身で比べる
   const [tasks, setTasks] = createSignal<Task[]>([], {
     equals: (a, b) => JSON.stringify(a) === JSON.stringify(b),
   });
-  const [now, setNow] = createSignal(Date.now());
+  // 経過時間は分の単位なので、時刻も分で切り捨てて3秒ごとの無駄な再計算を避ける
+  const [now, setNow] = createSignal(currentMinute());
 
   // TUI pluginは端末のプロセスで動くので、paneの環境変数が読める。HerdrとRexのどちらの外でもorchestratorは動いていない。
   // orchestratorがboardに書くpane IDは、HerdrではpaneのID、RexではblockのIDである
@@ -72,25 +84,40 @@ function Workers(props: { context: Plugin.Context }) {
   if (pane) {
     // orchestratorがboardを書くのに使ったskillと同じ版で読むため、OpenCodeに展開されたskillのscriptを呼ぶ
     const script = `${homedir()}/.config/opencode/skills/mjun-orchestrate/scripts/status.sh`;
-    const refresh = () =>
-      execFile(
+    let disposed = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let child: ReturnType<typeof execFile> | undefined;
+    const refresh = () => {
+      child = execFile(
         "zsh",
-        [script, "--json", "--pane", pane],
-        { timeout: WORKERS_REFRESH_MS },
+        ["-f", script, "--json", "--pane", pane],
+        { timeout: WORKERS_TIMEOUT_MS, env: SCRIPT_ENV },
         (error, stdout) => {
-          let next: Task[] = [];
-          try {
-            if (!error) next = JSON.parse(stdout).tasks;
-          } catch {
-            // 読めない出力は、taskが無いものとして扱う
+          child = undefined;
+          if (disposed) return;
+          if (!error) {
+            try {
+              const parsed = JSON.parse(stdout);
+              if (Array.isArray(parsed?.tasks)) {
+                setNow(currentMinute());
+                setTasks(
+                  parsed.tasks.filter((task: Task) => Object.hasOwn(WORKER_STATES, task.state)),
+                );
+              }
+            } catch {
+              // 一時的な失敗や壊れた出力で表示が途切れないよう、前回の状態を保つ
+            }
           }
-          setNow(Date.now());
-          setTasks(next.filter((task) => Object.hasOwn(WORKER_STATES, task.state)));
+          timer = setTimeout(refresh, WORKERS_REFRESH_MS);
         },
       );
+    };
     refresh();
-    const timer = setInterval(refresh, WORKERS_REFRESH_MS);
-    onCleanup(() => clearInterval(timer));
+    onCleanup(() => {
+      disposed = true;
+      if (timer) clearTimeout(timer);
+      child?.kill();
+    });
   }
 
   // スピナーは、作業中のworkerがいる間だけ進める
@@ -104,6 +131,12 @@ function Workers(props: { context: Plugin.Context }) {
     );
     onCleanup(() => clearInterval(timer));
   });
+
+  // slug配列をキーにして描画し、activityの更新だけで全行のノードを作り直さない
+  const slugs = createMemo(() => tasks().map((task) => task.slug), [], {
+    equals: (a, b) => a.length === b.length && a.every((slug, i) => slug === b[i]),
+  });
+  const taskBySlug = createMemo(() => new Map(tasks().map((task) => [task.slug, task])));
 
   const state = (task: Task) => WORKER_STATES[task.state]!;
   // 判断待ちの行は、行全体を黄色にする
@@ -128,7 +161,7 @@ function Workers(props: { context: Plugin.Context }) {
       // boardの起動時刻は分までなので、経過時間も分の単位で出す
       value: (task) => {
         if (task.started === null) return;
-        const minutes = Math.max(0, Math.floor((now() / 1000 - task.started) / 60));
+        const minutes = Math.max(0, Math.floor((now() - task.started) / 60));
         return minutes < 60 ? `${minutes}m` : `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
       },
     },
@@ -141,7 +174,7 @@ function Workers(props: { context: Plugin.Context }) {
   ];
 
   return (
-    <Show when={tasks().length > 0}>
+    <Show when={slugs().length > 0}>
       <Panel
         context={props.context}
         color={theme.text.feedback.info.base}
@@ -159,7 +192,8 @@ function Workers(props: { context: Plugin.Context }) {
             </Show>
           </text>
         }
-        rows={tasks()}
+        slugs={slugs()}
+        taskOf={(slug) => taskBySlug().get(slug)}
         columns={columns}
       />
     </Show>
@@ -180,7 +214,8 @@ function Panel(props: {
   context: Plugin.Context;
   color: Color;
   title: JSX.Element;
-  rows: Task[];
+  slugs: string[];
+  taskOf: (slug: string) => Task | undefined;
   columns: Column[];
 }) {
   const { theme } = props.context;
@@ -199,13 +234,20 @@ function Panel(props: {
           <For each={props.columns}>
             {(column) => (
               <box flexShrink={column.shrink} minWidth={0}>
-                <For each={props.rows}>
-                  {(row) => (
-                    <text fg={column.fg(row)} wrapMode="none" truncate>
-                      {/* 空の文字列だと行の高さが無くなり、下の行がずれる。 */}
-                      {column.value(row) || " "}
-                    </text>
-                  )}
+                <For each={props.slugs}>
+                  {(slug) => {
+                    const row = () => props.taskOf(slug);
+                    return (
+                      <text
+                        fg={row() ? column.fg(row()!) : theme.text.muted}
+                        wrapMode="none"
+                        truncate
+                      >
+                        {/* 空の文字列だと行の高さが無くなり、下の行がずれる。 */}
+                        {(row() && column.value(row()!)) || " "}
+                      </text>
+                    );
+                  }}
                 </For>
               </box>
             )}

@@ -24,5 +24,7 @@ mark=${TMPDIR:-/tmp}/mjun-orch-worker-$session
 [[ -f $mark ]] || exit 0
 
 report=$(<$mark)
-print -r -- $lines[2] >${report:r}.activity
+tmp=${report:r}.activity.$$
+print -r -- $lines[2] >$tmp
+mv -f $tmp ${report:r}.activity
 exit 0

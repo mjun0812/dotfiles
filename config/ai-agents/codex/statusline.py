@@ -53,6 +53,10 @@ class _MethodNotFound(Exception):
     pass
 
 
+class _RefreshError(Exception):
+    pass
+
+
 def _main(
     git_branch: "_RefreshCache[str, str | None]",
     workers: "_RefreshCache[tuple[str, str | None], list[dict[str, Any]]]",
@@ -350,7 +354,12 @@ class _RefreshCache(Generic[K, V]):
             self._pending = None
             # A thread switch can leave a lookup running for the previous workspace.
             if pending_key == key:
-                self._value = future.result()
+                try:
+                    self._value = future.result()
+                except _RefreshError:
+                    # Keep the last good value when a refresh transiently fails.
+                    pass
+                self._refresh_at = max(self._refresh_at, now + self._interval)
 
         if now >= self._refresh_at:
             self._pending = (key, self._executor.submit(self._read, key))
@@ -396,12 +405,15 @@ def _read_workers(key: tuple[str, str | None]) -> list[dict[str, Any]]:
             cwd=cwd,
             capture_output=True,
             text=True,
-            timeout=2,
+            timeout=10,
             check=True,
         )
-        return json.loads(result.stdout)["tasks"]
-    except (OSError, subprocess.SubprocessError, json.JSONDecodeError):
-        return []
+        tasks = json.loads(result.stdout).get("tasks")
+    except (OSError, subprocess.SubprocessError, json.JSONDecodeError) as exc:
+        raise _RefreshError from exc
+    if not isinstance(tasks, list):
+        raise _RefreshError
+    return tasks
 
 
 def _orchestrator_run(directory: Path, thread_id: str) -> Path | None:

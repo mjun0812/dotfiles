@@ -6,6 +6,7 @@ import type { Register } from "claude-code";
 import type { ShownTask, Snapshot, Task } from "../types";
 
 const REFRESH_MS = 3000;
+const TIMEOUT_MS = 10_000;
 const snapshot = atom({ plugin: "orch-workers", key: "snapshot" } as const, null);
 
 // status.shのstateを、表示の分類 (作業中・判断待ち・待機中・未起動) に分ける
@@ -29,27 +30,38 @@ export const register: Register = (on) => {
     // orchestratorがboardを書くのに使ったskillと同じ版で読むため、Claude Codeに展開されたskillのscriptを呼ぶ
     const script = `${await $.env.get("HOME")}/.claude/skills/mjun-orchestrate/scripts/status.sh`;
     let shown = "null";
+    let inFlight = false;
     $.clock.every(REFRESH_MS, async () => {
-      const ran = await $.process
-        .run(["zsh", script, "--json", "--pane", pane], { timeoutMs: REFRESH_MS })
-        .catch(() => undefined);
-      let tasks: Task[] = [];
+      if (inFlight) return;
+      inFlight = true;
       try {
-        if (ran?.exitCode === 0) tasks = JSON.parse(ran.stdout).tasks;
-      } catch {
-        // 読めない出力は、taskが無いものとして扱う
+        const ran = await $.process
+          .run(["zsh", "-f", script, "--json", "--pane", pane], { timeoutMs: TIMEOUT_MS })
+          .catch(() => undefined);
+        if (ran?.exitCode !== 0) return;
+        let tasks: Task[];
+        try {
+          const parsed = JSON.parse(ran.stdout);
+          if (!Array.isArray(parsed?.tasks)) return;
+          tasks = parsed.tasks;
+        } catch {
+          // 一時的な失敗や壊れた出力で表示が途切れないよう、前回の状態を保つ
+          return;
+        }
+        // doneと、知らないstateのtaskは並べない
+        const shownTasks = tasks.filter((task): task is ShownTask =>
+          Object.hasOwn(STYLES, task.state),
+        );
+        // 経過時間は分の単位なので、時刻も分で切り捨てる。一覧か分が変わったときだけ書き、帯の描き直しを減らす
+        const now = Math.floor((await $.clock.now()) / 60_000) * 60;
+        const value: Snapshot | null = shownTasks.length ? { tasks: shownTasks, now } : null;
+        const json = JSON.stringify(value);
+        if (json === shown) return;
+        shown = json;
+        await update($, snapshot, () => value);
+      } finally {
+        inFlight = false;
       }
-      // doneと、知らないstateのtaskは並べない
-      const shownTasks = tasks.filter((task): task is ShownTask =>
-        Object.hasOwn(STYLES, task.state),
-      );
-      // 経過時間は分の単位なので、時刻も分で切り捨てる。一覧か分が変わったときだけ書き、帯の描き直しを減らす
-      const now = Math.floor((await $.clock.now()) / 60_000) * 60;
-      const value: Snapshot | null = shownTasks.length ? { tasks: shownTasks, now } : null;
-      const json = JSON.stringify(value);
-      if (json === shown) return;
-      shown = json;
-      await update($, snapshot, () => value);
     });
     return next(e);
   });
