@@ -16,13 +16,15 @@
 # usage: orch-worker-report.sh <event> <hookの入力JSON
 # exit: 0 = workerのsession、1 = workerではない
 
-input=$(cat)
-session=$(jq -r '.session_id // ""' <<<$input 2>/dev/null)
+source "${0:A:h}/hook-path.sh"
+
+fields=("${(@0)$(jq --raw-output0 '(.session_id // ""), (.prompt // "")' 2>/dev/null)}")
+session=$fields[1]
 [[ $session =~ '^[[:alnum:]_-]+$' ]] || exit 1
 mark=${TMPDIR:-/tmp}/mjun-orch-worker-$session
 
 if [[ $1 == turn_start ]]; then
-    prompt=$(jq -r '.prompt // ""' <<<$input 2>/dev/null)
+    prompt=$fields[2]
     [[ $prompt =~ 'Write your report to (/[^ ]+/\.mjun/orchestrate/[^ ]+\.md) when you finish' ]] &&
         print -r -- $match[1] >$mark
 fi

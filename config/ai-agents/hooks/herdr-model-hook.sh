@@ -5,11 +5,11 @@
 # --agentを付けると、codexが終わった時点で表示が消える。
 
 set -u
+source "${0:A:h}/hook-path.sh"
 
-input=$(cat)
 [[ ${HERDR_ENV:-} == 1 && -n ${HERDR_PANE_ID:-} ]] || exit 0
-[[ -z $(jq -r '.agent_id // ""' <<<"$input") ]] || exit 0
+model=$(jq -er 'select((.agent_id // "") == "") | .model') || exit 0
 
 "${HERDR_BIN_PATH:-herdr}" pane report-metadata "$HERDR_PANE_ID" \
-    --source agent-model --agent codex --token "model=$(jq -r '.model' <<<"$input")" >/dev/null 2>&1
+    --source agent-model --agent codex --token "model=$model" >/dev/null 2>&1
 exit 0

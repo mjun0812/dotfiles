@@ -12,8 +12,11 @@
 # jafix・shellcheckが無い・失敗した場合は、その検査だけ飛ばしてagentを止めない。
 
 set -u
+source "${0:A:h}/hook-path.sh"
 
-DOTPATH=${0:A:h:h:h:h}
+# 通常のBash実行には編集対象がない。エスケープされたキーや見出しはjqで判定する。
+input=$(cat)
+[[ $input == *file_path* || $input == *'*** '* || $input == *'\u'* ]] || exit 0
 
 command -v jq >/dev/null 2>&1 || exit 0
 
@@ -23,7 +26,7 @@ interp='(^|[^[:alnum:]_.-])(python3?|node|bun|deno|ruby)([[:space:]]+-[^[:space:
 embedded="${interp}[[:space:]]+-[ce]([[:space:]]|\$)|${interp}[[:space:]]*<<"
 
 report=()
-for file in "${(@f)$("$DOTPATH/config/ai-agents/hooks/edited-files.sh")}"; do
+for file in "${(@f)$("${0:A:h}/edited-files.sh" <<<"$input")}"; do
     # "行番号<TAB>指摘"を1件1行で集め、変わった行のものだけ残す
     findings=()
     case $file in

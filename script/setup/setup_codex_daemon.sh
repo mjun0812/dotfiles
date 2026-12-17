@@ -19,7 +19,9 @@ set -euo pipefail
 # miseのpostinstallでは.zprofileが読み込み済みでもPATHにshimsがない。
 # hookはdaemonのPATHを、shellのsnapshotは.zshrcのUSE_MISE_SHIMSを使う。
 typeset -U path
-path=("$HOME/.local/share/mise/shims" $path)
+# agents.zshと同じく、直接起動するRTKのhookだけはshimを通さない。
+mise_data="${MISE_DATA_DIR:-$HOME/.local/share/mise}"
+path=("$mise_data/installs/github-rtk-ai-rtk/latest" "$mise_data/shims" $path)
 export USE_MISE_SHIMS=1
 
 # shim経由でCodexを起動すると、miseが各toolの実体をshimsより前に追加し、daemonが旧版を使い続ける。

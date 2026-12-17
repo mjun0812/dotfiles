@@ -3,7 +3,9 @@ _run_mise_agent() {
     local executable
     executable=$(mise which "$1") || return
     shift
-    USE_MISE_SHIMS=1 PATH="$HOME/.local/share/mise/shims:$PATH" "$executable" "$@"
+    # RTKのhookは各agentが直接起動する。latestリンクなら更新後も旧版に固定されない。
+    local mise_data="${MISE_DATA_DIR:-$HOME/.local/share/mise}"
+    USE_MISE_SHIMS=1 PATH="$mise_data/installs/github-rtk-ai-rtk/latest:$mise_data/shims:$PATH" "$executable" "$@"
 }
 
 alias claude='_run_mise_agent claude --allow-dangerously-skip-permissions'
