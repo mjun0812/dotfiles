@@ -55,6 +55,7 @@ log_section "Installing mise tools..."
 source "$HOME/.zprofile"
 mise install
 mise reshim
+"$DOTPATH/script/setup/setup_mise_skill.sh"
 
 log_section "Applying mise bootstrap..."
 if [ "$(uname -s)" = "Darwin" ]; then

@@ -15,6 +15,12 @@ apm install -g --only apm
 zsh script/setup/setup_agent_profiles.sh
 ```
 
+## このリポジトリ専用のmise skill
+
+`install.sh`はmiseに同梱されたskillとドキュメントへのリンクを`.agents/skills/mise`に作ります。Claude Codeは`.claude/skills/mise`から同じディレクトリを参照します。miseのインストール先は環境によって異なるため、Gitで管理するのはClaude Code用の相対リンクだけです。APMの設定とグローバルのskillは変更しません。
+
+新しいworktreeを作ったときやmiseだけを更新したときは、`./script/setup/setup_mise_skill.sh`を実行します。このスクリプトは`mise skills ls --json`の出力から組み込みの`mise`だけを選びます。
+
 ## APM管理のPrimitives
 
 ### Skills
