@@ -15,6 +15,12 @@ apm install -g --only apm
 zsh script/setup/setup_agent_profiles.sh
 ```
 
+## Repository-only mise skill
+
+`install.sh` links the skill and documentation bundled with mise into `.agents/skills/mise`. Claude Code follows `.claude/skills/mise` to the same directory. The link target depends on the local mise installation, so Git tracks only the relative Claude Code link. APM and global skills are unchanged.
+
+Run `./script/setup/setup_mise_skill.sh` in each new worktree or after updating mise separately. The script selects only the built-in `mise` skill from `mise skills ls --json`.
+
 ## APM-managed Primitives
 
 ### Skills
