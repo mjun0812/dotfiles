@@ -9,23 +9,16 @@
 
 set -u
 
-input=$(cat)
-cwd=$(jq -r '.cwd // ""' <<<"$input")
-file_path=$(jq -r '.tool_input.file_path // ""' <<<"$input")
+# file_pathがないときはpatchの見出しだけを拾う。
+fields=("${(@0)$(jq --raw-output0 '
+    (.cwd // ""),
+    (if (.tool_input.file_path // "") != "" then .tool_input.file_path
+     else (.tool_input.command // "" | scan("(?m)^\\*\\*\\* (?:Add File|Update File|Move to): (.+)$")[])
+     end)
+')}")
+cwd=$fields[1]
 
-files=()
-if [[ -n $file_path ]]; then
-    # Claude Code
-    files=("$file_path")
-else
-    # Codex: patchのファイル見出しからパスを取り出す ("Move to"は移動後のパス)
-    patch=$(jq -r '.tool_input.command // ""' <<<"$input")
-    while IFS= read -r patched_file; do
-        files+=("$patched_file")
-    done < <(sed -nE 's/^\*\*\* (Add File|Update File|Move to): //p' <<<"$patch")
-fi
-
-for file in "${files[@]}"; do
+for file in "${(@)fields[2,-2]}"; do
     # apply_patchのパスはセッションのcwdからの相対パスのことがある
     [[ $file == /* ]] || file="$cwd/$file"
     # 削除したファイルや移動元のパスは存在しないので飛ばす

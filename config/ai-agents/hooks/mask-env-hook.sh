@@ -4,6 +4,7 @@
 # 12文字以上の値はどこに現れても伏せ、12文字未満の値は一般的な文字列と区別できないのでNAME=値の形のときだけ伏せる。
 
 set -u
+source "${0:A:h}/hook-path.sh"
 
 command -v jq >/dev/null 2>&1 || exit 0
 [[ -n ${ZSHRC_LOCAL_VARS:-} ]] || exit 0

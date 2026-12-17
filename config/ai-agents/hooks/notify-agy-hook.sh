@@ -7,6 +7,7 @@
 #     event: pre_invocation | stop
 
 set -u
+source "${0:A:h}/hook-path.sh"
 
 # 応答がこの秒数未満で終わったターンではstopの通知を出さない。
 min_elapsed_sec=300

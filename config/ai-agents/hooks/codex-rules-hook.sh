@@ -8,18 +8,23 @@
 # globは、ファイルのあるgit repositoryのtop level (git管理外ならsessionのcwd) からの相対パスと照合する。
 
 set -u
+source "${0:A:h}/hook-path.sh"
 setopt extended_glob
 
 DOTPATH=${0:A:h:h:h:h}
 
 command -v jq >/dev/null 2>&1 || exit 0
 
-input=$(cat)
-session=$(jq -r '.session_id // "unknown"' <<<"$input")
-cwd=$(jq -r '.cwd // ""' <<<"$input")
+fields=("${(@0)$(jq --raw-output0 '
+    (.session_id // "unknown"), (.cwd // ""), (.hook_event_name // ""),
+    (.tool_input.command // "" | scan("(?m)^\\*\\*\\* (?:Add File|Update File|Move to): (.+)$")[])
+')}")
+session=$fields[1]
+cwd=$fields[2]
+event=$fields[3]
 state_dir="${TMPDIR:-/tmp}/codex-rules-hook/$session"
 
-if [[ $(jq -r '.hook_event_name // ""' <<<"$input") == PostCompact ]]; then
+if [[ $event == PostCompact ]]; then
     rm -rf "$state_dir"
     exit 0
 fi
@@ -27,7 +32,7 @@ fi
 # patchの見出しから、触るファイルをrootからの相対パスで取り出す ("Move to"は移動後のパス)。
 # 追加するファイルはまだ無いので、存在する親ディレクトリからrootを探す
 paths=()
-for file in ${(f)"$(jq -r '.tool_input.command // ""' <<<"$input" | sed -nE 's/^\*\*\* (Add File|Update File|Move to): //p')"}; do
+for file in "${(@)fields[4,-2]}"; do
     [[ $file == /* ]] || file="$cwd/$file"
     dir=${file:h}
     while [[ ! -d $dir ]]; do dir=${dir:h}; done

@@ -6,6 +6,7 @@
 #     action: session-start | pre-invocation | pre-tool-activity | pre-tool-run-command | pre-tool-file-guard | post-tool-report
 
 set -u
+source "${0:A:h}/hook-path.sh"
 
 action=${1:-}
 hooks_dir=${0:A:h}
@@ -47,15 +48,15 @@ pre-invocation)
     ;;
 
 pre-tool-activity)
-    jq '{session_id: (.conversationId // ""), tool_name: (.toolCall.name // ""), tool_input: (.toolCall.args // {})}' <<<"$input" |
-        "$hooks_dir/orch-worker-activity.sh" >/dev/null 2>&1 || true
+    "$hooks_dir/orch-worker-activity.sh" <<<"$input" >/dev/null 2>&1 || true
     print -r -- '{"decision":"allow"}'
     ;;
 
 pre-tool-file-guard)
-    tool_name=$(jq -r '.toolCall.name // ""' <<<"$input")
-    raw_path=$(jq -r '.toolCall.args.Path // ""' <<<"$input")
-    cwd=$(jq -r '.cwd // ""' <<<"$input")
+    fields=("${(@0)$(jq --raw-output0 '(.toolCall.name // ""), (.toolCall.args.Path // ""), (.cwd // "")' <<<"$input")}")
+    tool_name=$fields[1]
+    raw_path=$fields[2]
+    cwd=$fields[3]
     if [[ -z $raw_path ]]; then
         print -r -- '{"decision":"allow"}'
         exit 0
@@ -81,10 +82,9 @@ pre-tool-file-guard)
     ;;
 
 pre-tool-run-command)
-    cwd=$(jq -r '.cwd // ""' <<<"$input")
-    # 末尾の改行がコマンド置換で落ちないように末尾へ "." を足して削る。
-    cmd=$(jq -r '(.toolCall.args.CommandLine // "") + "."' <<<"$input")
-    cmd=${cmd%.}
+    fields=("${(@0)$(jq --raw-output0 '(.cwd // ""), (.toolCall.args.CommandLine // "")' <<<"$input")}")
+    cwd=$fields[1]
+    cmd=$fields[2]
     if [[ -z $cmd ]]; then
         print -r -- '{"decision":"allow"}'
         exit 0
@@ -104,20 +104,22 @@ pre-tool-run-command)
     guard_out=$(jq -n --arg cmd "$cmd" '{tool_name: "Bash", tool_input: {command: $cmd}}' |
         "$hooks_dir/shell-path-guard-hook.sh" 2>/dev/null || true)
     if [[ -n $guard_out ]]; then
-        if [[ $(jq -r '.hookSpecificOutput.permissionDecision // ""' <<<"$guard_out" 2>/dev/null) == deny ]]; then
-            deny_tool "$(jq -r '.hookSpecificOutput.permissionDecisionReason // "コマンドが拒否されました"' <<<"$guard_out")"
-        fi
-        updated=$(jq -r 'if .hookSpecificOutput.updatedInput.command then .hookSpecificOutput.updatedInput.command + "." else "" end' <<<"$guard_out" 2>/dev/null || true)
-        if [[ -n $updated ]]; then
-            cmd=${updated%.}
+        fields=("${(@0)$(jq --raw-output0 '.hookSpecificOutput |
+            (.permissionDecision // ""), (.permissionDecisionReason // "コマンドが拒否されました"), (.updatedInput.command // "")' <<<"$guard_out")}")
+        [[ $fields[1] == deny ]] && deny_tool "$fields[2]"
+        if [[ -n $fields[3] ]]; then
+            cmd=$fields[3]
             rewritten=1
         fi
     fi
 
-    gh_out=$(jq -n --arg cwd "$cwd" --arg cmd "$cmd" '{cwd: $cwd, tool_input: {command: $cmd}}' |
-        "$hooks_dir/gh-body-hook.sh" 2>/dev/null || true)
-    if [[ -n $gh_out && $(jq -r '.hookSpecificOutput.permissionDecision // ""' <<<"$gh_out" 2>/dev/null) == deny ]]; then
-        deny_tool "$(jq -r '.hookSpecificOutput.permissionDecisionReason // "コマンドが拒否されました"' <<<"$gh_out")"
+    if [[ $cmd == *gh* ]]; then
+        gh_out=$(jq -n --arg cwd "$cwd" --arg cmd "$cmd" '{cwd: $cwd, tool_input: {command: $cmd}}' |
+            "$hooks_dir/gh-body-hook.sh" 2>/dev/null || true)
+        if [[ -n $gh_out ]]; then
+            reason=$(jq -r '.hookSpecificOutput | select(.permissionDecision == "deny") | .permissionDecisionReason' <<<"$gh_out")
+            [[ -z $reason ]] || deny_tool "$reason"
+        fi
     fi
 
     if ((rewritten)); then
@@ -128,10 +130,11 @@ pre-tool-run-command)
     ;;
 
 post-tool-report)
-    error_msg=$(jq -r '.error // ""' <<<"$input")
-    file_path=$(jq -r '.toolCall.args.Path // ""' <<<"$input")
-    cwd=$(jq -r '.cwd // ""' <<<"$input")
-    session_id=$(jq -r '.conversationId // ""' <<<"$input")
+    fields=("${(@0)$(jq --raw-output0 '(.error // ""), (.toolCall.args.Path // ""), (.cwd // ""), (.conversationId // "")' <<<"$input")}")
+    error_msg=$fields[1]
+    file_path=$fields[2]
+    cwd=$fields[3]
+    session_id=$fields[4]
     if [[ -z $error_msg && -n $file_path && $session_id =~ '^[[:alnum:]_-]+$' ]]; then
         report_err=$(jq -n --arg cwd "$cwd" --arg path "$file_path" '{cwd: $cwd, tool_input: {file_path: $path}}' |
             "$hooks_dir/report-hook.sh" 2>&1 >/dev/null)

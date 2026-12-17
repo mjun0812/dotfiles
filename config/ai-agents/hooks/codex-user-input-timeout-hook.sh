@@ -7,16 +7,18 @@
 # 文章での質問に切り替えさせる。
 
 set -u
+source "${0:A:h}/hook-path.sh"
 
 max_reasks=5
 
 command -v jq >/dev/null 2>&1 || exit 0
 
-input=$(cat)
-count_file=${TMPDIR:-/tmp}/codex-user-input-timeout-$(jq -r '.turn_id' <<<"$input")
-
 # tool_responseはJSON文字列で届く場合もあるので、objectに揃える
-if ! jq -e '.tool_response | if type == "string" then fromjson else . end | .answers == {}' <<<"$input" >/dev/null 2>&1; then
+fields=("${(@0)$(jq --raw-output0 '
+    .turn_id, (.tool_response | if type == "string" then fromjson else . end | .answers == {})
+')}")
+count_file=${TMPDIR:-/tmp}/codex-user-input-timeout-$fields[1]
+if [[ $fields[2] != true ]]; then
     rm -f "$count_file"
     exit 0
 fi

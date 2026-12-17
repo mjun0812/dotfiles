@@ -2,14 +2,18 @@
 # 他人が作成したIssueの本文だけを保護する。botと作成者を確認できない場合は通す。
 # 通常起動のgh-body-hook.shは同じ解析結果(files、inline)を校正にも使う。
 set -u
+source "${0:A:h}/hook-path.sh"
 
 command -v jq >/dev/null 2>&1 || exit 0
 
 input=$(cat)
-cmd=$(jq -r '.tool_input.command // ""' <<<"$input")
+# JSONのUnicodeエスケープでghが表現される場合は、復号してから判定する。
+[[ $input == *gh* || $input == *'\u'* ]] || exit 0
+fields=("${(@0)$(jq --raw-output0 '(.tool_input.command // ""), (.cwd // "")' <<<"$input")}")
+cmd=$fields[1]
+cwd=$fields[2]
 [[ $cmd == *gh* && ($cmd == *pr* || $cmd == *issue*) && $cmd == *-* ]] || exit 0
 
-cwd=$(jq -r '.cwd // ""' <<<"$input")
 [[ -d $cwd ]] && cd "$cwd"
 
 deny() {

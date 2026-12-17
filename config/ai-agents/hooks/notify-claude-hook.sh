@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+source "${BASH_SOURCE[0]%/*}/hook-path.sh"
 
 # notify-claude-hook.sh
 #
@@ -24,23 +25,22 @@ if printf '%s' "$INPUT" | "${BASH_SOURCE[0]%/*}/orch-worker-report.sh" "$EVENT" 
     exit 0
 fi
 
-jq_get() {
-    printf '%s' "$INPUT" | jq -r "($1) // \"\"" 2>/dev/null || printf ''
-}
-
 # 通知本文に載せるため、改行の除去・連続空白の圧縮・長さ制限を行う。
 # head -cがマルチバイト文字の途中で切った場合の壊れたバイト列はiconv -cで落とす。
 sanitize() {
     printf '%s' "$1" | tr '\n' ' ' | LC_ALL=C sed 's/  */ /g; s/^ *//; s/ *$//' | head -c "$2" | iconv -f UTF-8 -t UTF-8 -c 2>/dev/null || true
 }
 
-CWD="$(jq_get '.cwd')"
-SESSION_ID="$(jq_get '.session_id')"
-MESSAGE="$(jq_get '.message')"
-TOOL_NAME="$(jq_get '.tool_name')"
-LAST_MESSAGE="$(jq_get '.last_assistant_message')"
-ERROR_TYPE="$(jq_get '.error_type')"
-ERROR_MESSAGE="$(jq_get '.error_message')"
+# NUL区切りで、空の項目や本文中の改行も保持する。
+{
+    IFS= read -r -d '' CWD
+    IFS= read -r -d '' SESSION_ID
+    IFS= read -r -d '' MESSAGE
+    IFS= read -r -d '' TOOL_NAME
+    IFS= read -r -d '' LAST_MESSAGE
+    IFS= read -r -d '' ERROR_TYPE
+    IFS= read -r -d '' ERROR_MESSAGE
+} < <(jq --raw-output0 '(.cwd, .session_id, .message, .tool_name, .last_assistant_message, .error_type, .error_message) | . // ""' <<<"$INPUT")
 
 REPO="$(basename "${CWD:-unknown}")"
 SHORT_SID="${SESSION_ID:0:8}"

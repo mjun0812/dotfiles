@@ -3,14 +3,18 @@
 
 set -u
 
-command -v jq >/dev/null 2>&1 || exit 0
-command -v shfmt >/dev/null 2>&1 || exit 0
+# Codexからは解析済みのinputとcmdを引き継いでsourceされる。
+if [[ ${1:-} != codex ]]; then
+    source "${0:A:h}/hook-path.sh"
+    command -v jq >/dev/null 2>&1 || exit 0
+    input=$(cat)
+    fields=("${(@0)$(jq --raw-output0 'select(.tool_name == "Bash") | .tool_input.command // ""' <<<"$input")}")
+    cmd=${fields[1]-}
+fi
 
-input=$(cat)
-# コマンド置換で入力の末尾の改行が消えないようにする。
-cmd=$(jq -r 'select(.tool_name == "Bash") | (.tool_input.command // "") + "."' <<<"$input") || exit 0
-cmd=${cmd%.}
-[[ -n $cmd ]] || exit 0
+# readarrayもreadに含まれる。行継続で単語が分かれている場合はshfmtに任せる。
+[[ $cmd == *path* || $cmd == *read* || $cmd == *mapfile* || $cmd == *$'\\\n'* ]] || exit 0
+command -v shfmt >/dev/null 2>&1 || exit 0
 
 tree=$(shfmt -ln zsh --to-json 2>/dev/null <<<"$cmd") || exit 0
 issues=$(jq -r '
