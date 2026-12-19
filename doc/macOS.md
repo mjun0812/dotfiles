@@ -119,12 +119,13 @@ mise bootstrap services apply --yes
 
 ### Managed Agents
 
-| Label                              | Purpose                                           |
-| ---------------------------------- | ------------------------------------------------- |
-| `dev.mise.headroom-proxy`          | Run `headroom proxy` on `127.0.0.1:8787` at login |
-| `dev.mise.cli-proxy-api`           | Run CLIProxyAPI on `127.0.0.1:8317` at login      |
-| `dev.mise.codex-app-server-daemon` | Start the Codex app-server daemon at login        |
-| `dev.mise.rift`                    | Run the Rift window manager at login (macOS only) |
+| Label                              | Purpose                                              |
+| ---------------------------------- | ---------------------------------------------------- |
+| `dev.mise.headroom-proxy`          | Run `headroom proxy` on `127.0.0.1:8787` at login    |
+| `dev.mise.cli-proxy-api`           | Run CLIProxyAPI on `127.0.0.1:8317` at login         |
+| `dev.mise.codex-app-server-daemon` | Start the Codex app-server daemon at login           |
+| `dev.mise.codex-question-proxy`    | Keep synchronous Codex questions open until answered |
+| `dev.mise.rift`                    | Run the Rift window manager at login (macOS only)    |
 
 The generated plists are `~/Library/LaunchAgents/<label>.plist`.
 
@@ -215,3 +216,18 @@ codex app-server daemon version   # status and versions as JSON
 Use the script for manual restarts. It runs the Codex executable selected by mise directly so that hooks and shells resolve tools through mise shims. Starting the daemon through the Codex shim puts version-specific tool directories ahead of the shims in its inherited `PATH`.
 
 Start a new Remote Control session with `codex --remote unix://`. Add `resume` or `fork` to the command to resume or fork a stored session.
+
+### Codex question proxy
+
+The normal zsh `codex` command connects through a local Unix socket when the `codex-question-proxy` service is running. The proxy forwards each connection to the shared daemon and sets `params.isBlocking` to `true` on synchronous `item/tool/requestUserInput` requests. This keeps the question open until you answer or cancel it. The existing hook handles asynchronous questions separately.
+
+`install.sh` builds the Go implementation and mise starts it at login. To install just the proxy, run these commands from the repository and open a new shell.
+
+```sh
+script/setup/setup_codex.sh go   # use python to select the Python implementation
+mise bootstrap services apply --yes codex-question-proxy
+```
+
+After switching implementations, restart the proxy when no sessions are using it. On macOS run `launchctl kickstart -k gui/$(id -u)/dev.mise.codex-question-proxy`. On Linux run `systemctl --user restart dev.mise.codex-question-proxy.service`. Updating Codex alone does not require rebuilding the proxy.
+
+Explicit `--remote`, `--no-daemon`, noninteractive commands, and separate Codex homes such as bare and pstack bypass the proxy. Use `codex --remote unix://` to connect directly to the shared daemon.
