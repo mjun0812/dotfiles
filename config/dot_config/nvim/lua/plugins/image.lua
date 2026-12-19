@@ -19,7 +19,10 @@ return {
             return
           end
 
-          if image.is_enabled() and vim.tbl_contains(opts.integrations.markdown.filetypes, vim.bo.filetype) then
+          if
+            image.is_enabled()
+            and (vim.bo.filetype == "html" or vim.tbl_contains(opts.integrations.markdown.filetypes, vim.bo.filetype))
+          then
             image.disable()
             paused = true
           end
@@ -598,79 +601,8 @@ return {
         })
       end
 
-      local function preview_html(path)
-        local win = vim.api.nvim_get_current_win()
-        local buf = vim.api.nvim_get_current_buf()
-        local png = vim.fn.tempname() .. ".png"
-        local session = "nvim-" .. vim.fn.getpid() .. "-" .. vim.fn.fnamemodify(png, ":t:r")
-        local commands = {
-          { "open", vim.uri_from_fname(path) },
-          { "screenshot", png, "--full" },
-          { "close" },
-        }
-
-        vim.system(
-          { "agent-browser", "--session", session, "batch" },
-          {
-            stdin = vim.json.encode(commands),
-            text = true,
-          },
-          vim.schedule_wrap(function(result)
-            if result.code ~= 0 then
-              vim.notify("HTMLの描画に失敗しました: " .. result.stderr, vim.log.levels.ERROR)
-              return
-            end
-
-            if
-              vim.api.nvim_get_current_win() == win
-              and vim.api.nvim_get_current_buf() == buf
-              and vim.fn.mode() == "n"
-            then
-              show_fullscreen(png)
-            end
-          end)
-        )
-      end
-
-      local function html_at_cursor()
-        local node = vim.treesitter.get_node({ ignore_injections = true })
-        while node do
-          if node:type() == "html_block" then
-            return vim.treesitter.get_node_text(node, 0)
-          end
-          if node:type() == "fenced_code_block" then
-            local is_html = false
-            for child in node:iter_children() do
-              if child:type() == "info_string" then
-                is_html = vim.treesitter.get_node_text(child, 0):match("^%S+") == "html"
-              elseif is_html and child:type() == "code_fence_content" then
-                return vim.treesitter.get_node_text(child, 0)
-              end
-            end
-            return
-          end
-          node = node:parent()
-        end
-      end
-
-      local function open_fullscreen()
-        if vim.bo.filetype == "html" then
-          if vim.bo.modified or vim.api.nvim_buf_get_name(0) == "" then
-            vim.notify("HTMLを保存してからプレビューしてください", vim.log.levels.INFO)
-            return
-          end
-          preview_html(vim.api.nvim_buf_get_name(0))
-          return
-        end
-
-        local html = html_at_cursor()
-        if html then
-          local path = vim.fn.tempname() .. ".html"
-          -- 一時ファイルからもMarkdownと同じ相対パスで画像やCSSを参照する
-          local base = vim.uri_from_fname(vim.fn.expand("%:p:h")) .. "/"
-          local header = '<!doctype html><meta charset="utf-8"><base href="' .. base .. '">'
-          vim.fn.writefile(vim.split(header .. html, "\n"), path)
-          preview_html(path)
+      local function open_preview()
+        if require("config.html-preview").toggle() then
           return
         end
 
@@ -700,9 +632,9 @@ return {
               desc = "Open image/Mermaid in external viewer",
             })
           end
-          vim.keymap.set("n", "<CR>", open_fullscreen, {
+          vim.keymap.set("n", "<CR>", open_preview, {
             buffer = args.buf,
-            desc = "Preview image, Mermaid or HTML in fullscreen float",
+            desc = "Toggle HTML preview or show image/Mermaid fullscreen",
           })
         end,
       })
