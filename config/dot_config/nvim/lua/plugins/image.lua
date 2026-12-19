@@ -3,6 +3,29 @@ return {
     "3rd/image.nvim",
     lazy = false,
     build = false,
+    config = function(_, opts)
+      local image = require("image")
+      image.setup(opts)
+
+      -- popup描画時のウィンドウ切り替えでVisualモードが解除されるため、選択中は描画を止める
+      local paused = false
+      vim.api.nvim_create_autocmd("ModeChanged", {
+        callback = function()
+          if not vim.v.event.new_mode:match("^[vV\22]") then
+            if paused then
+              paused = false
+              image.enable()
+            end
+            return
+          end
+
+          if image.is_enabled() and vim.tbl_contains(opts.integrations.markdown.filetypes, vim.bo.filetype) then
+            image.disable()
+            paused = true
+          end
+        end,
+      })
+    end,
     opts = {
       backend = "kitty",
       processor = "magick_cli",
