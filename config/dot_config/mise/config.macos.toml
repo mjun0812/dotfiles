@@ -130,3 +130,25 @@ run = "zsh ~/.dotfiles/script/tools/spotlight_exclude.sh"
 [tasks.rift-restart]
 description = "Restart the Rift window manager via launchd"
 run = "launchctl kickstart -k gui/$(id -u)/dev.mise.rift"
+
+[tasks.launchd-list]
+description = "List LaunchAgents in ~/Library/LaunchAgents and their current state"
+shell = "zsh -c"
+run = '''
+typeset -A pids
+launchctl list | while read -r pid exit_code label; do
+  pids[$label]=$pid
+done
+
+printf '%-10s %7s  %s\n' STATE PID LABEL
+for plist in ~/Library/LaunchAgents/*.plist(N); do
+  label=$(plutil -extract Label raw "$plist" 2>/dev/null) || continue
+  pid=${pids[$label]}
+  case $pid in
+    '') state=unloaded ;;
+    -)  state=idle ;;
+    *)  state=running ;;
+  esac
+  printf '%-10s %7s  %s\n' "$state" "${pid:--}" "$label"
+done
+'''
