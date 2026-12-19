@@ -221,13 +221,13 @@ Start a new Remote Control session with `codex --remote unix://`. Add `resume` o
 
 The normal zsh `codex` command connects through a local Unix socket when the `codex-question-proxy` service is running. The proxy forwards each connection to the shared daemon and sets `params.isBlocking` to `true` on synchronous `item/tool/requestUserInput` requests. This keeps the question open until you answer or cancel it. The existing hook handles asynchronous questions separately.
 
-`install.sh` builds the Go implementation and mise starts it at login. To install just the proxy, run these commands from the repository and open a new shell.
+`install.sh` builds the Go proxy and mise starts it at login. To install just the proxy, run these commands from the repository and open a new shell.
 
 ```sh
-script/setup/setup_codex.sh go   # use python to select the Python implementation
+script/setup/setup_codex.sh
 mise bootstrap services apply --yes codex-question-proxy
 ```
 
-After switching implementations, restart the proxy when no sessions are using it. On macOS run `launchctl kickstart -k gui/$(id -u)/dev.mise.codex-question-proxy`. On Linux run `systemctl --user restart dev.mise.codex-question-proxy.service`. Updating Codex alone does not require rebuilding the proxy.
+After rebuilding the proxy, restart it when no sessions are using it. On macOS run `launchctl kickstart -k gui/$(id -u)/dev.mise.codex-question-proxy`. On Linux run `systemctl --user restart dev.mise.codex-question-proxy.service`. Updating Codex alone does not require rebuilding the proxy.
 
 Explicit `--remote`, `--no-daemon`, noninteractive commands, and separate Codex homes such as bare and pstack bypass the proxy. Use `codex --remote unix://` to connect directly to the shared daemon.
