@@ -1,41 +1,37 @@
-### all ignore ###
-*
-.**
+# リポジトリ直下は管理対象だけを許可する
+/*
+!/README.md
+!/AGENTS.md
+!/CLAUDE.md
+!/install.sh
+!/update.sh
+!/.gitignore
+!/.github/
+!/.pre-commit-config.yaml
+!/.oxfmtrc.json
+!/.editorconfig
+!/.jafix.toml
+!/assets/
+!/config/
+!/doc/
+!/script/
+!/templates/
 
-### not ignore ###
-!README.md
-!AGENTS.md
-!CLAUDE.md
-!install.sh
-!update.sh
-!.gitignore
-!.gitmodules
-!.github
-!.github/**
-!.pre-commit-config.yaml
-!.oxfmtrc.json
-!.editorconfig
-!.jafix.toml
-!.agents
-!.agents/skills
-!.agents/skills/**
+# エージェントごとの設定はskillsだけを管理する
+!/.agents/
+/.agents/*
+!/.agents/skills/
 /.agents/skills/mise
-!.claude
-!.claude/skills
-!.claude/skills/**
+!/.claude/
+/.claude/*
+!/.claude/skills/
 
-!assets
-!assets/**
-!config
-!config/**
-!doc
-!doc/**
-!script
-!script/**
-!templates
-!templates/**
-
+# OSとPythonツールの生成物
 .DS_Store
+__pycache__/
+*.pyc
+.ruff_cache/
+
 config/dot_config/mise/github_tokens.toml
 config/dot_config/mise/mise.lock
 config/dot_config/mise/mise.*.lock

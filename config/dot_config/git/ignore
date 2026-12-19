@@ -22,9 +22,8 @@
 .AppleDouble
 .LSOverride
 
-# Icon must end with two \r
-Icon
-
+# Finder custom icon files end with a carriage return
+Icon[[:cntrl:]]
 
 # Thumbnails
 ._*
@@ -52,7 +51,7 @@ Temporary Items
 ### Vim ###
 # Swap
 [._]*.s[a-v][a-z]
-!*.svg  # comment out if you don't need vector files
+!*.svg
 [._]*.sw[a-p]
 [._]s[a-rt-v][a-z]
 [._]ss[a-gi-z]
@@ -97,10 +96,8 @@ $RECYCLE.BIN/
 
 # End of https://www.toptal.com/developers/gitignore/api/macos,linux,windows,vim
 
-.claude/settings.local.json
+**/.claude/settings.local.json
 .claude/plans
 .claude/worktrees
 .ai-handoff/
 .mjun
-
-**/.claude/settings.local.json
