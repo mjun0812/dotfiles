@@ -74,6 +74,7 @@ if [ "$(uname -s)" = "Darwin" ]; then
         /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
     fi
 fi
+zsh "$DOTPATH/script/setup/setup_codex.sh"
 mise bootstrap services apply --yes
 zsh "$DOTPATH/script/setup/setup_codex_daemon.sh" pin
 

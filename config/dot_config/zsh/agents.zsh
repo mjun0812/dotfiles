@@ -8,8 +8,34 @@ _run_mise_agent() {
     USE_MISE_SHIMS=1 PATH="$mise_data/installs/github-rtk-ai-rtk/latest:$mise_data/shims:$PATH" "$executable" "$@"
 }
 
+# 通常の対話セッションだけを共有daemonへ中継する。別のCODEX_HOMEは混ぜない。
+_run_codex() {
+    local socket="$HOME/.local/share/codex-proxy/proxy.sock"
+    local -a opts
+    if [[ ${CODEX_HOME:-$HOME/.codex} == "$HOME/.codex" && -S $socket ]] &&
+        _codex_uses_question_proxy "$@"; then
+        opts=(--remote "unix://$socket")
+        # --remoteでは指定しない限りdaemonの作業ディレクトリで始まる。
+        if [[ $1 != (resume|fork) && ${@[(I)(-C*|--cd|--cd=*)]} == 0 ]]; then
+            opts+=(-C "$PWD")
+        fi
+    fi
+    _run_mise_agent codex "${opts[@]}" "$@"
+}
+
+_codex_uses_question_proxy() {
+    local arg
+    for arg in "$@"; do
+        case $arg in
+        --remote | --remote=* | --no-daemon | --cloud) return 1 ;;
+        exec | e | review | login | logout | mcp | plugin | app-server | remote-control | app | completion | update | doctor | sandbox | debug | apply | a | queue | archive | unarchive | delete | migrate-rollouts | migrate-nfs-db | exec-server | features | help) return 1 ;;
+        esac
+    done
+    return 0
+}
+
 alias claude='_run_mise_agent claude --allow-dangerously-skip-permissions'
-alias codex='_run_mise_agent codex'
+alias codex='_run_codex'
 alias opencode='_run_mise_agent opencode'
 alias agy='_run_mise_agent agy'
 alias codex-full='codex --yolo --dangerously-bypass-hook-trust'

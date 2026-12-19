@@ -159,6 +159,12 @@ description = "Start the Codex app-server daemon"
 command = "~/.dotfiles/script/setup/setup_codex_daemon.sh run"
 restart = "on-failure"
 
+[bootstrap.services.codex-question-proxy]
+scope = "user"
+description = "Keep Codex questions open until answered"
+command = "~/.local/share/codex-proxy/proxy"
+restart = "on-failure"
+
 [bootstrap.services.rex-session-names]
 scope = "user"
 description = "Number the Rex sessions"
