@@ -33,12 +33,12 @@ gh = "latest"
 hunk = { version = "latest", postinstall = '"$HOME"/.dotfiles/script/setup/setup_hunk.sh' }
 
 # Dev tool
+"packslip:github.com/jdx/arbitre" = { version = "latest", minimum_release_age = "0s" }
 ast-grep = "latest"
 fzf = "latest"
 gitleaks = "latest"
 herdr = { version = "latest", minimum_release_age = "0s", postinstall = '"$HOME"/.dotfiles/script/setup/setup_herdr.sh' }
 hyperfine = "latest"
-jactionlint = { version = "latest", minimum_release_age = "0s" }
 kubectl = "latest"
 lua-language-server = "latest"
 ninja = "latest"

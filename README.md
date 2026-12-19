@@ -111,6 +111,7 @@ The [skill catalog](doc/skills.md) lists shared skills and their deployment targ
 | agent-desktop           | Desktop automation CLI for AI agents (Linux)                          |
 | agentsview              | Session browser and usage analytics for AI agents                     |
 | apm                     | Agent package manager                                                 |
+| arbitre                 | GitHub Actions workflow linter                                        |
 | ast-grep                | Structural code search and lint                                       |
 | aws-cli                 | AWS command-line interface                                            |
 | bat                     | Modern `cat` with syntax highlighting                                 |
@@ -138,7 +139,6 @@ The [skill catalog](doc/skills.md) lists shared skills and their deployment targ
 | hyperfine               | Command-line benchmarking tool                                        |
 | imagemagick             | Image processing                                                      |
 | ink                     | Terminal Markdown reader                                              |
-| jactionlint             | GitHub Actions workflow linter                                        |
 | jafix                   | Japanese text proofreader                                             |
 | jq                      | JSON processor                                                        |
 | kubectl                 | Kubernetes CLI                                                        |
