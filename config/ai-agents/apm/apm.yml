@@ -112,9 +112,6 @@ dependencies:
     - git: mjun0812/skills
       path: skills/mjun/mjun-start
       targets: [claude, codex, opencode, antigravity]
-    - git: mjun0812/skills
-      path: skills/mjun/mjun-verify
-      targets: [claude, codex, opencode, antigravity]
     - git: vercel-labs/agent-browser
       path: skills/agent-browser
       ref: ">=0.36.0"
