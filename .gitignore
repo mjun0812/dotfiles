@@ -30,6 +30,7 @@
 .DS_Store
 __pycache__/
 *.pyc
+.pytest_cache/
 .ruff_cache/
 
 config/dot_config/mise/github_tokens.toml
