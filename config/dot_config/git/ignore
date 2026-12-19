@@ -96,6 +96,12 @@ $RECYCLE.BIN/
 
 # End of https://www.toptal.com/developers/gitignore/api/macos,linux,windows,vim
 
+### Python ###
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
 **/.claude/settings.local.json
 .claude/plans
 .claude/worktrees
