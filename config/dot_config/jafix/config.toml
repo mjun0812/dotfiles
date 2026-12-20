@@ -18,8 +18,7 @@ comma-count = { japanese = true }
 short-topic-comma = true
 # 感嘆符と疑問符は使ってよい。直後の空白は調べる。
 sentence-marks = { afterExclamation = true, afterQuestion = true }
-# 「用語 — 説明」の区切りにはダッシュを使う。
-dash = { insertion = true, listEnding = true }
+dash = { character = true, decoration = true, insertion = true, listEnding = true }
 
 [rules.expression]
 ai-vocabulary = true
