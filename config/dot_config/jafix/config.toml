@@ -11,6 +11,8 @@ inflection = true
 style.consistency = { preferInHeader = "", preferInBody = "", preferInList = "", strict = false }
 
 [rules.punctuation]
+# 段落末の句点は任意にする。
+period = false
 # 読点の数だけを調べ、半角カンマの数は制限しない。
 comma-count = { japanese = true }
 short-topic-comma = true
