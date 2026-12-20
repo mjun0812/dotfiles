@@ -45,9 +45,6 @@ export TERMINAL_BROWSER_NO_TELEMETRY=1
 # uv/cargo-dist系インストーラにrcファイルを書き換えさせない
 export INSTALLER_NO_MODIFY_PATH=1
 
-# Vite+のsetupにrcファイルへ追記させない
-# $HOME/.vite-plus/env $HOME/.config/vite-plus/env
-
 # login shellを経由しない非対話shell (CI・エディタ・cron) でもPATHをそろえる。
 if [[ ! -o LOGIN && -z "$__ZPROFILE_SOURCED" && -s "${ZDOTDIR:-$HOME}/.zprofile" ]]; then
     source "${ZDOTDIR:-$HOME}/.zprofile"

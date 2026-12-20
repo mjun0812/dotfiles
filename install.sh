@@ -133,13 +133,6 @@ nvim_log=$(mktemp)
 ) >"$nvim_log" 2>&1 &
 nvim_pid=$!
 
-################ [Node] ################
-# macOS installs vp with mise bootstrap (brew:vite-plus)
-if [ "$(uname -s)" != "Darwin" ]; then
-    log_section "Setting up Vite plus..."
-    $DOTPATH/script/setup/install_vp.sh || echo "vp install/upgrade failed (ignored)"
-fi
-
 ################ [APM] ################
 log_section "Setting up APM..."
 # dotfilesから消したファイルを指すsymlinkが展開先に残っていると、apmは展開を拒否し、何も入れずに終わる。
