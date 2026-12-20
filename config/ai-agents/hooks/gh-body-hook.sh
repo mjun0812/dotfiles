@@ -34,7 +34,7 @@ for target in $targets; do
     # 本文のファイルがあるリポジトリのプロジェクト設定を使わず、共通設定だけで校正する。
     # 日本語以外と判定した本文 (英語のPRやIssue、その中の英語の段落) は直さず、指摘もしない
     cp -- "$file" "$tmp/body.md" || continue
-    if jafix fix --skip-non-japanese -- "$tmp/body.md" >/dev/null 2>&1 && ! cmp -s -- "$file" "$tmp/body.md"; then
+    if jafix fix -- "$tmp/body.md" >/dev/null 2>&1 && ! cmp -s -- "$file" "$tmp/body.md"; then
         if [[ $file == "$tmp"/inline*.md ]]; then
             inline_fix=1
         elif ! cp -- "$tmp/body.md" "$file" 2>/dev/null; then
@@ -42,7 +42,7 @@ for target in $targets; do
         fi
     fi
     bodies+=("$(<"$tmp/body.md")")
-    out=$(jafix check --skip-non-japanese --output-format json "$tmp/body.md" 2>/dev/null)
+    out=$(jafix check --output-format json "$tmp/body.md" 2>/dev/null)
     findings+=("${(@f)$(jq -r --arg label "$label" '.findings[] | "\($label):\(.line):\(.column): [\(.rule_ids | join(", "))] \(.message | gsub("\n"; " "))"' <<<"$out" 2>/dev/null)}")
 done
 ((inline_fix)) && deny 'jafixで自動修正できる箇所があります。本文を.mdファイルに書き、--body-fileで渡してください。'

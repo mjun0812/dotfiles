@@ -1,64 +1,43 @@
-# jafixの共通設定。agent用のhook (config/ai-agents/hooks) と、手元での `jafix check` / `jafix fix` が使う。
-# 設定を書かなくても有効なルール (全角括弧、康熙部首など) はそのまま使う。
+# agentのhookと手元のcheck・fixで使う共通設定。
+presets = ["technical", "anti-ai-slop"]
 
-[builtin]
-# AIが多用する語と書き方
-preset-ai-words-ja = true
-"@textlint-ja/preset-ai-writing" = true
-# 箇条書きの「**見出し**: 説明」の形と、コロンで終わる文の後のリストやコードは使う
-no-ai-list-formatting = false
-no-ai-colon-continuation = false
+[rules.sentence]
+# PRの表や箇条書きでは長い文や漢字の連続を許す。
+length = false
+kanji-run = false
+enumeration = true
+inflection = true
+# 見出し・本文・箇条書きごとに多数派の文体に合わせる。
+style.consistency = { preferInHeader = "", preferInBody = "", preferInList = "", strict = false }
 
-# 執筆時の指示、チャット応答の定型句、仮置きの文字が本文に残っていないかを見る
-yomiyasu-instruction-residue = true
-yomiyasu-chat-response = true
-yomiyasu-placeholder-residue = true
-# 前置き、言い直し、数の宣言、予告のような、中身のない文
-yomiyasu-meta-filler = true
-yomiyasu-summary-restatement = true
-yomiyasu-count-declaration = true
-yomiyasu-meta-intro = true
-yomiyasu-short-mochiron = true
-# 言い切らずにぼかす文末
-yomiyasu-say-hedge = true
-# AIが多用する言い回し、比喩語、意味の薄いカタカナ語
-yomiyasu-ai-phrase = true
-yomiyasu-slop-vocabulary = true
-yomiyasu-katakana-term = true
-# コピー調の書き方 (短文の連続、名詞の並べ止め、動詞の読点列挙)
-yomiyasu-fragment-run = true
-yomiyasu-cleft-list-ending = true
-yomiyasu-copy-comma-noun = true
-yomiyasu-bare-verb-chain = true
-yomiyasu-renyo-noun = true
-# ダッシュで挟む挿入句と、ダッシュで終える列挙。「用語 — 説明」の区切りには使うので、yomiyasu-dash-decorationは入れない
-yomiyasu-dash-insertion = true
-yomiyasu-dash-list-ending = true
+[rules.punctuation]
+# 読点の数だけを調べ、半角カンマの数は制限しない。
+comma-count = { japanese = true }
+short-topic-comma = true
+# 感嘆符と疑問符は使ってよい。直後の空白は調べる。
+sentence-marks = { afterExclamation = true, afterQuestion = true }
+# 「用語 — 説明」の区切りにはダッシュを使う。
+dash = { insertion = true, listEnding = true }
 
-# 日本語の技術文書の規則
-preset-ja-technical-writing = true
-# PRの表や箇条書きでは1文が長くなるので、長さでは指摘しない
-sentence-length = false
-max-comma = false
-max-kanji-continuous-len = false
-no-exclamation-question-mark = false
-no-hankaku-kana = false
-ja-unnatural-alphabet = false
-no-short-topic-comma = true
-# 文体は文書ごとに決めるので、見出し・本文・箇条書きのそれぞれで多いほうに合わせる
-no-mix-dearu-desumasu = { preferInHeader = "", preferInBody = "", preferInList = "", strict = false }
-# さ入れ言葉とさ抜き言葉
-"@textlint-ja/no-insert-dropping-sa" = true
-# 全角の数字とアルファベットを半角にする
-"2.1.8.算用数字" = true
-"2.1.9.アルファベット" = true
+[rules.expression]
+ai-vocabulary = true
+boilerplate = true
 
-# 日本語と半角英数字、インラインコード、強調、リンク、太字の間の空白を削除する
-ja-space-between-half-and-full-width = true
-ja-space-around-code = true
-ja-space-around-emphasis = true
-ja-space-around-link = true
-ja-space-around-strong = true
+[rules.wording]
+hedging = true
+technical-style = true
+verbal-noun = true
 
-ja-space-after-exclamation = true
-ja-space-after-question = true
+[rules.markdown]
+# 箇条書きの「**見出し**: 説明」やコロンの後のリストとコードは許す。
+emphasis = { emphasis = true }
+
+[rules.characters]
+unnatural-alphabet = false
+number = { notation = true, width = true }
+
+[rules.typography]
+katakana = false
+alphabet-width = { half = true }
+spacing = { outer = true, boundary = true }
+inline-spacing = true
