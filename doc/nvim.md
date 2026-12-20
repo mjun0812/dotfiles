@@ -121,14 +121,17 @@ and its suggestions are shown as ghost text via `vim.lsp.inline_completion`.
 All language servers are installed by mise
 and enabled from `lua/config/mise-servers.lua`, so Neovim runs the same versions as the shell.
 
-### Markdown Images and Mermaid (image.nvim / diagram.nvim)
+### Markdown editing and previews
 
-Images and Mermaid blocks in Markdown are shown in a popup when the cursor rests on them. These keys are set only in Markdown buffers (`lua/plugins/image.lua`).
+Markdown buffers display local images, Mermaid diagrams, and HTML blocks inline. Move the cursor into a block to edit its source. Headings keep their `#` markers, and tables keep their grid lines. Rendering HTML can load external images, including badges.
 
-| Key          | Mode   | Description                                                                      |
-| ------------ | ------ | -------------------------------------------------------------------------------- |
-| `<leader>io` | Normal | Open the image or Mermaid diagram under the cursor externally                    |
-| `<CR>`       | Normal | Show the image or Mermaid diagram in a fullscreen float (`q` / `<Esc>` to close) |
+| Key          | Mode   | Description                                                                |
+| ------------ | ------ | -------------------------------------------------------------------------- |
+| `<leader>mp` | Normal | Toggle the full Markdown preview in a right split                          |
+| `<leader>io` | Normal | Open the image or Mermaid diagram under the cursor externally              |
+| `<CR>`       | Normal | Expand an image or diagram, or toggle the preview of an HTML block or file |
+
+The preview split follows unsaved edits. Move into the split to scroll the full document. Press `q` or `<Esc>` inside a preview to close it.
 
 ### Diagnostics (Trouble)
 

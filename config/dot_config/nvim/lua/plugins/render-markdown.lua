@@ -1,8 +1,13 @@
+local inline = require("config.markdown-inline")
+
 return {
   "MeanderingProgrammer/render-markdown.nvim",
   ft = "markdown",
   dependencies = { "nvim-treesitter/nvim-treesitter", "nvim-tree/nvim-web-devicons" },
   opts = {
+    render_modes = { "n", "c", "t", "i" },
+    code = { disable = { "mermaid", "html" } },
+    on = { render = inline.render, clear = inline.clear },
     -- 見出しの記号をアイコンに置き換えず、元の # のまま表示する
     heading = { icons = {} },
     pipe_table = {

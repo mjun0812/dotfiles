@@ -3,18 +3,18 @@ local ns = api.nvim_create_namespace("html-preview")
 local previews = {}
 local M = {}
 
-local function html_block(buf, pos)
+local function block_at(buf, pos, language)
   local node = vim.treesitter.get_node({ bufnr = buf, pos = pos, ignore_injections = true })
   while node do
-    if node:type() == "html_block" then
+    if language == "html" and node:type() == "html_block" then
       return node
     end
     if node:type() == "fenced_code_block" then
-      local is_html = false
+      local matches = false
       for child in node:iter_children() do
         if child:type() == "info_string" then
-          is_html = vim.treesitter.get_node_text(child, buf):match("^%S+") == "html"
-        elseif is_html and child:type() == "code_fence_content" then
+          matches = vim.treesitter.get_node_text(child, buf):match("^%S+") == language
+        elseif matches and child:type() == "code_fence_content" then
           return child
         end
       end
@@ -24,7 +24,12 @@ local function html_block(buf, pos)
   end
 end
 
-local function markdown_renderer()
+function M.fenced_source(language)
+  local node = block_at(api.nvim_get_current_buf(), nil, language)
+  return node and vim.treesitter.get_node_text(node, 0)
+end
+
+function M.markdown_renderer()
   -- miseで導入したMermaid CLIに同梱されるMarkedとMermaidを使う
   local root = vim.trim(vim.system({ "mise", "where", "npm:@mermaid-js/mermaid-cli" }, { text = true }):wait().stdout)
   local modules = vim.uri_from_fname(root .. "/node_modules")
@@ -37,9 +42,16 @@ local function markdown_renderer()
   end
 end
 
+-- 未保存の内容でも元ファイルからの相対パスを維持する
+function M.write_html(source, path, html)
+  local base = vim.uri_from_fname(vim.fn.fnamemodify(api.nvim_buf_get_name(source), ":p:h")) .. "/"
+  local header = '<!doctype html><meta charset="utf-8"><base href="' .. base .. '">'
+  vim.fn.writefile(vim.split(header .. html, "\n"), path)
+end
+
 function M.toggle(full_markdown)
   local source = api.nvim_get_current_buf()
-  local block = not full_markdown and vim.bo.filetype == "markdown" and html_block(source)
+  local block = not full_markdown and vim.bo.filetype == "markdown" and block_at(source, nil, "html")
   if not full_markdown and not block and vim.bo.filetype ~= "html" then
     return false
   end
@@ -54,7 +66,7 @@ function M.toggle(full_markdown)
     local row, col = block:start()
     mark = api.nvim_buf_set_extmark(source, ns, row, col, { right_gravity = false })
   end
-  local render_markdown = full_markdown and markdown_renderer()
+  local render_markdown = full_markdown and M.markdown_renderer()
   local buf = api.nvim_create_buf(false, true)
   vim.bo[buf].bufhidden = "wipe"
   vim.bo[buf].modifiable = false
@@ -111,7 +123,7 @@ function M.toggle(full_markdown)
     end
     local html
     if mark then
-      local node = html_block(source, api.nvim_buf_get_extmark_by_id(source, ns, mark, {}))
+      local node = block_at(source, api.nvim_buf_get_extmark_by_id(source, ns, mark, {}), "html")
       if not node then
         return
       end
@@ -124,10 +136,7 @@ function M.toggle(full_markdown)
       html = render_markdown(html)
     end
 
-    -- 未保存の内容でも元ファイルからの相対パスを維持する
-    local base = vim.uri_from_fname(vim.fn.fnamemodify(api.nvim_buf_get_name(source), ":p:h")) .. "/"
-    local header = '<!doctype html><meta charset="utf-8"><base href="' .. base .. '">'
-    vim.fn.writefile(vim.split(header .. html, "\n"), path)
+    M.write_html(source, path, html)
     local png = vim.fn.tempname() .. ".png"
     local commands = { { "open", vim.uri_from_fname(path) } }
     if full_markdown then

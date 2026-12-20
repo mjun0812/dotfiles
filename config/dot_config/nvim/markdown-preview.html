@@ -1,3 +1,7 @@
+<meta
+  http-equiv="Content-Security-Policy"
+  content="script-src-attr 'none'; frame-src 'none'; object-src 'none'"
+/>
 <style>
   body {
     margin: 28px;
@@ -57,7 +61,18 @@
 <script type="text/plain" id="source">{{markdown}}</script>
 <script>
   const main = document.querySelector("main");
-  main.innerHTML = marked.parse(JSON.parse(document.getElementById("source").textContent));
+  const source = JSON.parse(document.getElementById("source").textContent);
+  if (Array.isArray(source)) {
+    source.forEach(({ text, html }, index) => {
+      const block = document.createElement("section");
+      block.id = "block-" + index;
+      block.style.display = "flow-root";
+      block.innerHTML = html ? text : marked.parse(text);
+      main.append(block);
+    });
+  } else {
+    main.innerHTML = marked.parse(source);
+  }
   const diagrams = main.querySelectorAll("pre > code.language-mermaid");
   async function render() {
     if (diagrams.length) {
