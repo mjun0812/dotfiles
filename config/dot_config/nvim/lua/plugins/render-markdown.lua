@@ -9,7 +9,7 @@ return {
     code = { disable = { "mermaid", "html" } },
     on = { render = inline.render, clear = inline.clear },
     -- 見出しの記号をアイコンに置き換えず、元の # のまま表示する
-    heading = { icons = {} },
+    heading = { icons = {}, backgrounds = {} },
     pipe_table = {
       -- 本文の行の間にも横の罫線を引く
       grid = true,
