@@ -113,7 +113,7 @@
       "/private/tmp"
     ]
   },
-  "model": "opus",
+  "model": "claude-mythos-5-2",
   "hooks": {
     "PreToolUse": [
       {
