@@ -8,6 +8,14 @@ on:
     - cron: "17 21 * * 0"
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+# 既定のshell (bash -e) はpipefailを付けないため、パイプの前段のmiseが失敗しても後段のjqの結果で成否が決まってしまう
+defaults:
+  run:
+    shell: bash
+
 jobs:
   test-macos-brew-packages:
     name: Test macOS packages
@@ -21,10 +29,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install mise
-        uses: jdx/mise-action@v5
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           install: false
           cache: false
@@ -55,10 +63,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install mise
-        uses: jdx/mise-action@v5
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           install: false
           cache: false

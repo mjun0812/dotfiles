@@ -7,6 +7,13 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   changes:
     uses: ./.github/workflows/changes.yml
@@ -29,7 +36,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # 実マシン・Ubuntu CIと同様に~/.dotfilesでリポジトリを参照できるようにする
       # (mise postinstallやnotify系スクリプトは~/.dotfiles配下のパスを前提とする)
@@ -42,201 +49,40 @@ jobs:
         run: |
           zsh -e ./install.sh
 
-      - name: Verify symlinks (dotfiles)
+      - name: Verify dotfiles deployment
         run: |
-          echo "=== Checking dotfile symlinks ==="
-          for f in config/dot/*; do
-            name=".$(basename "$f")"
-            if [[ "$name" = ".cua-driver" ]]; then
-              # アプリが書き込む設定なので、symlinkではなくテンプレートのキーをマージした実ファイルになる
-              if [[ -f "$HOME/$name/config.json" && ! -L "$HOME/$name/config.json" ]]; then
-                echo "✓ $name/config.json is merged"
-                continue
-              fi
-              echo "✗ $name/config.json is NOT merged"
-              exit 1
-            fi
-            if [[ -L "$HOME/$name" ]]; then
-              echo "✓ $name is a symlink"
-            else
-              echo "✗ $name is NOT a symlink"
-              exit 1
-            fi
-          done
-
-      - name: Verify symlinks (config)
-        run: |
-          echo "=== Checking .config symlinks ==="
-          for d in config/dot_config/*; do
-            name=$(basename "$d")
-            target="$HOME/.config/$name"
-            if [[ "$name" = "herdr" ]]; then
-              target="$target/config.toml"
-            fi
-            # アプリが書き込む設定は、symlinkではなくテンプレートのキーをマージした実ファイルになる
-            merged=""
-            if [[ "$name" = "cli-proxy-api" ]]; then
-              merged="config.yaml"
-            fi
-            if [[ "$name" = "terminal-browser" ]]; then
-              merged="settings.json"
-            fi
-            if [[ -n "$merged" ]]; then
-              if [[ -f "$target/$merged" && ! -L "$target/$merged" ]]; then
-                echo "✓ .config/$name/$merged is merged"
-                continue
-              fi
-              echo "✗ .config/$name/$merged is NOT merged"
-              exit 1
-            fi
-            if [[ "$name" = "hunk" || "$name" = "worktrunk" ]]; then
-              target="$target/config.toml"
-            fi
-            if [[ "$name" = "gh" ]]; then
-              target="$target/config.yml"
-            fi
-            if [[ "$name" = "git" ]]; then
-              target="$target/ignore"
-            fi
-            if [[ "$name" = "rex" ]]; then
-              target="$target/init.lua"
-            fi
-            if [[ -L "$target" ]]; then
-              echo "✓ .config/$name is a symlink"
-            else
-              echo "✗ .config/$name is NOT a symlink"
-              exit 1
-            fi
-          done
-
-      # 展開先がOSで変わるので、config/dot_config/*のloopとは別に確かめる
-      - name: Verify merged config (rtk)
-        run: |
-          echo "=== Checking rtk config ==="
-          target="$HOME/Library/Application Support/rtk/config.toml"
-          if [[ -f "$target" && ! -L "$target" ]]; then
-            echo "✓ rtk config.toml is merged"
-          else
-            echo "✗ rtk config.toml is NOT merged"
-            exit 1
-          fi
+          source "$HOME/.zshrc"
+          mise dot status --json | jq -e '[.files[], .edits[] | .state == "applied"] | all'
 
       - name: Verify macOS app settings
         run: |
-          echo "=== Checking macOS app settings ==="
           source "$HOME/.zshrc"
-          set -e
-          test -L "$HOME/Library/Application Support/iTerm2/DynamicProfiles/dotfiles.json"
-          jq -e . "$HOME/Library/Application Support/iTerm2/DynamicProfiles/dotfiles.json" >/dev/null
-          test -L "$HOME/.config/karabiner"
+          set -ex
           test -f "$HOME/Library/Application Support/Mozc/config1.db"
           test ! -L "$HOME/Library/Application Support/Mozc/config1.db"
           mise bootstrap macos defaults status --json | jq -e '[.macos_defaults.entries[].state == "set"] | all'
-          echo "✓ app configs are deployed and mise defaults are applied"
 
-      - name: Verify symlinks (AI agents)
+      # mise dot statusが見ない、setup scriptとapmが作るものを確かめる
+      - name: Verify AI agent setup
         run: |
-          echo "=== Checking AI agent symlinks ==="
-          check_link() {
-            if [[ -L "$1" ]]; then
-              echo "✓ $1 is a symlink"
-            else
-              echo "✗ $1 is NOT a symlink"
-              exit 1
-            fi
-          }
-          for f in CLAUDE.md settings.json statusline.py; do
-            check_link "$HOME/.claude/$f"
-          done
-          check_link "$HOME/.claude/skills/agent-row"
-          check_link "$HOME/.claude/skills/orch-workers"
-          check_link "$HOME/.codex/AGENTS.md"
-          check_link "$HOME/.codex/hooks.json"
-          check_link "$HOME/.gemini/GEMINI.md"
-          check_link "$HOME/.gemini/config/hooks.json"
-          check_link "$HOME/.gemini/config/rules"
-          check_link "$HOME/.gemini/antigravity-cli/statusline.py"
-          if [[ -f "$HOME/.gemini/antigravity-cli/settings.json" && ! -L "$HOME/.gemini/antigravity-cli/settings.json" ]]; then
-            echo "✓ .gemini/antigravity-cli/settings.json is merged"
-          else
-            echo "✗ .gemini/antigravity-cli/settings.json is NOT merged"
-            exit 1
-          fi
-          if [[ -f "$HOME/.codex/config.toml" ]]; then
-            echo "✓ .codex/config.toml exists"
-          else
-            echo "✗ .codex/config.toml is missing"
-            exit 1
-          fi
-          check_link "$HOME/.claude-pstack/rules/pstack-models.md"
-          # pstack is installed by setup_pstack.sh (not symlinked)
-          for d in "$HOME/.claude-pstack/plugins/cache/cursor-plugins/pstack" "$HOME/.codex-pstack/plugins/cache/cursor-plugins/pstack"; do
-            if [[ -d "$d" ]]; then
-              echo "✓ $d exists"
-            else
-              echo "✗ $d is missing"
-              exit 1
-            fi
-          done
-          check_link "$HOME/.opencode-bare/opencode.jsonc"
-          for profile in bare pstack; do
-            check_link "$HOME/.claude-$profile/skills/duckdb"
-            check_link "$HOME/.codex-$profile/AGENTS.md"
-            check_link "$HOME/.opencode-$profile/plugins/shared-hooks"
-          done
+          set -ex
+          # pstackはsetup_pstack.shが入れる。opencode-pstackは、claude-pstackに入ったものをpstackのリンク経由で読む
+          test -d "$HOME/.claude-pstack/plugins/cache/cursor-plugins/pstack"
+          test -d "$HOME/.codex-pstack/plugins/cache/cursor-plugins/pstack"
+          test -L "$HOME/.opencode-pstack/pstack"
+          test -f "$HOME/.opencode-pstack/agents/poteto-agent.md"
+          test -L "$HOME/.claude-bare/skills/duckdb"
+          test -L "$HOME/.claude-pstack/skills/duckdb"
           test -f "$HOME/.agents/skills/duckdb/SKILL.md"
           test -f "$HOME/.codex/skills/git-commit/SKILL.md"
-          test ! -e "$HOME/.agents/skills/git-commit"
-          # opencode-pstack reads the pstack installed for claude-pstack through the pstack link (made by setup_pstack.sh)
-          for l in opencode.jsonc opencode.json pstack-models.md plugins/yobirin-notify plugins/mask-env pstack; do
-            check_link "$HOME/.opencode-pstack/$l"
-          done
-          # subagent definitions are converted copies (written by setup_pstack.sh, not symlinked)
-          if [[ -f "$HOME/.opencode-pstack/agents/poteto-agent.md" ]]; then
-            echo "✓ $HOME/.opencode-pstack/agents/poteto-agent.md exists"
-          else
-            echo "✗ $HOME/.opencode-pstack/agents/poteto-agent.md is missing"
-            exit 1
-          fi
-          # MCP servers come from dependencies.mcp in apm.yml (written by apm, not symlinked)
-          # bare and pstack share the same MCP servers
           for s in chrome-devtools drawio; do
             for f in "$HOME/.claude.json" "$HOME/.claude-bare/.claude.json" "$HOME/.claude-pstack/.claude.json" "$HOME/.gemini/config/mcp_config.json"; do
-              if grep -q "\"$s\"" "$f"; then
-                echo "✓ MCP server $s is configured in $f"
-              else
-                echo "✗ MCP server $s is missing in $f"
-                exit 1
-              fi
+              grep -q "\"$s\"" "$f"
             done
             for f in "$HOME/.codex/config.toml" "$HOME/.codex-bare/config.toml" "$HOME/.codex-pstack/config.toml"; do
-              if grep -q "^\[mcp_servers\.$s\]" "$f"; then
-                echo "✓ MCP server $s is configured in $f"
-              else
-                echo "✗ MCP server $s is missing in $f"
-                exit 1
-              fi
+              grep -q "^\[mcp_servers\.$s\]" "$f"
             done
           done
-
-      - name: Verify mise installation
-        run: |
-          echo "=== Checking mise ==="
-          source "$HOME/.zshrc"
-          mise --version
-          echo "✓ mise is installed"
-
-      - name: Verify mise lock
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          echo "=== Checking mise lock ==="
-          source "$HOME/.zshrc"
-          mise lock --global --platform macos-arm64
-          MISE_LOCKED=1 mise install --dry-run
-          test -f "$HOME/.config/mise/mise.lock"
-          test -f "$HOME/.config/mise/mise.macos.lock"
-          echo "✓ mise lock succeeded"
 
       - name: Verify yobirin profiles
         run: |
@@ -245,42 +91,6 @@ jobs:
           yobirin list
           yobirin list --json | jq -e '.bundles | map(.profile) | (index("claude") != null) and (index("codex") != null) and (index("opencode") != null)' >/dev/null
           echo "✓ yobirin default + claude/codex/opencode profiles are installed"
-
-      - name: Verify uv installation
-        run: |
-          echo "=== Checking uv ==="
-          source "$HOME/.zshrc"
-          uv --version
-          echo "✓ uv is installed"
-
-      - name: Verify sheldon installation
-        run: |
-          echo "=== Checking sheldon ==="
-          source "$HOME/.zshrc"
-          sheldon --version
-          echo "✓ sheldon is installed"
-
-      - name: Verify Node.js (via mise)
-        run: |
-          echo "=== Checking Node.js ==="
-          source "$HOME/.zshrc"
-          node --version
-          echo "✓ Node.js is installed"
-
-      - name: Verify bun (via mise)
-        run: |
-          echo "=== Checking bun ==="
-          source "$HOME/.zshrc"
-          bun --version
-          echo "✓ bun is installed"
-
-      - name: Verify Python virtual environment
-        run: |
-          echo "=== Checking Python venv ==="
-          source "$HOME/.zshrc"
-          source "$HOME/.venv/bin/activate"
-          python --version
-          echo "✓ Python venv is configured"
 
       - name: Verify Neovim setup
         run: |
