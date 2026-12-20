@@ -108,7 +108,7 @@ local function show(buf, win, row, block)
   if not block.image then
     return
   end
-  block.image.max_width_window_percentage = 95
+  block.image.max_width_window_percentage = 65
   block.image.max_height_window_percentage = 45
   if block.text then
     api.nvim_buf_set_extmark(
