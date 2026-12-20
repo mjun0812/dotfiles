@@ -1,0 +1,79 @@
+<style>
+  body {
+    margin: 28px;
+    background: #0d1117;
+    color: #e6edf3;
+    font:
+      18px/1.55 system-ui,
+      sans-serif;
+    overflow-wrap: anywhere;
+  }
+  h1,
+  h2 {
+    border-bottom: 1px solid #30363d;
+    padding-bottom: 0.3em;
+  }
+  a {
+    color: #58a6ff;
+  }
+  img,
+  svg {
+    max-width: 100%;
+    height: auto;
+  }
+  code,
+  pre {
+    background: #161b22;
+    border-radius: 6px;
+    padding: 0.15em 0.35em;
+  }
+  pre {
+    padding: 16px;
+    white-space: pre-wrap;
+  }
+  pre code {
+    padding: 0;
+  }
+  blockquote {
+    margin-left: 0;
+    padding-left: 1em;
+    border-left: 4px solid #30363d;
+    color: #a5afbd;
+  }
+  table {
+    border-collapse: collapse;
+  }
+  th,
+  td {
+    border: 1px solid #30363d;
+    padding: 6px 12px;
+  }
+  tr:nth-child(even) {
+    background: #161b22;
+  }
+</style>
+<script src="{{modules}}/marked/lib/marked.umd.js"></script>
+<main></main>
+<script type="text/plain" id="source">{{markdown}}</script>
+<script>
+  const main = document.querySelector("main");
+  main.innerHTML = marked.parse(JSON.parse(document.getElementById("source").textContent));
+  const diagrams = main.querySelectorAll("pre > code.language-mermaid");
+  async function render() {
+    if (diagrams.length) {
+      const script = document.createElement("script");
+      script.src = "{{modules}}/mermaid/dist/mermaid.min.js";
+      await new Promise((resolve, reject) => {
+        script.onload = resolve;
+        script.onerror = reject;
+        document.head.append(script);
+      });
+      mermaid.initialize({ startOnLoad: false, theme: "dark" });
+      await mermaid.run({ nodes: diagrams });
+    }
+    await Promise.allSettled([...document.images].map((image) => image.decode()));
+  }
+  render().finally(() => {
+    window.previewReady = true;
+  });
+</script>

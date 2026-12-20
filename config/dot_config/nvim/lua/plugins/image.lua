@@ -627,6 +627,9 @@ return {
         pattern = { "markdown", "html" },
         callback = function(args)
           if vim.bo[args.buf].filetype == "markdown" then
+            vim.keymap.set("n", "<leader>mp", function()
+              require("config.html-preview").toggle(true)
+            end, { buffer = args.buf, desc = "Toggle full Markdown preview" })
             vim.keymap.set("n", "<leader>io", open_in_viewer, {
               buffer = args.buf,
               desc = "Open image/Mermaid in external viewer",

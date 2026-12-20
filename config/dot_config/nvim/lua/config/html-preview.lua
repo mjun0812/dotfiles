@@ -24,10 +24,23 @@ local function html_block(buf, pos)
   end
 end
 
-function M.toggle()
+local function markdown_renderer()
+  -- miseで導入したMermaid CLIに同梱されるMarkedとMermaidを使う
+  local root = vim.trim(vim.system({ "mise", "where", "npm:@mermaid-js/mermaid-cli" }, { text = true }):wait().stdout)
+  local modules = vim.uri_from_fname(root .. "/node_modules")
+  local template = api.nvim_get_runtime_file("markdown-preview.html", false)[1]
+  local page = table.concat(vim.fn.readfile(template), "\n"):gsub("{{modules}}", modules)
+  return function(text)
+    return page:gsub("{{markdown}}", function()
+      return vim.json.encode(text):gsub("<", "\\u003c")
+    end)
+  end
+end
+
+function M.toggle(full_markdown)
   local source = api.nvim_get_current_buf()
-  local block = vim.bo.filetype == "markdown" and html_block(source)
-  if not block and vim.bo.filetype ~= "html" then
+  local block = not full_markdown and vim.bo.filetype == "markdown" and html_block(source)
+  if not full_markdown and not block and vim.bo.filetype ~= "html" then
     return false
   end
   if previews[source] then
@@ -41,6 +54,7 @@ function M.toggle()
     local row, col = block:start()
     mark = api.nvim_buf_set_extmark(source, ns, row, col, { right_gravity = false })
   end
+  local render_markdown = full_markdown and markdown_renderer()
   local buf = api.nvim_create_buf(false, true)
   vim.bo[buf].bufhidden = "wipe"
   vim.bo[buf].modifiable = false
@@ -63,9 +77,28 @@ function M.toggle()
   end
 
   local function draw()
-    if image then
-      image:render({ width = api.nvim_win_get_width(win), height = api.nvim_win_get_height(win) })
+    if not image then
+      return
     end
+    local width, height = api.nvim_win_get_width(win), api.nvim_win_get_height(win)
+    if not full_markdown then
+      image:render({ width = width, height = height })
+      return
+    end
+
+    -- プレビューと同じ高さのバッファを用意し、スクロール量だけ画像の上端を切り取る
+    local utils = require("image/utils")
+    local _, rows =
+      utils.math.adjust_to_aspect_ratio(utils.term.get_size(), image.image_width, image.image_height, width, 0)
+    local lines = api.nvim_buf_line_count(buf)
+    if lines ~= rows then
+      vim.bo[buf].modifiable = true
+      api.nvim_buf_set_lines(buf, math.min(rows, lines), -1, false, vim.fn["repeat"]({ "" }, math.max(0, rows - lines)))
+      vim.bo[buf].modifiable = false
+    end
+    local top = vim.fn.getwininfo(win)[1].topline - 1
+    image.render_offset_top = -top
+    image:render({ width = width, height = 0, y = top })
   end
 
   local function update()
@@ -87,12 +120,21 @@ function M.toggle()
       html = table.concat(api.nvim_buf_get_lines(source, 0, -1, false), "\n")
     end
 
+    if render_markdown then
+      html = render_markdown(html)
+    end
+
     -- 未保存の内容でも元ファイルからの相対パスを維持する
     local base = vim.uri_from_fname(vim.fn.fnamemodify(api.nvim_buf_get_name(source), ":p:h")) .. "/"
     local header = '<!doctype html><meta charset="utf-8"><base href="' .. base .. '">'
     vim.fn.writefile(vim.split(header .. html, "\n"), path)
     local png = vim.fn.tempname() .. ".png"
-    local commands = { { "open", vim.uri_from_fname(path) }, { "screenshot", png, "--full" } }
+    local commands = { { "open", vim.uri_from_fname(path) } }
+    if full_markdown then
+      table.insert(commands, 1, { "set", "viewport", "800", "600" })
+      table.insert(commands, { "wait", "--fn", "window.previewReady === true" })
+    end
+    table.insert(commands, { "screenshot", png, "--full" })
     busy = true
     vim.system(
       { "agent-browser", "--session", session, "--idle-timeout", "1m", "batch" },
@@ -110,7 +152,7 @@ function M.toggle()
           return
         end
         if result.code ~= 0 then
-          vim.notify("HTMLの描画に失敗しました: " .. result.stderr, vim.log.levels.ERROR)
+          vim.notify("プレビューの描画に失敗しました: " .. result.stderr, vim.log.levels.ERROR)
           return
         end
         clear_image()
@@ -141,6 +183,9 @@ function M.toggle()
       timer:start(500, 0, vim.schedule_wrap(update))
     end,
   })
+  if full_markdown then
+    api.nvim_create_autocmd("WinScrolled", { group = group, pattern = tostring(win), callback = draw })
+  end
   api.nvim_create_autocmd("WinResized", { group = group, callback = draw })
   api.nvim_create_autocmd("BufWinLeave", { group = group, buffer = source, callback = vim.schedule_wrap(close) })
   api.nvim_create_autocmd("BufWipeout", {
