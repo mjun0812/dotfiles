@@ -67,7 +67,8 @@ end
 local function capture(ctx, state, batch)
   local page = vim.fn.tempname() .. ".html"
   local commands = {
-    { "set", "viewport", "800", "600" },
+    -- Retinaの広いペインでも、CSSのレイアウトを変えずに十分な解像度を確保する
+    { "set", "viewport", "800", "600", "3" },
     { "open", vim.uri_from_fname(page) },
     { "wait", "--fn", "window.previewReady === true" },
   }
@@ -107,9 +108,9 @@ local function show(buf, win, row, block)
   if not block.image then
     return
   end
+  block.image.max_width_window_percentage = 95
+  block.image.max_height_window_percentage = 45
   if block.text then
-    block.image.max_width_window_percentage = 95
-    block.image.max_height_window_percentage = 45
     api.nvim_buf_set_extmark(
       buf,
       ns,

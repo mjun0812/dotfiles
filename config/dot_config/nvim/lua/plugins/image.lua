@@ -56,8 +56,6 @@ return {
         org = { enabled = false },
       },
 
-      max_width = 80,
-      max_height = 24,
       max_width_window_percentage = 60,
       max_height_window_percentage = 25,
 
