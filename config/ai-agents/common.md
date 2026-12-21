@@ -6,3 +6,4 @@
 - Gitリポジトリでファイルを変更するときは、変更の大小を問わず、依頼専用のworktreeで作業する。依頼用のworktreeがあれば再利用し、ユーザーが作業場所を指定した場合はその指定を優先する。
 - worktreeの作成・切り替え・削除にはWorktrunk(`wt`)を優先する。`wt`がPATHにあれば`worktrunk` skillを参照し、保存先はWorktrunkの設定に従う。`wt`がPATHになければ`git worktree`を使う。レビューや検証で特定のcommitを固定する一時的なdetached worktreeには`git worktree`を使ってよい。
 - 端末の指定がない場合は`HERDR_ENV=1`ならHerdr、`REX_BLOCK`があればRex、それ以外は`TERM_PROGRAM`に従ってWezTermかGhosttyを使う。操作先を特定できなければユーザーに確認する。
+- `REX_BLOCK`がある環境でHTMLや資料をユーザーに見せるときは、外部アプリではなくRexの隣paneに開く(明示された場合を除く)。HTMLやWebページは`leaf` skill(`leaf browser`)を優先し、無ければ`terminal-browser` skillを使う。Markdown・PDF・画像・diffなどは`leaf` skill(`leaf open` / `leaf diff`)を使い、どちらも無ければ通常の手段で開く。

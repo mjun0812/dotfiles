@@ -60,6 +60,9 @@
   2. `REX_BLOCK` があればRex (`rex` skill)
   3. `TERM_PROGRAM=WezTerm` ならWezTerm (`wezterm-control` skill)
   4. `TERM_PROGRAM=ghostty` ならGhostty (`ghostty-control` skill)
+- `REX_BLOCK` が設定されている環境で、`exhtml` などで生成したHTMLや資料をユーザーに見せるときは、`open` で外部アプリを開く代わりにRexの隣のpaneに開くこと(外部アプリで開くよう明示された場合を除く)。
+  - JSやインタラクティブな表示が必要なHTMLやWebページは、`leaf` skill (`leaf browser`) を優先して使い、`leaf` が無ければ `terminal-browser` skill を使う。どちらも無ければ通常の手段で開く。
+  - Markdown・PDF・画像・diffなどの静的な資料は、`leaf` skill (`leaf open` / `leaf diff`) を使う。
 - 名前の変更、importの更新、APIの移行のように、同じ形の編集が1ファイルの3か所以上、または3ファイル以上に及ぶときは、長いpatchを書かずに `python3 - <<'PY'` のスクリプト1本でまとめて置き換えること。置き換えごとに、対象が1か所だけであることを `assert s.count(old) == 1` で確かめる。
 - 1〜2ファイルへの小さな編集と、箇所ごとに内容が異なる編集には、通常の編集ツールを使うこと。
 
