@@ -58,6 +58,7 @@ Claude Code、Codex、OpenCode、Antigravity(`config/ai-agents/gemini/`)の設�
 
 - `apm.yml`は`config/ai-agents/apm/`に置く。APMはマニフェスト配下をパッケージのソースとみなし、そこを指すhook設定のリンクへの書き込みを拒否する。
 - このリポジトリ専用のskillは`.agents/skills/`に置き、`.claude/skills/`からシンボリックリンクする。
+- 共通指示のうちSubAgentの節を除く行は、4ファイルすべてに置くか、1ファイルだけに置く(`prek`が検証する)。
 - `rules/*.md`のfrontmatterは、`script/tools/rule-paths.sh`が定義する書式に限る(`prek`が検証する)。
 - Codexのhook定義を変えると、TUIの`/hooks`で再承認が必要になる。
 

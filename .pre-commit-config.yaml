@@ -59,6 +59,14 @@ repos:
         files: ^config/ai-agents/rules/.*\.md$
         pass_filenames: true
 
+      # 4エージェントのglobal指示は手で揃えているので、共通の行の更新漏れを止める
+      - id: agent-instructions
+        name: agent instructions
+        entry: script/tools/check-agent-instructions.sh
+        language: system
+        files: ^config/ai-agents/(claude/CLAUDE|codex/AGENTS|opencode/AGENTS|gemini/GEMINI)\.md$
+        pass_filenames: false
+
       # config/dot・config/dot_configに足したものは、mise dot applyが展開するようにdotfiles.tomlにも宣言する
       - id: dotfiles-entries
         name: dotfiles entries
