@@ -67,6 +67,11 @@
 
 require git, zsh, curl, unzip (and libatomic on Rocky Linux for Node.js 26)
 
+On Linux, terminal-browser also needs these libraries to start:
+
+- Ubuntu: `libnss3 libgtk-3-0 libasound2t64 libgbm1` (`libasound2` on 22.04)
+- Rocky Linux: `nss gtk3 alsa-lib mesa-libgbm`
+
 ```bash
 git clone https://github.com/mjun0812/dotfiles.git ~/.dotfiles
 cd ~/.dotfiles
@@ -167,7 +172,7 @@ The [skill catalog](doc/skills.md) lists shared skills and their deployment targ
 | stylua                  | Lua formatter                                                         |
 | swiftlint               | Swift linter (macOS)                                                  |
 | taplo                   | TOML formatter                                                        |
-| terminal-browser        | Chromium browser drawn inside the terminal (macOS)                    |
+| terminal-browser        | Chromium browser drawn inside the terminal                            |
 | tex-fmt                 | LaTeX formatter                                                       |
 | tmux                    | Terminal multiplexer                                                  |
 | tree-sitter             | Parser generator tool                                                 |

@@ -7,6 +7,8 @@
 # macOSではCua Driverを使うので、Linuxにだけ入れる
 # bunがpackageのinstall scriptを止めるので、native binaryへのlinkをここで行う。止まったままだと毎回Node launcher経由で起動する
 "npm:agent-desktop" = { version = "latest", postinstall = 'node "$MISE_TOOL_INSTALL_PATH/node_modules/agent-desktop/scripts/postinstall.js"' }
+# macOSではcaskで入れる。配布元に版の一覧が無いので、最新版の版とSHA-256が書かれたinstall scriptから読む
+"http:terminal-browser" = { version = "latest", minimum_release_age = "0s", url = "https://terminal-browser.sh/install/dl/stable/v{{ version }}/terminal-browser-linux-{{ arch() }}.tar.gz", version_list_url = "https://terminal-browser.sh/install", version_regex = 'VERSION="v([\d.]+)"', checksum_url = "https://terminal-browser.sh/install", checksum_expr = '"sha256:" + split(filter(split(body, "\n"), { # contains url })[0], url + " ")[1][:64]' }
 # headroom-aiはPython >= 3.10を要求するが、uvはsystemのpython3 (Rocky 9では3.9) を優先するためPython要件を明示する
 "pypi:headroom-ai" = { version = "latest", extras = "proxy,code", postinstall = '''
     systemctl --user restart dev.mise.headroom-proxy.service 2>/dev/null || true
