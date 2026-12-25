@@ -63,7 +63,8 @@ ty = "latest"
 
 # npm packages
 "npm:@github/copilot-language-server" = "latest"
-"npm:@mermaid-js/mermaid-cli" = "latest"
+# puppeteerのinstall scriptが、mmdcの描画に使うChromeを取得する
+"npm:@mermaid-js/mermaid-cli" = { version = "latest", allow_builds = ["puppeteer"] }
 "npm:ccusage" = "latest"
 "npm:neovim" = "latest"
 "npm:oxfmt" = "latest"
