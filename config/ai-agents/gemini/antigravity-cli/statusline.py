@@ -166,10 +166,10 @@ for bucket_name, bucket in (data.get("quota") or {}).items():
     label = bucket_name.removeprefix("gemini-") or bucket_name
     parts.append(fmt(label, (1.0 - float(remaining)) * 100))
 
-cwd = (data.get("workspace") or {}).get("current_dir") or data.get("cwd")
-if cwd:
-    parts.append(f"{DIM}{R} {short_path(cwd)}")
-    branch = git_branch(cwd)
+directory = (data.get("workspace") or {}).get("project_dir")
+if directory:
+    parts.append(f"{DIM}{R} {short_path(directory)}")
+    branch = git_branch(directory)
     if branch:
         parts.append(f"{DIM}{R} {branch}")
 
