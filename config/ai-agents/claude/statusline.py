@@ -155,10 +155,14 @@ week = (rate_limits.get("seven_day") or {}).get("used_percentage")
 if week is not None:
     parts.append(fmt("7d", week))
 
-cwd = (data.get("workspace") or {}).get("current_dir") or data.get("cwd")
-if cwd:
-    parts.append(f"{DIM}{R} {short_path(cwd)}")
-    branch = git_branch(cwd)
+# current_dirはClaudeがBashでcdするたびに変わるため、起動時や/cd、worktreeへの移動で
+# 決まるディレクトリを表示する。
+directory = (data.get("worktree") or {}).get("path") or (
+    data.get("workspace") or {}
+).get("project_dir")
+if directory:
+    parts.append(f"{DIM}{R} {short_path(directory)}")
+    branch = git_branch(directory)
     if branch:
         parts.append(f"{DIM}{R} {branch}")
 
