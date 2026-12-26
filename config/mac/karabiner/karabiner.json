@@ -109,6 +109,15 @@
             "vendor_id": 14477
           },
           "ignore": true
+        },
+        {
+          "identifiers": {
+            "is_keyboard": true,
+            "is_pointing_device": true,
+            "product_id": 50,
+            "vendor_id": 14477
+          },
+          "ignore": false
         }
       ],
       "fn_function_keys": [

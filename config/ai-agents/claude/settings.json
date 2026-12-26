@@ -113,7 +113,7 @@
       "/private/tmp"
     ]
   },
-  "model": "claude-mythos-5-2",
+  "model": "opus",
   "hooks": {
     "PreToolUse": [
       {
@@ -273,6 +273,9 @@
       "effortLevel": "xhigh"
     },
     "claude-mythos-5-2": {
+      "effortLevel": "high"
+    },
+    "claude-opus-5-6": {
       "effortLevel": "high"
     }
   },
