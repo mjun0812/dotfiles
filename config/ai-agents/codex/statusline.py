@@ -4,13 +4,9 @@ import json
 import os
 import subprocess
 import sys
-import tempfile
-from collections.abc import Callable, Hashable
 from concurrent.futures import Future, ThreadPoolExecutor
-from itertools import takewhile
-from pathlib import Path
-from time import monotonic, time
-from typing import Any, Generic, TypeVar
+from time import monotonic
+from typing import Any
 
 URI = "ui://dotfiles-statusline/footer"
 TOOL = {
@@ -27,40 +23,17 @@ MODEL_COLOR = "#f6e2b7"
 MUTED_COLOR = "#a6a6a6"
 FIVE_HOUR_COLOR = "#e990a9"
 MODE_COLOR = "#c8a9ee"
-WORKING_COLOR = "#a6e3a1"
-WAITING_COLOR = "#f9e2af"
 # Codex trims ordinary spaces at the edges of text nodes, including bar padding.
 BRAILLE = "\N{BRAILLE PATTERN BLANK}⣀⣄⣤⣦⣶⣷⣿"
 GIT_REFRESH_SECONDS = 2
-WORKERS_REFRESH_SECONDS = 3
-# Read with the skill version deployed for Codex, the one the orchestrator used to write the board.
-STATUS_SCRIPT = os.path.expanduser("~/.codex/skills/mjun-orchestrate/scripts/status.sh")
-ACTIVITY_MAX_LEN = 24
-# Map status.sh states to display groups (waiting, working, idle, pending).
-# Other states (idle, unknown, no-pane) count as idle; done tasks are not shown.
-WORKER_GROUPS = {
-    "working": "working",
-    "needs-user": "waiting",
-    "blocked": "waiting",
-    "pending": "pending",
-}
 Leaf = str | dict[str, object]
-K = TypeVar("K", bound=Hashable)
-V = TypeVar("V")
 
 
 class _MethodNotFound(Exception):
     pass
 
 
-class _RefreshError(Exception):
-    pass
-
-
-def _main(
-    git_branch: "_RefreshCache[str, str | None]",
-    workers: "_RefreshCache[tuple[str, str | None], list[dict[str, Any]]]",
-) -> None:
+def _main(git_branch: "_GitBranchCache") -> None:
     for line in sys.stdin.buffer:
         reply: dict[str, object] = {"jsonrpc": "2.0", "id": None}
         try:
@@ -74,7 +47,7 @@ def _main(
             else:
                 reply["id"] = request["id"]
                 reply["result"] = _respond(
-                    method, request.get("params", {}), git_branch, workers
+                    method, request.get("params", {}), git_branch
                 )
         except (json.JSONDecodeError, UnicodeDecodeError):
             reply["error"] = {"code": -32700, "message": "Parse error"}
@@ -86,10 +59,7 @@ def _main(
 
 
 def _respond(
-    method: str,
-    params: dict[str, Any],
-    git_branch: "_RefreshCache[str, str | None]",
-    workers: "_RefreshCache[tuple[str, str | None], list[dict[str, Any]]]",
+    method: str, params: dict[str, Any], git_branch: "_GitBranchCache"
 ) -> dict[str, object]:
     if method == "initialize":
         return {
@@ -117,28 +87,19 @@ def _respond(
         if params.get("uri") != URI:
             raise ValueError("Unknown resource URI")
         state = params.get("_meta", {}).get("com.openai/codex-statusline-state", {})
-        thread = state.get("thread", {})
-        tasks = []
-        thread_id = thread.get("id")
-        if thread_id and state.get("config", {}).get("profile") not in ("bare", "pstack"):
-            key = (thread_id, thread.get("workspace", {}).get("cwd"))
-            tasks = workers.get(key) or []
-        tree = _with_workers(_render(state, git_branch), tasks)
         return {
             "contents": [
                 {
                     "uri": URI,
                     "mimeType": "application/json",
-                    "text": json.dumps(tree, ensure_ascii=False),
+                    "text": json.dumps(_render(state, git_branch), ensure_ascii=False),
                 }
             ]
         }
     raise _MethodNotFound(method)
 
 
-def _render(
-    state: dict[str, Any], git_branch: "_RefreshCache[str, str | None]"
-) -> dict[str, object]:
+def _render(state: dict[str, Any], git_branch: "_GitBranchCache") -> dict[str, object]:
     thread = state.get("thread", {})
     model = thread.get("model", {})
     model_label = model.get("display_name", "Codex")
@@ -189,59 +150,6 @@ def _render(
         groups.append(profile)
 
     return _wrapping_row(groups)
-
-
-def _with_workers(
-    status_row: dict[str, object], tasks: list[dict[str, Any]]
-) -> dict[str, object]:
-    """Add a one-line summary of mjun-orchestrate workers under the status line."""
-    tasks = [task for task in tasks if task["state"] != "done"]
-    if not tasks:
-        return status_row
-
-    groups: dict[str, list[dict[str, Any]]] = {
-        "waiting": [],
-        "working": [],
-        "idle": [],
-        "pending": [],
-    }
-    for task in tasks:
-        groups[WORKER_GROUPS.get(task["state"], "idle")].append(task)
-    # Show only the most recent activity so later workers are not pushed off a narrow line.
-    latest = max(
-        (task for task in groups["working"] if task["activity"]),
-        key=lambda task: task["activity_at"] or 0,
-        default=None,
-    )
-
-    children: list[Leaf] = [f"workers {len(tasks) - len(groups['pending'])}"]
-    for task in groups["waiting"]:
-        children.append(_colored(f"! {task['slug']} needs you", WAITING_COLOR))
-    for task in groups["working"]:
-        text = " ".join(filter(None, [task["slug"], _elapsed(task["started"])]))
-        if task is latest:
-            activity = task["activity"]
-            if len(activity) > ACTIVITY_MAX_LEN:
-                activity = activity[: ACTIVITY_MAX_LEN - 1] + "…"
-            text += f" · {activity}"
-        children.append(_row([_colored("●", WORKING_COLOR), _colored(text, MUTED_COLOR)]))
-    for task in groups["idle"]:
-        children.append(_colored(f"󰏤 {task['slug']} idle", MUTED_COLOR))
-    if groups["pending"]:
-        children.append(_colored(f"+{len(groups['pending'])} pending", MUTED_COLOR))
-
-    return {
-        "type": "col",
-        "props": {"gap": 0},
-        "children": [status_row, _wrapping_row(children)],
-    }
-
-
-def _elapsed(started: int | None) -> str | None:
-    if started is None:
-        return None
-    minutes = max(int(time() - started), 0) // 60
-    return f"{minutes}m" if minutes < 60 else f"{minutes // 60}h {minutes % 60}m"
 
 
 def _usage(
@@ -319,52 +227,40 @@ def _short_path(path: str, max_len: int = 30) -> str:
     return tail or path
 
 
-class _RefreshCache(Generic[K, V]):
-    """Refresh a value per key on a background thread and answer resources/read from memory.
+class _GitBranchCache:
+    """Refresh the Git branch in the background.
 
     Codex stops updating the status line for the session once a resources/read takes over
     a second or fails.
     """
 
-    def __init__(
-        self,
-        executor: ThreadPoolExecutor,
-        read: Callable[[K], V],
-        interval: float,
-    ) -> None:
+    def __init__(self, executor: ThreadPoolExecutor) -> None:
         self._executor = executor
-        self._read = read
-        self._interval = interval
-        self._key: K | None = None
-        self._value: V | None = None
+        self._cwd: str | None = None
+        self._branch: str | None = None
         self._refresh_at = 0.0
-        self._pending: tuple[K, Future[V]] | None = None
+        self._pending: tuple[str, Future[str | None]] | None = None
 
-    def get(self, key: K) -> V | None:
-        if key != self._key:
-            self._key = key
-            self._value = None
+    def get(self, cwd: str) -> str | None:
+        if cwd != self._cwd:
+            self._cwd = cwd
+            self._branch = None
             self._refresh_at = 0.0
 
         now = monotonic()
         if self._pending is not None:
-            pending_key, future = self._pending
+            pending_cwd, future = self._pending
             if not future.done():
-                return self._value
+                return self._branch
             self._pending = None
             # A thread switch can leave a lookup running for the previous workspace.
-            if pending_key == key:
-                try:
-                    self._value = future.result()
-                except _RefreshError:
-                    # Keep the last good value when a refresh transiently fails.
-                    pass
-                self._refresh_at = max(self._refresh_at, now + self._interval)
+            if pending_cwd == cwd:
+                self._branch = future.result()
+                self._refresh_at = now + GIT_REFRESH_SECONDS
 
         if now >= self._refresh_at:
-            self._pending = (key, self._executor.submit(self._read, key))
-            self._refresh_at = now + self._interval
-        return self._value
+            self._pending = (cwd, self._executor.submit(_read_git_branch, cwd))
+        return self._branch
 
 
 def _read_git_branch(cwd: str) -> str | None:
@@ -392,56 +288,6 @@ def _read_git_branch(cwd: str) -> str | None:
     return None
 
 
-def _read_workers(key: tuple[str, str | None]) -> list[dict[str, Any]]:
-    thread_id, cwd = key
-    if (Path(tempfile.gettempdir()) / f"mjun-orch-worker-{thread_id}").exists():
-        return []
-    try:
-        run = _orchestrator_run(Path(cwd or ".").resolve(), thread_id)
-        if run is None:
-            return []
-        result = subprocess.run(
-            ["zsh", "-f", STATUS_SCRIPT, "--json", str(run)],
-            cwd=cwd,
-            capture_output=True,
-            text=True,
-            timeout=10,
-            check=True,
-        )
-        tasks = json.loads(result.stdout).get("tasks")
-    except (OSError, subprocess.SubprocessError, json.JSONDecodeError) as exc:
-        raise _RefreshError from exc
-    if not isinstance(tasks, list):
-        raise _RefreshError
-    return tasks
-
-
-def _orchestrator_run(directory: Path, thread_id: str) -> Path | None:
-    # board.sh records the owning thread when it adds the first task. Only status.sh
-    # needs to query the multiplexer, even when several TUIs share the checkout.
-    for root in (directory, *directory.parents):
-        if not (root / ".git").exists():
-            continue
-        boards = (root / ".mjun/orchestrate").glob("*/board.md")
-        for board in sorted(boards, key=lambda p: p.stat().st_mtime_ns, reverse=True):
-            with board.open() as stream:
-                header = list(takewhile(lambda line: not line.startswith("## "), stream))
-            if f"- Codex thread: {thread_id}\n" in header:
-                if any(line.startswith("- Ended: ") for line in header):
-                    return None
-                return board.parent
-        break
-    return None
-
-
 if __name__ == "__main__":
-    # Prefer installed binaries over mise shims when running status.sh.
-    paths = os.environ["PATH"].split(os.pathsep)
-    paths.sort(key=lambda path: path.endswith("/mise/shims"))
-    os.environ["PATH"] = os.pathsep.join(paths)
-    # Two workers keep the branch and worker lookups from waiting on each other.
-    with ThreadPoolExecutor(max_workers=2) as executor:
-        _main(
-            _RefreshCache(executor, _read_git_branch, GIT_REFRESH_SECONDS),
-            _RefreshCache(executor, _read_workers, WORKERS_REFRESH_SECONDS),
-        )
+    with ThreadPoolExecutor(max_workers=1) as executor:
+        _main(_GitBranchCache(executor))

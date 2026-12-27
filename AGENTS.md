@@ -81,7 +81,7 @@ Claude Code、Codex、OpenCodeでは、起動時に作業方針を切り替え�
 
 - 全プロファイルで表示、通知、端末連携、権限、機密情報と他人のIssueの保護、ツール操作用のskill、MCPを共有する。
 - `bare`は共通部分だけを使う。`pstack`はこれにpstackとモデル設定を足す。両者の指示は`config/ai-agents/common.md`に置く。
-- 通常起動では全購読skillと各エージェントの指示、開発用のrule、RTK、校正、レビュー、委譲制御、orch-workersを使う。
+- 通常起動では全購読skillと各エージェントの指示、開発用のrule、RTK、校正、レビュー、委譲制御を使う。Claude CodeとOpenCodeでは`orch-workers`でworkerの状態も表示する。
 - skillの共有範囲は`apm.yml`の各依存の`targets`で指定する。展開後に`script/setup/setup_agent_profiles.sh`でClaude Codeのリンクと各プロファイルのMCPを更新する。pstack固有の導入は`script/setup/setup_pstack.sh`で行う。
 
 ## zsh

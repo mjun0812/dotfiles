@@ -8,7 +8,7 @@
 # workerかどうかは、orchestratorが送った依頼の本文で見分ける。本文には報告ファイルのパスを指定する文があり
 # (mjun0812/skillsのskills/mjun/mjun-orchestrate/templates/worker-prompt.md)、UserPromptSubmitでそれを見つけたsessionを記録する。
 # 環境変数は使えない。Codexは共有のdaemonでhookを動かすので、paneに付けた変数がhookに届かない。
-# 記録の中身は報告ファイルのパスで、orch-worker-activity.shとCodexのstatus lineも読む。
+# orch-worker-activity.shはこの記録から報告ファイルのパスを読む。
 #
 # orchestratorへは何も送らない。orchestratorは、workerの状態の変化をHerdrかRexで待ち、報告ファイルを読む。
 # orchestratorのpaneへ文字を打ち込むと、ユーザーが入力欄に書きかけていた文とつながって送信される。
