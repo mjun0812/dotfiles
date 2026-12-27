@@ -57,6 +57,7 @@
 "~/.config/hunk/config.toml" = "~/.dotfiles/config/dot_config/hunk/config.toml"
 "~/.config/rex/init.lua" = "~/.dotfiles/config/dot_config/rex/init.lua"
 "~/.config/rex/session-names.lua" = "~/.dotfiles/config/dot_config/rex/session-names.lua"
+"~/.config/rex/slack.lua" = "~/.dotfiles/config/dot_config/rex/slack.lua"
 
 # ------------------------------------------------------------------------------
 # ~/.config (マージ)
