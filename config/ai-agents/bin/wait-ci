@@ -1,0 +1,18 @@
+#!/usr/bin/env zsh
+# PRのCIが終わるまで待ち、最後のチェック一覧を出力する。使い方: wait-ci <PRのURL>
+# 終了コードは gh pr checks に従い、失敗が見つかった時点で、残りのチェックを待たずに終わる。
+# APIの上限はアカウント内のagentで共有するため、短い間隔で問い合わせず、check suiteの完了通知が届くたびに確認する。
+
+while true; do
+    checks=$(gh pr checks "$1" 2>&1)
+    code=$?
+    if ((code != 8)); then # 8: 実行中のチェックがある
+        print -r -- "$checks"
+        exit $code
+    fi
+
+    # 接続前や切断中の完了と、commit statusの更新は通知されないので、5分ごとに確認し直す
+    gh event listen --resource "$1" --event com.github.pull_request.check_suite.status.changed.v1 --timeout 5m >/dev/null
+    code=$?
+    ((code == 0 || code == 8)) || exit $code # 8: 時間切れ
+done
