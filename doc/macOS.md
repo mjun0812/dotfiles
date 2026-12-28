@@ -99,11 +99,10 @@ See [Raycast Script Commands](https://manual.raycast.com/script-commands) for th
 
 ### Available Scripts
 
-| Script           | Description                             |
-| ---------------- | --------------------------------------- |
-| `new_chrome.sh`  | Open new Chrome window in current space |
-| `new_safari.sh`  | Open new Safari window in current space |
-| `new_wezterm.sh` | Open new WezTerm window                 |
+| Script          | Description                             |
+| --------------- | --------------------------------------- |
+| `new_chrome.sh` | Open new Chrome window in current space |
+| `new_safari.sh` | Open new Safari window in current space |
 
 ## launchd
 

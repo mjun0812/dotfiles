@@ -42,7 +42,6 @@
   <br>
   <!-- Terminal -->
   <img src="https://shieldcn.dev/badge/Ghostty-1D2021.svg?size=xs&logo=ghostty&logoColor=white" alt="Ghostty">
-  <img src="https://shieldcn.dev/badge/WezTerm-4E49EE.svg?size=xs&logo=wezterm&logoColor=white" alt="WezTerm">
   <img src="https://shieldcn.dev/badge/iTerm2-000000.svg?size=xs&logo=iterm2&logoColor=white" alt="iTerm2">
   <br>
   <!-- AI Agents -->
@@ -85,7 +84,6 @@ cd ~/.dotfiles
 | [macOS](doc/macOS.md)                                      | macOS apps, app and system settings, Raycast scripts, and launchd agents |
 | [Rift](doc/window_manager.md)                              | Rift configuration and keyboard shortcuts                                |
 | [Hammerspoon](doc/hammerspoon.md)                          | Hammerspoon configuration, workspace HUD, and URL schemes                |
-| [WezTerm](doc/wezterm.md)                                  | WezTerm configuration and keyboard shortcuts                             |
 | [Neovim](doc/nvim.md)                                      | Neovim plugins and keyboard shortcuts                                    |
 | [Agent Skills](doc/skills.md) ([日本語](doc/skills_ja.md)) | AI agent skills shared across Claude Code, Codex, Gemini, and others     |
 

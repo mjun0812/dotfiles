@@ -59,8 +59,7 @@
 - pane・tab・windowの操作をterminalやmultiplexerの名前なしで頼まれたら、agentが動いている環境から操作先を決め、その名前を明示されたものとして扱うこと。次を上から順に確かめ、最初に当たったものを使う。どれにも当たらなければ、操作する前にユーザーに確認する。
   1. `HERDR_ENV=1` ならHerdr (`herdr` skill)
   2. `REX_BLOCK` があればRex (`rex` skill)
-  3. `TERM_PROGRAM=WezTerm` ならWezTerm (`wezterm-control` skill)
-  4. `TERM_PROGRAM=ghostty` ならGhostty (`ghostty-control` skill)
+  3. `TERM_PROGRAM=ghostty` ならGhostty (`ghostty-control` skill)
 - `REX_BLOCK` が設定されている環境で、`exhtml` などで生成したHTMLや資料をユーザーに見せるときは、`open` で外部アプリを開く代わりにRexの隣のpaneに開くこと(外部アプリで開くよう明示された場合を除く)。
   - JSやインタラクティブな表示が必要なHTMLやWebページは、`leaf` skill (`leaf browser`) を優先して使い、`leaf` が無ければ `terminal-browser` skill を使う。どちらも無ければ通常の手段で開く。
   - Markdown・PDF・画像・diffなどの静的な資料は、`leaf` skill (`leaf open` / `leaf diff`) を使う。
