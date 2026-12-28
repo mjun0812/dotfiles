@@ -107,6 +107,9 @@ dependencies:
       path: skills/mjun/mjun-principles
       targets: [claude, codex, opencode, antigravity]
     - git: mjun0812/skills
+      path: skills/mjun/mjun-review-loop
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
       path: skills/mjun/mjun-rule-lint
       targets: [claude, codex, opencode, antigravity]
     - git: mjun0812/skills
