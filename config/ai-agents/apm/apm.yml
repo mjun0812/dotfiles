@@ -79,9 +79,6 @@ dependencies:
       path: skills/prompts/prune-test
       targets: [claude, codex, opencode, antigravity]
     - git: mjun0812/skills
-      path: skills/tools/wezterm-control
-      targets: [agent-skills, claude, antigravity]
-    - git: mjun0812/skills
       path: skills/tools/ghostty-control
       targets: [agent-skills, claude, antigravity]
     - git: mjun0812/skills
