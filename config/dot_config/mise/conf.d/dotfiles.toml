@@ -79,6 +79,7 @@
 # AI agent: 設定ファイル
 # ------------------------------------------------------------------------------
 # 共通
+"~/.local/bin/wait-ci" = "~/.dotfiles/config/ai-agents/bin/wait-ci"
 "~/.apm/apm.yml" = "~/.dotfiles/config/ai-agents/apm/apm.yml"
 # MCPの展開状態をプロファイルごとに分ける。
 "~/.apm-bare/apm.yml" = "~/.dotfiles/config/ai-agents/apm/apm.yml"
