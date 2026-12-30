@@ -31,6 +31,9 @@ dependencies:
       path: skills/research/mjun-research
       targets: [claude, codex, opencode, antigravity]
     - git: mjun0812/skills
+      path: skills/design/mjun-ui-design
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
       path: skills/git/git-commit
       targets: [claude, codex, opencode, antigravity]
     - git: mjun0812/skills
