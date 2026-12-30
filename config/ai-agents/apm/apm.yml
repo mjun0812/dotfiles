@@ -28,6 +28,9 @@ dependencies:
       path: skills/planning/experiment-plan
       targets: [claude, codex, opencode, antigravity]
     - git: mjun0812/skills
+      path: skills/research/mjun-research
+      targets: [claude, codex, opencode, antigravity]
+    - git: mjun0812/skills
       path: skills/git/git-commit
       targets: [claude, codex, opencode, antigravity]
     - git: mjun0812/skills
@@ -90,7 +93,7 @@ dependencies:
     - git: mjun0812/skills
       path: skills/agent-skill/writing-skills
       targets: [claude, codex, opencode, antigravity]
-    # The mjun-* skills read each other's files by relative path, so all seven are listed.
+    # The skills under skills/mjun read each other's files by relative path, so all seven are listed.
     - git: mjun0812/skills
       path: skills/mjun/mjun-grilling
       targets: [claude, codex, opencode, antigravity]
