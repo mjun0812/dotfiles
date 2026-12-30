@@ -23,7 +23,7 @@ _run_codex() {
         fi
         if [[ -n $REX_BLOCK && -n $OSC7577_TOKEN ]]; then
             zmodload zsh/system
-            # &!の引数は分岐後のプロセスで展開されるので、先に値を取る。
+            # 背景で動かすコマンドの引数は分岐後のプロセスで展開されるので、先に値を取る。
             local launcher=$sysparams[pid]
             _report_codex_to_rex "$launcher" &|
             reporter=$!
