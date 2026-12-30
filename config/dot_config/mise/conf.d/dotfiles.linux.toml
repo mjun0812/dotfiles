@@ -5,7 +5,3 @@
 [dotfiles]
 # rtkは、telemetryの同意の日時などを書き足す
 "~/.config/rtk/config.toml/dotfiles" = { source = "~/.dotfiles/config/rtk/config.toml", merge = true }
-# Codexの権限は、sandboxの仕組みが違うのでOSで分ける
-"~/.codex/config.toml/permissions" = { source = "~/.dotfiles/config/ai-agents/codex/permissions.linux.toml", merge = true }
-"~/.codex-bare/config.toml/permissions" = { source = "~/.dotfiles/config/ai-agents/codex/permissions.linux.toml", merge = true }
-"~/.codex-pstack/config.toml/permissions" = { source = "~/.dotfiles/config/ai-agents/codex/permissions.linux.toml", merge = true }
