@@ -25,7 +25,6 @@
 | Karabiner-Elements | Keyboard customization            |
 | KeyCastr           | Keystroke visualizer              |
 | MacTeX (no GUI)    | LaTeX distribution                |
-| Meltype            | Japanese input method             |
 | Notion             | Notes and knowledge base          |
 | Obsidian           | Markdown knowledge base           |
 | Ollama             | Local LLM runtime                 |
