@@ -33,6 +33,14 @@ rex.bind("ctrl+b>up", "session.previous")
 rex.bind("ctrl+b>down", "session.next")
 rex.bind("ctrl+b>w", "session.switch")
 
+-- codexはproxy経由 (--remote) やフルアクセスだと再開方法をRexへ登録しないので、起動行から検出して再開する。
+-- 会話のIDは起動行にしか出ないため、戻るのは `codex resume <ID>` で開いたpaneだけ
+rex.set("resume.trust.codex-proxy", {
+  command = { "codex", "resume", rex.match.uuid },
+  flags = { ["--remote"] = { "keep", values = 1 } },
+  detect = true,
+})
+
 -- leaf (文書・diff・PRのreader) の操作をcommand paletteへ足す。
 -- pluginはscript/setup/setup_leaf.shが書き出す。leafを入れていないmachineでは読み込まない
 local home = os.getenv("HOME")
