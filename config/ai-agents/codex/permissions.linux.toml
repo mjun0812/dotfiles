@@ -1,0 +1,3 @@
+# macOSと同じ「:rootへの書き込みを許可し、一部だけ禁止する」権限は、
+# bwrapが/.gitを作ろうとして失敗し、すべてのコマンドを実行できなくなる
+default_permissions = ":danger-full-access"

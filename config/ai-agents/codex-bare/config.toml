@@ -2,18 +2,11 @@
 
 approval_policy = "on-request"
 approvals_reviewer = "user"
-sandbox_mode = "danger-full-access"
 web_search = "live"
-allow_login_shell = true
 suppress_unstable_features_warning = true
 
 [features]
-tui_extensions_statusline = true
-shell_snapshot = true
-multi_agent = true
-hooks = true
 default_mode_request_user_input = true
-daemon_auto_start = true
 
 [features.multi_agent_v2]
 enabled = true
@@ -34,9 +27,8 @@ hide_rate_limit_model_nudge = true
 [tui]
 status_line_provider = { server = "dotfiles-statusline", tool = "statusline" }
 resume_cwd = "session"
-terminal_title = ["spinner", "project"]
+terminal_title = ["activity", "project-name"]
 notifications = false
-auto_recap = true
 status_line = [
   "model-with-reasoning",
   "used-tokens",

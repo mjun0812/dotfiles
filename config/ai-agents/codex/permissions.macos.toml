@@ -1,0 +1,10 @@
+default_permissions = "full-except-codex"
+
+# danger-full-accessのように全ディスクへ書き込める会話を、Codexは端末の自動再開 (OSC 7577) へ登録しない。
+# Codex本体だけを書き込み禁止にして、登録の対象にする
+[permissions.full-except-codex.filesystem]
+":root" = "write"
+"~/.local/share/mise/installs/aqua-openai-codex" = "read"
+
+[permissions.full-except-codex.network]
+enabled = true
