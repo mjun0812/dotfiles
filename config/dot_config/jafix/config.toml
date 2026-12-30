@@ -1,44 +1,35 @@
 # agentのhookと手元のcheck・fixで使う共通設定。
-presets = ["technical", "anti-ai-slop"]
-
-[rules.sentence]
-# PRの表や箇条書きでは長い文や漢字の連続を許す。
-length = false
-kanji-run = false
-enumeration = true
-inflection = true
-# 見出し・本文・箇条書きごとに多数派の文体に合わせる。
-style.consistency = { preferInHeader = "", preferInBody = "", preferInList = "", strict = false }
-
-[rules.punctuation]
-# 段落末の句点は任意にする。
-period = false
-# 読点の数だけを調べ、半角カンマの数は制限しない。
-comma-count = { japanese = true }
-short-topic-comma = true
-# 感嘆符と疑問符は使ってよい。直後の空白は調べる。
-sentence-marks = { afterExclamation = true, afterQuestion = true }
-dash = { character = true, decoration = true, insertion = true, listEnding = true }
-
-[rules.expression]
-ai-vocabulary = true
-boilerplate = true
-
-[rules.wording]
-hedging = true
-technical-style = true
-verbal-noun = true
-
-[rules.markdown]
-# 箇条書きの「**見出し**: 説明」やコロンの後のリストとコードは許す。
-emphasis = { emphasis = true }
-
-[rules.characters]
-unnatural-alphabet = false
-number = { notation = true, width = true }
+presets = [ "standard", "anti-ai-slop" ]
 
 [rules.typography]
-katakana = false
-alphabet-width = { half = true }
-spacing = { outer = true, boundary = true }
 inline-spacing = true
+alphabet-width = true
+katakana = true
+
+[rules.characters]
+number-range-consistency = true
+hiragana = true
+katakana-lookalikes = true
+
+[rules.punctuation]
+short-topic-comma = true
+dash = true
+comma-count = false
+
+[rules.sentence]
+repetition = true
+inflection = true
+particles = true
+negative-agreement = true
+length = false
+
+[rules.wording]
+okurigana = true
+redundancy = true
+synonyms = true
+technical-style = true
+demonstratives = true
+
+[rules.markdown]
+date-consistency = true
+list-count-mismatch = true
