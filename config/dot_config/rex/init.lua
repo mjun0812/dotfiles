@@ -33,13 +33,18 @@ rex.bind("ctrl+b>up", "session.previous")
 rex.bind("ctrl+b>down", "session.next")
 rex.bind("ctrl+b>w", "session.switch")
 
--- codexはproxy経由 (--remote) やフルアクセスだと再開方法をRexへ登録しないので、起動行から検出して再開する。
--- 会話のIDは起動行にしか出ないため、戻るのは `codex resume <ID>` で開いたpaneだけ
-rex.set("resume.trust.codex-proxy", {
-  command = { "codex", "resume", rex.match.uuid },
-  flags = { ["--remote"] = { "keep", values = 1 } },
-  detect = true,
+-- codexの標準のルールはオプションを引き継がないので、起動用のaliasが付けるものを足す。
+-- 会話の登録は config/dot_config/zsh/agents.zsh の _report_codex_to_rex が行う。
+-- detectは、Rexが再開したcodexのようにaliasを通らず `codex resume <ID>` で動いているものを拾う
+rex.set("resume.trust.codex.flags", {
+  ["--remote"] = { "keep", values = 1 },
+  ["-p"] = { "keep", values = 1 },
+  -- proxy経由の再開では受け付けられずに起動が失敗する。権限は会話の記録から復元される
+  ["--yolo"] = "drop",
+  ["--dangerously-bypass-hook-trust"] = "keep",
+  ["-C"] = { "drop", values = 1 },
 })
+rex.set("resume.trust.codex.detect", true)
 
 -- leaf (文書・diff・PRのreader) の操作をcommand paletteへ足す。
 -- pluginはscript/setup/setup_leaf.shが書き出す。leafを入れていないmachineでは読み込まない

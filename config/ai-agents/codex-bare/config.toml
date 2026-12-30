@@ -28,7 +28,8 @@ hide_rate_limit_model_nudge = true
 [tui]
 status_line_provider = { server = "dotfiles-statusline", tool = "statusline" }
 resume_cwd = "session"
-terminal_title = ["activity", "project-name"]
+# thread-idは、Rexの再起動後に会話を戻すために zsh/agents.zsh の _report_codex_to_rex が読む。
+terminal_title = ["activity", "project-name", "thread-id"]
 notifications = false
 status_line = [
   "model-with-reasoning",

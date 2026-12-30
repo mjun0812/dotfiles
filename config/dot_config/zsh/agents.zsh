@@ -12,18 +12,30 @@ _run_mise_agent() {
 _run_codex() {
     local socket="$HOME/.local/share/codex-proxy/proxy.sock"
     local -a opts
-    if [[ ${CODEX_HOME:-$HOME/.codex} == "$HOME/.codex" && -S $socket ]] &&
-        _codex_uses_question_proxy "$@"; then
-        opts=(--remote "unix://$socket")
-        # --remoteでは指定しない限りdaemonの作業ディレクトリで始まる。
-        if [[ $1 != (resume|fork) && ${@[(I)(-C*|--cd|--cd=*)]} == 0 ]]; then
-            opts+=(-C "$PWD")
+    local reporter
+    if _codex_opens_default_tui "$@"; then
+        if [[ ${CODEX_HOME:-$HOME/.codex} == "$HOME/.codex" && -S $socket ]]; then
+            opts=(--remote "unix://$socket")
+            # --remoteでは指定しない限りdaemonの作業ディレクトリで始まる。
+            if [[ $1 != (resume|fork) && ${@[(I)(-C*|--cd|--cd=*)]} == 0 ]]; then
+                opts+=(-C "$PWD")
+            fi
+        fi
+        if [[ -n $REX_BLOCK && -n $OSC7577_TOKEN ]]; then
+            zmodload zsh/system
+            # &!の引数は分岐後のプロセスで展開されるので、先に値を取る。
+            local launcher=$sysparams[pid]
+            _report_codex_to_rex "$launcher" &|
+            reporter=$!
         fi
     fi
     _run_mise_agent codex "${opts[@]}" "$@"
+    local result=$?
+    [[ -n $reporter ]] && kill "$reporter" 2>/dev/null
+    return $result
 }
 
-_codex_uses_question_proxy() {
+_codex_opens_default_tui() {
     local arg
     for arg in "$@"; do
         case $arg in
@@ -32,6 +44,28 @@ _codex_uses_question_proxy() {
         esac
     done
     return 0
+}
+
+# フルアクセスやproxy経由のcodexは再開方法をRexへ登録しない。起動行に会話IDがない新規の会話も
+# 再起動後に戻せるよう、codexがタイトルに出す会話IDを読み、代わりに登録する (OSC 7577)。
+_report_codex_to_rex() {
+    local launcher=$1
+    local title pid id reported report
+    local -a saved
+    while sleep 3; do
+        title=$(rex --autostart=false block call -b "$REX_BLOCK" title 2>/dev/null) || return
+        # タイトルのIDは末尾が省かれるので、保存された会話のファイル名から全体を得る。
+        # 発言前の会話は保存されておらず、再開もできない。
+        [[ $title =~ '[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]+' ]] || continue
+        saved=("${CODEX_HOME:-$HOME/.codex}"/sessions/**/rollout-*-$MATCH*.jsonl(N))
+        (($#saved == 1)) || continue
+        id=${${saved[1]:t:r}[-36,-1]}
+        [[ $id != "$reported" ]] || continue
+        pid=$(pgrep -P "$launcher" -x codex) || continue
+        report="pid=${pid}:time=$(date +%s):argv=$(printf codex | base64),$(printf resume | base64),$(printf %s "$id" | base64)"
+        printf '\e]7577;%s:mac=%s\e\\' "$report" "$(printf %s "$report:$OSC7577_TOKEN" | shasum -a 256 | cut -c1-64)" >/dev/tty
+        reported=$id
+    done
 }
 
 alias claude='_run_mise_agent claude --allow-dangerously-skip-permissions'
