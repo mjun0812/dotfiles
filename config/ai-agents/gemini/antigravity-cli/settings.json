@@ -1,6 +1,7 @@
 {
   "allowNonWorkspaceAccess": true,
   "colorScheme": "tokyo night",
+  "historySize": -1,
   "permissions": {
     "deny": ["command(sudo)", "read_file(.env)", "write_file(.env)"]
   },
