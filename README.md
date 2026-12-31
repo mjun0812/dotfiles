@@ -149,6 +149,7 @@ The [skill catalog](doc/skills.md) lists shared skills and their deployment targ
 | lua-language-server     | Lua language server                                                   |
 | mactop                  | Apple Silicon monitor (macOS)                                         |
 | mermaid-cli             | Mermaid diagram renderer (`mmdc`)                                     |
+| mjtop                   | GPU, CPU, and process monitor for Linux x86-64 and Apple Silicon      |
 | nb-cli                  | Jupyter notebook CLI (`nb`)                                           |
 | ninja                   | Build system                                                          |
 | nvitop                  | NVIDIA GPU process viewer                                             |

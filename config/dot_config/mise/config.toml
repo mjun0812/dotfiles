@@ -55,6 +55,7 @@ ty = "latest"
 "aqua:neovim/neovim" = "latest"
 "github:duckdb/duckdb" = "latest"
 "github:mjun0812/jafix" = { version = "latest", minimum_release_age = "0s" }
+"github:mjun0812/mjtop" = { version = "latest", minimum_release_age = "0s" }
 "github:rtk-ai/rtk" = { version = "latest", minimum_release_age = "0s", postinstall = '"$HOME"/.dotfiles/script/setup/setup_rtk.sh' }
 "github:runpod/runpodctl" = "latest"
 "github:WGUNDERWOOD/tex-fmt" = "latest"
