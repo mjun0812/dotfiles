@@ -128,108 +128,58 @@ return {
           return
         end
 
-        local term_size = image_utils.term.get_size()
-        if not term_size then
+        if not image_utils.term.get_size() then
           return
         end
 
-        local bufnr = vim.api.nvim_create_buf(false, true)
+        -- フロートは先頭行が画面外に出るとimage.nvimが原点を取得できない。
+        -- 通常のウィンドウで画像の高さに合わせて空行を用意し、スクロール時の切り抜きを任せる。
+        vim.cmd.tabnew()
+        local buf, win = vim.api.nvim_get_current_buf(), vim.api.nvim_get_current_win()
+        vim.bo[buf].buftype = "nofile"
+        vim.bo[buf].bufhidden = "wipe"
+        vim.bo[buf].buflisted = false
+        vim.bo[buf].swapfile = false
+        vim.wo[win].number = false
+        vim.wo[win].signcolumn = "no"
+        vim.wo[win].cursorline = false
 
-        vim.bo[bufnr].buftype = "nofile"
-        vim.bo[bufnr].bufhidden = "wipe"
-        vim.bo[bufnr].swapfile = false
-
-        -- 仮サイズで開き、画像の縦横比が分かってから調整する
-        local winid = vim.api.nvim_open_win(bufnr, true, {
-          relative = "editor",
-          row = 0,
-          col = 0,
-          width = 1,
-          height = 1,
-          style = "minimal",
-          border = "rounded",
-          zindex = 80,
-        })
-
-        local current_image = image_nvim.from_file(file_path, {
-          buffer = bufnr,
-          window = winid,
-          inline = true,
-          with_virtual_padding = true,
-          x = 0,
-          y = 0,
-        })
-
-        if not current_image then
-          pcall(vim.api.nvim_win_close, winid, true)
+        local image = image_nvim.from_file(file_path, { buffer = buf, window = win, render_offset_top = -1 })
+        if not image then
+          vim.api.nvim_win_close(win, true)
           return
         end
+        image.ignore_global_max_size = true
 
-        local function close()
-          pcall(function()
-            current_image:clear()
-          end)
-
-          if vim.api.nvim_win_is_valid(winid) then
-            pcall(vim.api.nvim_win_close, winid, true)
-          end
+        local function draw()
+          local width = vim.api.nvim_win_get_width(win)
+          local _, rows = image_utils.math.adjust_to_aspect_ratio(
+            image_utils.term.get_size(),
+            image.image_width,
+            image.image_height,
+            width,
+            math.huge
+          )
+          vim.bo[buf].modifiable = true
+          vim.api.nvim_buf_set_lines(buf, 0, -1, false, vim.fn["repeat"]({ "" }, rows))
+          vim.bo[buf].modifiable = false
+          image.overlap = rows
+          image:render({ width = width, height = rows })
         end
-
-        -- borderの分を除いた画面いっぱいに縦横比を保って収める
-        local max_width = vim.o.columns - 2
-        local max_height = vim.o.lines - vim.o.cmdheight - 2
-
-        local width, height = image_utils.math.adjust_to_aspect_ratio(
-          term_size,
-          current_image.image_width,
-          current_image.image_height,
-          max_width,
-          max_height
-        )
-
-        width = math.max(1, math.min(width, max_width))
-        height = math.max(1, math.min(height, max_height))
-
-        vim.api.nvim_win_set_config(winid, {
-          relative = "editor",
-          row = math.floor((max_height - height) / 2),
-          col = math.floor((max_width - width) / 2),
-          width = width,
-          height = height,
-        })
-
-        local empty_lines = {}
-        for _ = 1, height do
-          table.insert(empty_lines, "")
-        end
-
-        vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, empty_lines)
-
-        current_image.ignore_global_max_size = true
 
         for _, lhs in ipairs({ "q", "<Esc>" }) do
-          vim.keymap.set("n", lhs, close, {
-            buffer = bufnr,
-            nowait = true,
-            desc = "Close fullscreen image",
-          })
+          vim.keymap.set("n", lhs, "<Cmd>close<CR>", { buffer = buf, nowait = true, desc = "Close fullscreen image" })
         end
 
-        -- 他のwindowへ移ったら閉じる
-        vim.api.nvim_create_autocmd("WinLeave", {
-          buffer = bufnr,
+        vim.api.nvim_create_autocmd({ "WinResized", "TabEnter" }, { buffer = buf, callback = draw })
+        vim.api.nvim_create_autocmd("BufWipeout", {
+          buffer = buf,
           once = true,
           callback = function()
-            vim.schedule(close)
+            image:clear()
           end,
         })
-
-        current_image:render({
-          x = 0,
-          y = 0,
-          width = width,
-          height = height,
-        })
+        draw()
       end
 
       local function open_preview()

@@ -5,13 +5,32 @@ return {
   ft = "markdown",
   dependencies = { "nvim-treesitter/nvim-treesitter", "nvim-tree/nvim-web-devicons" },
   opts = {
+    -- 挿入中もカーソル行だけを原文に戻す。Visual選択中は装飾を外す
     render_modes = { "n", "c", "t", "i" },
-    code = { disable = { "mermaid", "html" } },
+    anti_conceal = { enabled = true, above = 0, below = 0 },
     on = { render = inline.render, clear = inline.clear },
-    -- 見出しの記号をアイコンに置き換えず、元の # のまま表示する
+    sign = { enabled = false },
+    -- 見出しは # と階層ごとの文字色を残す
     heading = { icons = {}, backgrounds = {} },
+    bullet = { icons = { "•", "◦", "▪" } },
+    checkbox = { checked = { scope_highlight = "@markup.strikethrough" } },
+    link = {
+      custom = {
+        anchor = { pattern = "^#", icon = "§ " },
+        markdown = { pattern = "%.md%f[%W]", icon = " " },
+      },
+    },
+    code = {
+      disable = { "mermaid", "html" },
+      language_border = "─",
+      language_right = " ",
+      border = "thin",
+      below = "─",
+    },
     pipe_table = {
-      -- 本文の行の間にも横の罫線を引く
+      preset = "round",
+      cell = "trimmed",
+      wrap = true,
       grid = true,
       -- 既定の赤と橙は罫線が増えると目立ちすぎるので、控えめな色にする
       head = "NonText",

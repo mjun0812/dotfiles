@@ -123,7 +123,15 @@ and enabled from `lua/config/mise-servers.lua`, so Neovim runs the same versions
 
 ### Markdown editing and previews
 
-Markdown buffers display local images, Mermaid diagrams, and HTML blocks inline. Move the cursor into a block to edit its source. Headings keep their `#` markers, and tables keep their grid lines. Rendering HTML can load external images, including badges.
+For ordinary text, the cursor line shows the Markdown source while the rest of the buffer stays rendered. Headings keep their `#` markers, completed tasks are struck through, and wide tables wrap inside their cells. A `§` marks a link to a heading in the same document.
+
+Local images, Mermaid diagrams, and HTML blocks stay visible in Normal mode in terminals that support Kitty graphics. Image paths are relative to the Markdown file. Press `i` on the image or block to edit its source, then `Esc` to preview unsaved changes. Rendering HTML can load external images, including badges.
+
+Use `:RenderMarkdown buf_toggle` to switch the current buffer between live preview and plain Markdown. Visual mode temporarily shows the source for selection.
+
+Inline images and diagrams use 70% of the terminal width, limited by the current window. Use `j` and `k` to scroll through a tall image one row at a time. At either edge, the next keystroke moves into the surrounding text. You can also use the mouse wheel or `Ctrl-D` and `Ctrl-U` to scroll. Counts such as `3j` still move by source lines.
+
+Press `Enter` on an image or diagram to view it at full width in a temporary tab. Use `G` and `gg` to jump to the bottom and top. Press `q` or `Esc` to return to the document.
 
 | Key          | Mode   | Description                                                                |
 | ------------ | ------ | -------------------------------------------------------------------------- |
