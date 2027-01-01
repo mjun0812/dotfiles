@@ -78,6 +78,9 @@ pre-tool-file-guard)
     elif [[ $tool_name == (write_file|edit_file) && $norm == *.ipynb ]]; then
         deny_tool ".ipynbはraw JSONとして編集しないこと。nb-cli (nbコマンド) で編集し、nb-cliで行えない操作にだけJupytextを使うこと。"
     fi
+    if [[ $tool_name == (write_file|edit_file) && $raw_path == *.md ]]; then
+        jafix hook antigravity --exclude-dir .mjun <<<"$input" >/dev/null 2>&1
+    fi
     print -r -- '{"decision":"allow"}'
     ;;
 
@@ -135,6 +138,10 @@ post-tool-report)
     file_path=$fields[2]
     cwd=$fields[3]
     session_id=$fields[4]
+    if [[ $file_path == *.md ]]; then
+        jafix hook antigravity --exclude-dir .mjun <<<"$input" 2>/dev/null || print -r -- '{}'
+        exit 0
+    fi
     if [[ -z $error_msg && -n $file_path && $session_id =~ '^[[:alnum:]_-]+$' ]]; then
         report_err=$(jq -n --arg cwd "$cwd" --arg path "$file_path" '{cwd: $cwd, tool_input: {file_path: $path}}' |
             "$hooks_dir/report-hook.sh" 2>&1 >/dev/null)

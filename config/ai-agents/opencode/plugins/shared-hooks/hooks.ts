@@ -135,19 +135,19 @@ export function createHooks(ports: Ports, protectOnly = false): Hooks {
       const cwd = await directoryOf(event.sessionID);
       if (cwd === undefined) return;
       const base = { session_id: event.sessionID, cwd };
-      // edited-files.shは、file_pathかpatch本文 (command) のどちらかから編集したファイルを読む
       const patch: string | undefined = event.tool === "patch" ? event.input.patchText : undefined;
 
       const report = await call(
         "report-hook.sh",
         {
           ...base,
-          hook_event_name: "PostToolUse",
-          tool_input: patch === undefined ? { file_path: event.input.path } : { command: patch },
+          tool: event.tool,
+          status: event.status,
+          result: { metadata: event.result?.metadata },
         },
         30_000,
       );
-      if (report?.code === 2) append(event, report.stderr);
+      if (report?.code === 2) append(event, "\n" + report.stderr);
 
       // codex-rules-hook.shはpatchの見出しからパスを読むので、edit・writeも見出しの形で渡す
       const rules = await decide(
