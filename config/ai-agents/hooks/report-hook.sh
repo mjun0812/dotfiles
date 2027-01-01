@@ -25,8 +25,9 @@ command -v jq >/dev/null 2>&1 || exit 0
 interp='(^|[^[:alnum:]_.-])(python3?|node|bun|deno|ruby)([[:space:]]+-[^[:space:]]*)*'
 embedded="${interp}[[:space:]]+-[ce]([[:space:]]|\$)|${interp}[[:space:]]*<<"
 
+source "${0:A:h}/edited-files.sh" <<<"$input"
 report=()
-for file in "${(@f)$("${0:A:h}/edited-files.sh" <<<"$input")}"; do
+for file in "${files[@]}"; do
     # "行番号<TAB>指摘"を1件1行で集め、変わった行のものだけ残す
     findings=()
     case $file in
@@ -34,6 +35,10 @@ for file in "${(@f)$("${0:A:h}/edited-files.sh" <<<"$input")}"; do
         # .mjun/はmjun系skillのagent向けのLocal文書 (spec、tasks、brief)。tasksはspecのAcceptance Criteriaを文言のまま写し、
         # Boundaryのような決まった書式の行もあるので、言い換えを促す指摘を返さない。人が読む文章は判断シートやPRで別に見る
         [[ $file == */.mjun/* || ${file:A} == */.mjun/* ]] && continue
+        display=$file
+        if [[ -n $cwd && $file != */../* ]]; then
+            display=${file#"${cwd%/}"/}
+        fi
         found=$(
             cd -- "${file:h}" || exit
             target="./${file:t}"
@@ -44,7 +49,7 @@ for file in "${(@f)$("${0:A:h}/edited-files.sh" <<<"$input")}"; do
             fi
             jafix fix "${diff_args[@]}" -- "$target" >/dev/null 2>&1
             jafix check "${diff_args[@]}" --output-format json -- "$target" 2>/dev/null |
-                jq -r --arg file "$file" '.findings[] | "\($file):\(.line):\(.column): [\(.rule_ids | join(", "))] \(.message | gsub("\n"; " "))"' 2>/dev/null
+                jq -r --arg file "$display" '.findings[] | "\($file):\(.line):\(.column): [\(.rule_ids | join(", "))] \(.message | gsub("\n"; " "))"' 2>/dev/null
         )
         [[ -n $found ]] && report+=("$found")
         continue

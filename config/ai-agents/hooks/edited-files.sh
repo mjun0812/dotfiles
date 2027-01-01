@@ -1,5 +1,5 @@
 #!/usr/bin/env zsh
-# PostToolUse hookの入力JSON (stdin) から、agentが編集して現存するファイルの絶対パスを1行ずつ出力する。
+# report-hook.shからsourceし、入力JSON (stdin) からcwdと編集後に現存するファイルの絶対パス(files)を得る。
 #
 # 編集されたファイルの受け取り方:
 #   Claude Code (Edit|Write): tool_input.file_path
@@ -17,11 +17,11 @@ fields=("${(@0)$(jq --raw-output0 '
      end)
 ')}")
 cwd=$fields[1]
+files=()
 
 for file in "${(@)fields[2,-2]}"; do
     # apply_patchのパスはセッションのcwdからの相対パスのことがある
-    [[ $file == /* ]] || file="$cwd/$file"
+    [[ $file == /* ]] || file="${cwd%/}/$file"
     # 削除したファイルや移動元のパスは存在しないので飛ばす
-    [[ -f $file ]] && print -r -- "$file"
+    [[ -f $file ]] && files+=("$file")
 done
-exit 0
