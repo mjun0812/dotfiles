@@ -3,6 +3,7 @@ local ns = api.nvim_create_namespace("markdown-inline")
 local preview = require("config.html-preview")
 local render_page
 local states = {}
+local focused = true
 local M = {}
 
 function M.image_paths(buf, parser)
@@ -63,6 +64,12 @@ local function collect(buf)
   return blocks
 end
 
+local function render_active(buf, state)
+  if state.active and api.nvim_win_is_valid(state.win) and api.nvim_win_get_buf(state.win) == buf then
+    M.render({ buf = buf, win = state.win })
+  end
+end
+
 -- 画面内の未描画ブロックを1ページにまとめ、ブラウザの起動を共有する
 local function capture(ctx, state, batch)
   local page = vim.fn.tempname() .. ".html"
@@ -88,9 +95,7 @@ local function capture(ctx, state, batch)
     vim.schedule_wrap(function()
       vim.fn.delete(page)
       state.busy = false
-      if state.active and api.nvim_win_is_valid(ctx.win) and api.nvim_win_get_buf(ctx.win) == ctx.buf then
-        M.render(ctx)
-      end
+      render_active(ctx.buf, state)
     end)
   )
 end
@@ -172,7 +177,8 @@ function M.render(ctx)
   local cursor = api.nvim_win_get_cursor(win)[1] - 1
   local batch = {}
   for row, block in pairs(state.blocks) do
-    if row >= info.botline or block.last < info.topline - 1 or (row <= cursor and cursor <= block.last) then
+    local visible = focused and row < info.botline and block.last >= info.topline - 1
+    if not visible or (row <= cursor and cursor <= block.last) then
       if block.image then
         hide(block)
         api.nvim_buf_clear_namespace(buf, ns, row, block.last + 1)
@@ -195,5 +201,16 @@ function M.render(ctx)
     capture(ctx, state, batch)
   end
 end
+
+-- image.nvimが復元用に画像を控える前に消し、復帰時は外部更新後の行に描画する
+api.nvim_create_autocmd({ "FocusLost", "FocusGained" }, {
+  group = api.nvim_create_augroup("markdown-inline", { clear = true }),
+  callback = function(event)
+    focused = event.event == "FocusGained"
+    for buf, state in pairs(states) do
+      render_active(buf, state)
+    end
+  end,
+})
 
 return M
