@@ -25,270 +25,138 @@ deny() {
     exit 0
 }
 
-# コマンド置換($(…)と`…`)の中身も含めて走査し、gh run watch・gh pr checks --watch/-w・ループ/sleep/watch付きgh pr checksを検出する。
-scan_gh_ci_watch() {
-    local text=$1
-    local raw_words=("${(z)text}")
-    local n=${#raw_words} idx=1 at_cmd=1 raw w
+# shfmtのASTから、gh run watch・gh pr checks --watch・ループ/sleep/watch付きgh pr checksを検出する。
+# 第2引数が1のときは、watchの配下として単発のgh pr checksも拒否する。
+check_gh_ci_watch() {
+    local text=$1 in_loop=${2:-0} tree events event init_loop=false
+    ((in_loop)) && init_loop=true
+    tree=$(shfmt -ln zsh --to-json 2>/dev/null <<<"$text") || return 0
+    events=("${(@0)$(jq --raw-output0 --argjson init_loop "$init_loop" '
+        def word_str:
+            (.Parts // []) | map(
+                if .Type == "Lit" or .Type == "SglQuoted" then .Value
+                elif .Type == "DblQuoted" then
+                    (.Parts // []) | map(if .Type == "Lit" then .Value else null end)
+                    | if any(. == null) then null else join("") end
+                else null end
+            ) | if length == 0 or any(. == null) then null else join("") end;
 
-    while ((idx <= n)); do
-        raw=${raw_words[idx]}
-        # シングルクォート単体の文字列はコマンド置換を展開しない。
-        if [[ $raw != \'*\' && ($raw == *'$('* || $raw == *'`'*) ]]; then
-            scan_cmd_subst "$raw"
-            ((ci_watch_denied)) && return 0
-        fi
+        def skip_opts($val_flags; $skip_assign):
+            if length == 0 then []
+            elif .[0] == "--" then .[1:]
+            elif $skip_assign and (.[0] | type == "string") and (.[0] | test("^[A-Za-z_][A-Za-z0-9_]*=")) then
+                .[1:] | skip_opts($val_flags; $skip_assign)
+            elif (.[0] | type == "string") and (.[0] | startswith("-")) then
+                .[0] as $cur
+                | if ($val_flags | index($cur)) then .[2:] | skip_opts($val_flags; $skip_assign)
+                  else .[1:] | skip_opts($val_flags; $skip_assign) end
+            else . end;
 
-        case $raw in
-        ';' | '&&' | '||' | '|' | '|&' | '&' | '(' | '{' | $'\n')
-            at_cmd=1
-            ((idx++))
-            continue
-            ;;
-        ')' | '}' | ';;' | ';&' | ';|')
-            at_cmd=0
-            ((idx++))
-            continue
-            ;;
-        esac
+        def skip_command_opts:
+            if length == 0 then []
+            elif .[0] == "--" then .[1:]
+            elif (.[0] | type == "string") and (.[0] | startswith("-")) then
+                # command -v / -V は探索のみで実行しない
+                if (.[0] | test("^-[A-Za-z]*[vV]")) then []
+                else .[1:] | skip_command_opts end
+            else . end;
 
-        if ((! at_cmd)); then
-            ((idx++))
-            continue
-        fi
+        def unwrap_cmd:
+            if length == 0 or (.[0] | type != "string") then .
+            else
+                (.[0] | sub("^.*/"; "")) as $base
+                | if $base == "command" then .[1:] | skip_command_opts | unwrap_cmd
+                  elif $base == "builtin" or $base == "nohup" or $base == "rtk" then
+                      .[1:] | skip_opts([]; false) | unwrap_cmd
+                  elif $base == "env" then
+                      .[1:] | skip_opts(["-u", "-C", "-S", "--unset", "--chdir", "--split-string"]; true) | unwrap_cmd
+                  elif $base == "timeout" or $base == "gtimeout" then
+                      (.[1:] | skip_opts(["-k", "--kill-after", "-s", "--signal"]; false)) as $rest
+                      | if ($rest | length) >= 2 then $rest[1:] | unwrap_cmd else [] end
+                  else . end
+            end;
 
-        w=${(Q)raw}
-        # 環境変数代入はコマンド開始位置を維持する。
-        if [[ $raw =~ '^[A-Za-z_][A-Za-z0-9_]*=' ]]; then
-            ((idx++))
-            continue
-        fi
+        def gh_class:
+            reduce .[1:][] as $arg (
+                {sub1: null, sub2: null, skip: false, after_dd: false, watch: false};
+                if .skip then .skip = false
+                elif .sub1 == null or .sub2 == null then
+                    if $arg == "-R" or $arg == "--repo" or $arg == "--hostname" then .skip = true
+                    elif ($arg | type == "string") and ($arg | startswith("-")) then .
+                    elif .sub1 == null then .sub1 = $arg
+                    else .sub2 = $arg end
+                elif .sub1 == "pr" and .sub2 == "checks" and (.after_dd | not) then
+                    if $arg == "--" then .after_dd = true
+                    elif $arg == "--watch" or (($arg | type == "string") and ($arg | test("^--watch=(1|t|T|true|TRUE|True)$"))) then .watch = true
+                    elif $arg == "-R" or $arg == "--repo" or $arg == "-i" or $arg == "--interval" or $arg == "--json" or $arg == "-q" or $arg == "--jq" or $arg == "-t" or $arg == "--template" then .skip = true
+                    else . end
+                else . end
+            )
+            | if .sub1 == "run" and .sub2 == "watch" then "deny"
+              elif .sub1 == "pr" and .sub2 == "checks" then
+                  if .watch then "deny" else "pr_checks" end
+              else empty end;
 
-        case $w in
-        while | until)
-            has_loop_or_sleep=1
-            ((idx++))
-            continue
-            ;;
-        for)
-            has_loop_or_sleep=1
-            at_cmd=0
-            ((idx++))
-            continue
-            ;;
-        if | elif | then | do | else | '!' | time | coproc)
-            ((idx++))
-            continue
-            ;;
-        done | fi | esac | in)
-            at_cmd=0
-            ((idx++))
-            continue
-            ;;
-        command | builtin | nohup | rtk)
-            ((idx++))
-            while ((idx <= n)) && [[ ${raw_words[idx]} == -* ]]; do
-                [[ ${raw_words[idx]} == -- ]] && ((idx++)) && break
-                ((idx++))
-            done
-            continue
-            ;;
-        env)
-            ((idx++))
-            while ((idx <= n)); do
-                case ${raw_words[idx]} in
-                --) ((idx++)) && break ;;
-                -u | -C | -S) ((idx += 2)) ;;
-                -*) ((idx++)) ;;
-                *=*) ((idx++)) ;;
-                *) break ;;
-                esac
-            done
-            continue
-            ;;
-        esac
+        def watch_cmd_args:
+            reduce .[1:][] as $arg (
+                {skip: false, started: false, out: []};
+                if .skip then .skip = false
+                elif .started then .out += [$arg // "_"]
+                elif $arg == "--" then .started = true
+                elif $arg == "-n" or $arg == "--interval" then .skip = true
+                elif ($arg | type == "string") and ($arg | startswith("-")) then .
+                else .started = true | .out += [$arg // "_"] end
+            ) | .out;
 
-        case ${w:t} in
-        sleep)
-            has_loop_or_sleep=1
-            at_cmd=0
-            ;;
-        watch)
-            has_loop_or_sleep=1
-            ((idx++))
-            local watch_args=() after_dd=0
-            while ((idx <= n)); do
-                raw=${raw_words[idx]}
-                case $raw in
-                ';' | '&&' | '||' | '|' | '|&' | '&' | '(' | ')' | '{' | '}' | $'\n') break ;;
-                esac
-                w=${(Q)raw}
-                if ((! after_dd)); then
-                    case $w in
-                    --) after_dd=1 ;;
-                    -n | --interval | -d | --differences)
-                        [[ $w == (-n|--interval) ]] && ((idx++))
-                        ;;
-                    -*) ;;
-                    *)
-                        after_dd=1
-                        watch_args+=("$w")
-                        ;;
-                    esac
+        def walk_ast($in_loop):
+            if type == "object" then
+                if .Type == "WhileClause" or .Type == "ForClause" or .Type == "RepeatClause" then
+                    .[] | walk_ast(true)
+                elif .Type == "CallExpr" then
+                    (
+                        ((.Args // []) | map(word_str) | unwrap_cmd) as $c
+                        | if ($c | length) > 0 and ($c[0] | type == "string") then
+                            ($c[0] | sub("^.*/"; "")) as $base
+                            | if $base == "gh" then
+                                ($c | gh_class) | if . == "pr_checks" and $in_loop then "deny" else . end
+                              elif $base == "sleep" then "sleep"
+                              elif $base == "watch" then
+                                  ($c | watch_cmd_args) as $wargs
+                                  | if ($wargs | length) == 1 then "watch:" + $wargs[0]
+                                    elif ($wargs | length) > 1 then "watch:" + ($wargs | map(@sh) | join(" "))
+                                    else empty end
+                              else empty end
+                          else empty end
+                    ),
+                    (.[] | walk_ast($in_loop))
                 else
-                    watch_args+=("$w")
-                fi
-                ((idx++))
-            done
-            if ((${#watch_args} == 1)); then
-                scan_gh_ci_watch "${watch_args[1]}"
-            elif ((${#watch_args} > 1)); then
-                scan_gh_ci_watch "${(j: :)${(@q)watch_args}}"
-            fi
-            ((ci_watch_denied)) && return 0
-            at_cmd=0
-            continue
-            ;;
-        gh)
-            ((idx++))
-            local sub1="" sub2="" after_dd=0
-            while ((idx <= n)); do
-                raw=${raw_words[idx]}
-                case $raw in
-                ';' | '&&' | '||' | '|' | '|&' | '&' | '(' | ')' | '{' | '}' | $'\n') break ;;
-                esac
-                if [[ $raw != \'*\' && ($raw == *'$('* || $raw == *'`'*) ]]; then
-                    scan_cmd_subst "$raw"
-                    ((ci_watch_denied)) && return 0
-                fi
-                w=${(Q)raw}
-                if [[ -z $sub1 || -z $sub2 ]]; then
-                    case $w in
-                    -R | --repo | --hostname)
-                        ((idx += 2)); continue
-                        ;;
-                    -*)
-                        ((idx++)); continue
-                        ;;
-                    esac
-                    if [[ -z $sub1 ]]; then
-                        sub1=$w
-                    else
-                        sub2=$w
-                        if [[ $sub1 == run && $sub2 == watch ]]; then
-                            ci_watch_denied=1
-                            return 0
-                        fi
-                        [[ $sub1 == pr && $sub2 == checks ]] && has_pr_checks=1
-                    fi
-                elif [[ $sub1 == pr && $sub2 == checks ]]; then
-                    if ((! after_dd)); then
-                        case $w in
-                        --) after_dd=1 ;;
-                        --watch | --watch=true | -w)
-                            ci_watch_denied=1
-                            return 0
-                            ;;
-                        -R | --repo | -i | --interval | --json | -q | --jq | -t | --template)
-                            ((idx++))
-                            ;;
-                        -*)
-                            if [[ $w =~ '^-[A-Za-z]*w[A-Za-z]*$' ]]; then
-                                ci_watch_denied=1
-                                return 0
-                            fi
-                            ;;
-                        esac
-                    fi
-                fi
-                ((idx++))
-            done
-            at_cmd=0
-            continue
-            ;;
-        *)
-            at_cmd=0
-            ;;
-        esac
-        ((idx++))
+                    .[] | walk_ast($in_loop)
+                end
+            elif type == "array" then
+                .[] | walk_ast($in_loop)
+            else empty end;
+
+        [walk_ast($init_loop)] as $events
+        | if ($events | index("deny")) or (($events | index("pr_checks")) and ($events | index("sleep"))) then
+            "deny"
+          else
+            $events[] | select(startswith("watch:"))
+          end
+    ' <<<"$tree" 2>/dev/null)}") || return 0
+
+    for event in $events; do
+        [[ -n $event ]] || continue
+        if [[ $event == deny ]]; then
+            return 1
+        elif [[ $event == watch:* ]]; then
+            check_gh_ci_watch "${event#watch:}" 1 || return 1
+        fi
     done
+    return 0
 }
 
-# トークン内の未クォートまたはダブルクォート内の$(...)と`...`を取り出して再帰走査する。
-scan_cmd_subst() {
-    local s=$1 len=${#1} p=1 in_sq=0 in_dq=0 c inner depth start
-    while ((p <= len)); do
-        c=${s[p]}
-        if ((in_sq)); then
-            [[ $c == "'" ]] && in_sq=0
-            ((p++))
-            continue
-        fi
-        if [[ $c == '\' ]]; then
-            ((p += 2))
-            continue
-        fi
-        if [[ $c == "'" ]] && ((! in_dq)); then
-            in_sq=1
-            ((p++))
-            continue
-        fi
-        if [[ $c == '"' ]]; then
-            ((in_dq = ! in_dq))
-            ((p++))
-            continue
-        fi
-        if [[ $c == '$' && ${s[p + 1]-} == '(' ]]; then
-            ((p += 2))
-            start=$p
-            depth=1
-            local sq=0 dq=0
-            while ((p <= len && depth > 0)); do
-                c=${s[p]}
-                if ((sq)); then
-                    [[ $c == "'" ]] && sq=0
-                elif [[ $c == '\' ]]; then
-                    ((p++))
-                elif [[ $c == "'" ]] && ((! dq)); then
-                    sq=1
-                elif [[ $c == '"' ]]; then
-                    ((dq = ! dq))
-                elif ((! dq)); then
-                    [[ $c == '(' ]] && ((depth++))
-                    [[ $c == ')' ]] && ((depth--))
-                fi
-                ((p++))
-            done
-            if ((depth == 0)); then
-                inner=${s[start, p - 2]}
-                scan_gh_ci_watch "$inner"
-                ((ci_watch_denied)) && return 0
-            fi
-            continue
-        fi
-        if [[ $c == '`' ]]; then
-            ((p++))
-            start=$p
-            while ((p <= len)) && [[ ${s[p]} != '`' ]]; do
-                [[ ${s[p]} == '\' ]] && ((p++))
-                ((p++))
-            done
-            if ((p <= len)); then
-                inner=${s[start, p - 1]}
-                scan_gh_ci_watch "$inner"
-                ((ci_watch_denied)) && return 0
-                ((p++))
-            fi
-            continue
-        fi
-        ((p++))
-    done
-}
-
-if [[ $cmd == *watch* || $cmd == *checks* ]]; then
-    ci_watch_denied=0 has_pr_checks=0 has_loop_or_sleep=0
-    scan_gh_ci_watch "$cmd"
-    if ((ci_watch_denied || (has_pr_checks && has_loop_or_sleep))); then
+if [[ $cmd == *watch* || $cmd == *checks* ]] && command -v shfmt >/dev/null 2>&1; then
+    if ! check_gh_ci_watch "$cmd" 0; then
         deny "PRのCI完了待ちに gh run watch や gh pr checks のwatch・ループは使わないこと。API上限を節約するため、wait-ci <PRのURL> をバックグラウンドで1回実行し、終わるまで状態を確認しないこと。no checks reported で終わったときはチェックがまだ登録されていないので、少し待って実行し直すこと。"
     fi
 fi
