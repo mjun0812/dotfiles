@@ -84,7 +84,7 @@ zsh script/setup/setup_agent_profiles.sh
 | [`github-pr-fix`](https://github.com/mjun0812/skills/blob/main/skills/github/github-pr-fix/SKILL.md)                         | PRの全問題(コンフリクト、CI失敗、レビューコメント)を専用worktree内で検出・修正する                                                                                    |
 | [`github-fix-ci`](https://github.com/mjun0812/skills/blob/main/skills/github/github-fix-ci/SKILL.md)                         | CIのステータスを確認し、失敗を分析して修正を適用する                                                                                                                  |
 | [`github-resolve-pr-comment`](https://github.com/mjun0812/skills/blob/main/skills/github/github-resolve-pr-comment/SKILL.md) | PRのレビューコメントを確認し、対応・返信する                                                                                                                          |
-| [`work-report`](https://github.com/mjun0812/skills/blob/main/skills/github/work-report/SKILL.md)                             | 指定した期間のPR・Issue・レビューとClaude Code・Codexとの会話を集計し、1枚のHTMLの作業報告にする。ユーザーが名前で指定したときだけ動く                                |
+| [`work-report`](https://github.com/mjun0812/skills/blob/main/skills/docs/work-report/SKILL.md)                               | 指定した期間のPR・Issue・レビューとClaude Code・Codexとの会話を集計し、1枚のHTMLの作業報告にする。ユーザーが名前で指定したときだけ動く                                |
 
 ### Planning & Design
 
@@ -119,16 +119,16 @@ zsh script/setup/setup_agent_profiles.sh
 
 ### Misc
 
-| Skill                                                                                                              | 用途                                                                                                                                                                  |
-| ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`duckdb`](https://github.com/mjun0812/skills/blob/main/skills/tools/duckdb/SKILL.md)                              | DuckDB CLIでデータファイル(CSV、JSONL、JSON、Parquetなど)の調査・集計・結合・形式変換を行い、DuckDBの構文をdocsで確かめる                                             |
-| [`ghostty-control`](https://github.com/mjun0812/skills/blob/main/skills/tools/ghostty-control/SKILL.md)            | macOSのGhosttyのwindow/tab/terminal(split pane)をAppleScriptで操作する。分割・フォーカス・内容の読み取り・コマンド送信と結果検証                                      |
-| [`prune-agent-text`](https://github.com/mjun0812/skills/blob/main/skills/prompts/prune-agent-text/SKILL.md)        | agent向けテキストを監査し、コード・型・lint・テストへ置き換えて削減する。ユーザーが名前で指定したときだけ動く                                                         |
-| [`prune-test`](https://github.com/mjun0812/skills/blob/main/skills/prompts/prune-test/SKILL.md)                    | コードベース内の全テストを精査し、削除・統合できるテストをリストアップする。ユーザーが名前で指定したときだけ動く                                                      |
-| [`resume-other-agent`](https://github.com/mjun0812/skills/blob/main/skills/delegation/resume-other-agent/SKILL.md) | 別のcoding agent(Codex / Claude Code)をsession IDで指定し、直前のcontextを復元してresumeする。ユーザーが名前で指定したときだけ動く                                    |
-| [`terminal-browser`](https://github.com/mjun0812/skills/blob/main/skills/tools/terminal-browser/SKILL.md)          | terminal-browserでWebページやローカルのHTMLをターミナルのpaneに表示し、開いているタブを操作する。terminal-browserと明示されたときと、開いているタブを扱うときだけ動く |
-| [`writing-skills`](https://github.com/mjun0812/skills/blob/main/skills/agent-skill/writing-skills/SKILL.md)        | skillを作成・編集・レビューする。skillが無い状態とある状態でsubagentを実行し、agentが従うかを確かめる                                                                 |
-| [`x-read`](https://github.com/mjun0812/skills/blob/main/skills/tools/x-read/SKILL.md)                              | Xの投稿をURLやIDから無料で読む。検索と自分のブックマーク・いいねの取得だけ、X APIを `xurl` 経由で使う                                                                 |
+| Skill                                                                                                          | 用途                                                                                                                                                                  |
+| -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`duckdb`](https://github.com/mjun0812/skills/blob/main/skills/tools/duckdb/SKILL.md)                          | DuckDB CLIでデータファイル(CSV、JSONL、JSON、Parquetなど)の調査・集計・結合・形式変換を行い、DuckDBの構文をdocsで確かめる                                             |
+| [`ghostty-control`](https://github.com/mjun0812/skills/blob/main/skills/tools/ghostty-control/SKILL.md)        | macOSのGhosttyのwindow/tab/terminal(split pane)をAppleScriptで操作する。分割・フォーカス・内容の読み取り・コマンド送信と結果検証                                      |
+| [`prune-agent-text`](https://github.com/mjun0812/skills/blob/main/skills/prompts/prune-agent-text/SKILL.md)    | agent向けテキストを監査し、コード・型・lint・テストへ置き換えて削減する。ユーザーが名前で指定したときだけ動く                                                         |
+| [`prune-test`](https://github.com/mjun0812/skills/blob/main/skills/prompts/prune-test/SKILL.md)                | コードベース内の全テストを精査し、削除・統合できるテストをリストアップする。ユーザーが名前で指定したときだけ動く                                                      |
+| [`resume-other-agent`](https://github.com/mjun0812/skills/blob/main/skills/agents/resume-other-agent/SKILL.md) | 別のcoding agent(Codex / Claude Code)をsession IDで指定し、直前のcontextを復元してresumeする。ユーザーが名前で指定したときだけ動く                                    |
+| [`terminal-browser`](https://github.com/mjun0812/skills/blob/main/skills/tools/terminal-browser/SKILL.md)      | terminal-browserでWebページやローカルのHTMLをターミナルのpaneに表示し、開いているタブを操作する。terminal-browserと明示されたときと、開いているタブを扱うときだけ動く |
+| [`writing-skills`](https://github.com/mjun0812/skills/blob/main/skills/agents/writing-skills/SKILL.md)         | skillを作成・編集・レビューする。skillが無い状態とある状態でsubagentを実行し、agentが従うかを確かめる                                                                 |
+| [`x-read`](https://github.com/mjun0812/skills/blob/main/skills/research/x-read/SKILL.md)                       | Xの投稿をURLやIDから無料で読む。検索と自分のブックマーク・いいねの取得だけ、X APIを `xurl` 経由で使う                                                                 |
 
 ## Dependencies
 
