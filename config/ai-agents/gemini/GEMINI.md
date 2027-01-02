@@ -41,9 +41,8 @@
 
 ## Git
 
-- Gitリポジトリのファイルを変更するときは、変更の大小を問わず依頼専用のworktreeで作業する(既存の依頼用worktreeがあれば再利用し、ユーザー指定があれば優先)。
-- worktree操作はWorktrunk(`wt`・`worktrunk` skill)を優先し、`wt`が無ければ`git worktree`を使う。一時的なdetached worktreeは`git worktree`を使ってよい。
-- PRのmergeを確認したら、依頼用に作ったworktreeとローカルブランチを`wt remove`で削除する(未コミットや残すべき管理外ファイルがあれば削除せず報告)。
+- Gitリポジトリのファイルを変更するときは、変更の大小を問わずWorktrunk(`wt`・`worktrunk` skill)で依頼専用のworktreeを作って作業する(既存があれば再利用し、ユーザー指定があれば優先)。
+- PRやbaseブランチへのmergeを確認したら、依頼用に作ったworktreeとローカルブランチを`wt remove`で削除する(未コミットや残すべき管理外ファイルがあれば削除せず報告)。
 
 ## Tool
 
