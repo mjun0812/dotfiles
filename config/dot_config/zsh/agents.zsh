@@ -134,5 +134,3 @@ alias commit-codex='_codex_commit "git-commit skillを使って英語でコミ�
 alias commit-codex-ja='_codex_commit "git-commit skillを使って日本語でコミットしてください。"'
 alias commit-agy='_agy_commit "cd $(pwd) && git-commit skillを使って英語でコミットしてください。"'
 alias commit-agy-ja='_agy_commit "cd $(pwd) && git-commit skillを使って日本語でコミットしてください。"'
-alias commit-gemini='commit-agy'
-alias commit-gemini-ja='commit-agy-ja'

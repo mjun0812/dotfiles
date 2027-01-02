@@ -37,7 +37,6 @@ jobs:
       DEBIAN_FRONTEND: noninteractive
 
     steps:
-      # python3はasdf:mise-plugins/mise-gcloudがgcloud CLIのhard requirementとして要求する。
       # 22.04はgit-core PPA用のsoftware-properties-commonが、26.04は他packageの依存が
       # python3を引き込むが、24.04はどちらにも該当せず明示しないと入らない。
       - name: Install prerequisites

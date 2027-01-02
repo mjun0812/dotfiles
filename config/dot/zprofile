@@ -1,8 +1,5 @@
 export __ZPROFILE_SOURCED=1
 
-# 重複するエントリを自動で除去する
-typeset -gU cdpath fpath mailpath path PATH
-
 # Homebrew (Apple Silicon)
 if [[ "$OSTYPE" == darwin* ]]; then
     eval "$(/opt/homebrew/bin/brew shellenv)"
@@ -24,7 +21,7 @@ export PATH="$HOME/.local/bin:$PATH" # mise, uv tool, Codex
 export PATH="$HOME/.bun/bin:$PATH" # bun
 export PATH="$PNPM_HOME:$PATH"
 
-export LD_LIBRARY_PATH="/usr/local/cuda/lib64:/usr/local/lib:$LD_LIBRARY_PATH"
+export LD_LIBRARY_PATH="/usr/local/cuda/lib64:/usr/local/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 
 if [[ ! -o interactive ]] && command -v mise >/dev/null 2>&1; then
     eval "$(mise activate zsh --shims)"

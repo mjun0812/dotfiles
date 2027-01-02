@@ -33,7 +33,6 @@ use = ["completion.zsh"]
 github = "zsh-users/zsh-history-substring-search"
 hooks.pre = """
 unset HISTORY_SUBSTRING_SEARCH_PREFIXED
-export HISTORY_SUBSTRING_SEARCH_ENSURE_UNIQUE=1
 """
 hooks.post = """
 bindkey '^[[A' history-substring-search-up
