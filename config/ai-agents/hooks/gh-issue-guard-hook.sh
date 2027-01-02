@@ -30,16 +30,36 @@ deny() {
 check_gh_ci_watch() {
     local text=$1 in_loop=${2:-0} tree events event init_loop=false
     ((in_loop)) && init_loop=true
-    tree=$(shfmt -ln zsh --to-json 2>/dev/null <<<"$text") || return 0
+    if command -v shfmt >/dev/null 2>&1; then
+        tree=$(shfmt -ln zsh --to-json 2>/dev/null <<<"$text" || shfmt -ln bash --to-json 2>/dev/null <<<"$text")
+    else
+        tree=""
+    fi
+    if [[ -z $tree ]]; then
+        fallback_gh_ci_watch "$text" "$in_loop"
+        return $?
+    fi
+
     events=("${(@0)$(jq --raw-output0 --argjson init_loop "$init_loop" '
+        def unescape_lit: gsub("\\\\(?<c>.)"; "\(.c)");
+        def unescape_dq: gsub("\\\\(?<c>[\"$`\\\\])"; "\(.c)");
+        # 静的文字は復元し、変数展開やコマンド置換は非英字のプレースホルダにして静的接頭辞を保つ。
         def word_str:
             (.Parts // []) | map(
-                if .Type == "Lit" or .Type == "SglQuoted" then .Value
+                if .Type == "Lit" then (.Value | unescape_lit)
+                elif .Type == "SglQuoted" then .Value
                 elif .Type == "DblQuoted" then
-                    (.Parts // []) | map(if .Type == "Lit" then .Value else null end)
-                    | if any(. == null) then null else join("") end
-                else null end
-            ) | if length == 0 or any(. == null) then null else join("") end;
+                    (.Parts // []) | map(
+                        if .Type == "Lit" then (.Value | unescape_dq)
+                        else "\u0001" end
+                    ) | join("")
+                else "\u0001" end
+            ) | join("");
+
+        def skip_assigns:
+            if length > 0 and (.[0] | type == "string") and (.[0] | test("^[A-Za-z_][A-Za-z0-9_]*=")) then
+                .[1:] | skip_assigns
+            else . end;
 
         def skip_opts($val_flags; $skip_assign):
             if length == 0 then []
@@ -69,7 +89,7 @@ check_gh_ci_watch() {
                   elif $base == "builtin" or $base == "nohup" or $base == "rtk" then
                       .[1:] | skip_opts([]; false) | unwrap_cmd
                   elif $base == "env" then
-                      .[1:] | skip_opts(["-u", "-C", "-S", "--unset", "--chdir", "--split-string"]; true) | unwrap_cmd
+                      .[1:] | skip_opts(["-u", "-C", "-S", "--unset", "--chdir", "--split-string"]; true) | skip_assigns | unwrap_cmd
                   elif $base == "timeout" or $base == "gtimeout" then
                       (.[1:] | skip_opts(["-k", "--kill-after", "-s", "--signal"]; false)) as $rest
                       | if ($rest | length) >= 2 then $rest[1:] | unwrap_cmd else [] end
@@ -101,14 +121,45 @@ check_gh_ci_watch() {
             reduce .[1:][] as $arg (
                 {skip: false, started: false, out: []};
                 if .skip then .skip = false
-                elif .started then .out += [$arg // "_"]
+                elif .started then .out += [($arg | gsub("\u0001"; "_"))]
                 elif $arg == "--" then .started = true
                 elif $arg == "-n" or $arg == "--interval" then .skip = true
                 elif ($arg | type == "string") and ($arg | startswith("-")) then .
-                else .started = true | .out += [$arg // "_"] end
+                else .started = true | .out += [($arg | gsub("\u0001"; "_"))] end
             ) | .out;
 
-        def walk_ast($in_loop):
+        def func_names: [(.Name? // empty), ((.Names // [])[]) | .Value // empty];
+
+        def collect_fn_calls:
+            if type == "object" then
+                if .Type == "CallExpr" then
+                    (
+                        ((.Args // []) | map(word_str) | unwrap_cmd) as $c
+                        | if ($c | length) > 0 and ($c[0] | type == "string") then
+                            ($c[0] | sub("^.*/"; "")) as $base
+                            | if $base == "gh" then
+                                ($c | gh_class) | if . == "pr_checks" then {pr_checks: true} else empty end
+                              else {call: $base} end
+                          else empty end
+                    ),
+                    (.[] | collect_fn_calls)
+                else .[] | collect_fn_calls end
+            elif type == "array" then .[] | collect_fn_calls
+            else empty end;
+
+        ([.. | objects | select(.Type == "FuncDecl") |
+            ([.Body | collect_fn_calls]) as $cs |
+            func_names[] as $fn |
+            {name: $fn, direct: any($cs[]; .pr_checks == true), calls: ([$cs[].call? // empty] | unique)}
+        ]) as $fn_defs
+        | ({set: ([$fn_defs[] | select(.direct) | .name] | unique), prev: -1}
+           | until((.set | length) == .prev;
+               .set as $cur
+               | .prev = ($cur | length)
+               | .set = (($cur + [$fn_defs[] | select(any(.calls[]; . as $c | ($cur | index($c)) != null)) | .name]) | unique)
+           )
+           | .set) as $check_fns
+        | def walk_ast($in_loop):
             if type == "object" then
                 if .Type == "WhileClause" or .Type == "ForClause" or .Type == "RepeatClause" then
                     .[] | walk_ast(true)
@@ -119,6 +170,8 @@ check_gh_ci_watch() {
                             ($c[0] | sub("^.*/"; "")) as $base
                             | if $base == "gh" then
                                 ($c | gh_class) | if . == "pr_checks" and $in_loop then "deny" else . end
+                              elif ($check_fns | index($base)) != null then
+                                if $in_loop then "deny" else "pr_checks" end
                               elif $base == "sleep" then "sleep"
                               elif $base == "watch" then
                                   ($c | watch_cmd_args) as $wargs
@@ -155,7 +208,125 @@ check_gh_ci_watch() {
     return 0
 }
 
-if [[ $cmd == *watch* || $cmd == *checks* ]] && command -v shfmt >/dev/null 2>&1; then
+# shfmtが使えない、または未対応の構文でパースに失敗したときの最小フォールバック検査。
+fallback_gh_ci_watch() {
+    local text=$1 in_loop=${2:-0}
+    local raw_words=("${(z)text}")
+    local n=${#raw_words} idx=1 at_cmd=1 has_checks=0 has_loop=$((in_loop)) raw w
+    while ((idx <= n)); do
+        raw=${raw_words[idx]}
+        case $raw in
+        ';' | '&&' | '||' | '|' | '|&' | '&' | '(' | '{' | ')' | $'\n')
+            at_cmd=1
+            ((idx++))
+            continue
+            ;;
+        '}' | ';;' | ';&' | ';|')
+            at_cmd=0
+            ((idx++))
+            continue
+            ;;
+        esac
+        if ((! at_cmd)); then
+            ((idx++))
+            continue
+        fi
+        w=${(Q)raw}
+        if [[ $raw =~ '^[A-Za-z_][A-Za-z0-9_]*=' ]]; then
+            ((idx++))
+            continue
+        fi
+        case $w in
+        while | until | for | repeat)
+            has_loop=1
+            [[ $w == for ]] && at_cmd=0
+            ((idx++))
+            continue
+            ;;
+        if | elif | then | do | else | '!' | time | coproc | builtin | nohup | rtk)
+            ((idx++))
+            continue
+            ;;
+        command)
+            ((idx++))
+            while ((idx <= n)) && [[ ${raw_words[idx]} == -* ]]; do
+                [[ ${raw_words[idx]} == -- ]] && ((idx++)) && break
+                [[ ${raw_words[idx]} == -*[vV]* ]] && at_cmd=0 && break
+                ((idx++))
+            done
+            continue
+            ;;
+        env)
+            ((idx++))
+            while ((idx <= n)); do
+                case ${raw_words[idx]} in
+                --) ((idx++)) && break ;;
+                -u | -C | -S | --unset | --chdir | --split-string) ((idx += 2)) ;;
+                -* | *=*) ((idx++)) ;;
+                *) break ;;
+                esac
+            done
+            continue
+            ;;
+        timeout | gtimeout)
+            ((idx++))
+            while ((idx <= n)) && [[ ${raw_words[idx]} == -* ]]; do
+                [[ ${raw_words[idx]} == (-k|--kill-after|-s|--signal) ]] && ((idx++))
+                ((idx++))
+            done
+            ((idx++))
+            continue
+            ;;
+        esac
+        case ${w:t} in
+        sleep | watch)
+            has_loop=1
+            at_cmd=0
+            ;;
+        gh)
+            ((idx++))
+            local sub1="" sub2="" after_dd=0
+            while ((idx <= n)); do
+                raw=${raw_words[idx]}
+                case $raw in
+                ';' | '&&' | '||' | '|' | '|&' | '&' | '(' | ')' | '{' | '}' | $'\n') break ;;
+                esac
+                w=${(Q)raw}
+                if [[ -z $sub1 || -z $sub2 ]]; then
+                    case $w in
+                    -R | --repo | --hostname)
+                        ((idx += 2))
+                        continue
+                        ;;
+                    -*)
+                        ((idx++))
+                        continue
+                        ;;
+                    esac
+                    [[ -z $sub1 ]] && sub1=$w || sub2=$w
+                    [[ $sub1 == run && $sub2 == watch ]] && return 1
+                    [[ $sub1 == pr && $sub2 == checks ]] && has_checks=1
+                elif [[ $sub1 == pr && $sub2 == checks ]] && ((! after_dd)); then
+                    case $w in
+                    --) after_dd=1 ;;
+                    --watch | --watch=1 | --watch=t | --watch=T | --watch=true | --watch=TRUE | --watch=True) return 1 ;;
+                    -R | --repo | -i | --interval | --json | -q | --jq | -t | --template) ((idx++)) ;;
+                    esac
+                fi
+                ((idx++))
+            done
+            at_cmd=0
+            continue
+            ;;
+        *) at_cmd=0 ;;
+        esac
+        ((idx++))
+    done
+    ((has_checks && has_loop)) && return 1
+    return 0
+}
+
+if [[ $cmd == *watch* || $cmd == *checks* ]]; then
     if ! check_gh_ci_watch "$cmd" 0; then
         deny "PRのCI完了待ちに gh run watch や gh pr checks のwatch・ループは使わないこと。API上限を節約するため、wait-ci <PRのURL> をバックグラウンドで1回実行し、終わるまで状態を確認しないこと。no checks reported で終わったときはチェックがまだ登録されていないので、少し待って実行し直すこと。"
     fi
