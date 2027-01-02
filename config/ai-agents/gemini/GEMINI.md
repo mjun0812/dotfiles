@@ -5,6 +5,8 @@
 - 常に日本語で応答すること。
 - 文章中に「?」、「？」などの疑問符がある場合や、文章が疑問形の場合には回答のみを行い、編集を行わないこと。
 - ユーザーのタイムゾーンはJST (UTC+9)。時刻をユーザーに伝えるときはJSTに変換すること。
+- 選択肢付きでユーザーに確認するときは、CLIの選択式の質問機能を使い、回答を待つ。
+- 質問機能を使えないときは、質問と選択肢を最終メッセージに書いてターンを終える。コマンドでユーザーの返信を待たない。
 
 ## Development Principles
 
@@ -47,24 +49,19 @@
 - 実行中のSubAgentへ、進捗確認のために追加の `send_message` を送らない。結果はSubAgentの最終応答で受け取る。
 - SubAgentとして動くときは、親へ途中経過のmessageを送らず、結果は最終応答だけで返す。
 
+## Git
+
+- Gitリポジトリのファイルを変更するときは、変更の大小を問わず依頼専用のworktreeで作業する(既存の依頼用worktreeがあれば再利用し、ユーザー指定があれば優先)。
+- worktree操作はWorktrunk(`wt`・`worktrunk` skill)を優先し、`wt`が無ければ`git worktree`を使う。一時的なdetached worktreeは`git worktree`を使ってよい。
+- PRのmergeを確認したら、依頼用に作ったworktreeとローカルブランチを`wt remove`で削除する(未コミットや残すべき管理外ファイルがあれば削除せず報告)。
+
 ## Tool
 
-- 選択肢付きでユーザーに確認するときは、CLIの選択式の質問機能を使い、回答を待つ。
-- 質問機能を使えないときは、質問と選択肢を最終メッセージに書いてターンを終える。コマンドでユーザーの返信を待たない。
-- ブラウザ操作では、ログイン状態が必要な操作とユーザーのChromeでの操作には `playwriter` skillを、ログインが不要な操作には `agent-browser` skillを使うこと。
-- デスクトップアプリの操作には、macOSでは `cua-driver` skillを、Linuxでは `agent-desktop` skillを使うこと。
-- Gitリポジトリでファイルを変更するときは、変更の大小を問わず、依頼専用のworktreeで作業する。依頼用のworktreeがあれば再利用し、ユーザーが作業場所を指定した場合はその指定を優先する。
-- worktreeの作成・切り替え・削除にはWorktrunk(`wt`)を優先する。`wt`がPATHにあれば`worktrunk` skillを参照し、保存先はWorktrunkの設定に従う。`wt`がPATHになければ`git worktree`を使う。レビューや検証で特定のcommitを固定する一時的なdetached worktreeには`git worktree`を使ってよい。
-- PRのmergeを確認したら、その依頼で自分が作ったworktreeとローカルブランチを`wt remove`で削除する。未コミットの変更や、残すべきGit管理外のファイルがあれば、削除せずに報告する。
-- PRのCIの完了を待つときは、`wait-ci <PRのURL>` をバックグラウンドで1回実行し、終わるまで状態を確認しない。APIの上限を消費するため、`gh run watch` や、`gh pr checks` を繰り返すループは使わない。`no checks reported` で終わったときはチェックがまだ登録されていないので、少し待って実行し直す。
-- データファイルの集計・変換・調査には `duckdb` skillを使うこと。プロジェクトのコードに組み込むデータ処理は、そのプロジェクトの既存の依存に従うこと。
-- pane・tab・windowの操作をterminalやmultiplexerの名前なしで頼まれたら、agentが動いている環境から操作先を決め、その名前を明示されたものとして扱うこと。次を上から順に確かめ、最初に当たったものを使う。どれにも当たらなければ、操作する前にユーザーに確認する。
-  1. `HERDR_ENV=1` ならHerdr (`herdr` skill)
-  2. `REX_BLOCK` があればRex (`rex` skill)
-  3. `TERM_PROGRAM=ghostty` ならGhostty (`ghostty-control` skill)
-- `REX_BLOCK` が設定されている環境で、`exhtml` などで生成したHTMLや資料をユーザーに見せるときは、`open` で外部アプリを開く代わりにRexの隣のpaneに開くこと(外部アプリで開くよう明示された場合を除く)。
-  - JSやインタラクティブな表示が必要なHTMLやWebページは、`leaf` skill (`leaf browser`) を優先して使い、`leaf` が無ければ `terminal-browser` skill を使う。どちらも無ければ通常の手段で開く。
-  - Markdown・PDF・画像・diffなどの静的な資料は、`leaf` skill (`leaf open` / `leaf diff`) を使う。
+- ブラウザ操作は、ログイン必須やユーザーのChrome操作に`playwriter` skill、それ以外に`agent-browser` skillを使う。
+- デスクトップ操作は、macOSで`cua-driver` skill、Linuxで`agent-desktop` skillを使う。
+- データファイルの集計・変換・調査は`duckdb` skillを使う(プロジェクトのコードに組み込む処理は既存の依存に従う)。
+- 端末の指定がない操作は`HERDR_ENV=1` → `herdr` skill、`REX_BLOCK` → `rex` skill、`TERM_PROGRAM=ghostty` → `ghostty-control` skillの順で決め、該当が無ければ確認する。
+- `REX_BLOCK`がある環境でHTMLや資料を見せるときは`open`ではなくRexの隣paneに開く(明示された場合を除く)。HTML/Webは`leaf` (`leaf browser`)優先・無ければ`terminal-browser`、Markdown/PDF/画像/diffは`leaf` (`leaf open` / `leaf diff`)を使い、対応skillが無ければ通常の手段で開く。
 
 ## Writing
 
