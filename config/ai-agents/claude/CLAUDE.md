@@ -33,11 +33,11 @@
 
 ## SubAgent
 
-- Fable・Mythosなどopusより上位のモデルはSubAgentとして使用しない。
-- SubAgentへタスクを移譲する際は、タスクの性質に応じて呼び出し時にmodelとthinking effortを指定する。
-  - haiku (`medium`): 決定的・機械的な定型作業。
-  - sonnet (`xhigh`): 標準的な実装・調査。
-  - opus (`high`): 設計判断が必要な時やアーキテクチャ設計、曖昧な要件の場合。迷ったらこのモデルを使う。
+- SubAgentはquota効率を意識し、作業の重さに応じて必要最小限のモデルを選ぶ(skillや依頼で指定があればそちらを優先)。thinking effortは`medium`以上を使う。
+- 親会話でFable・Mythosなど高コストな上位モデルを使っていてもそのまま継承せず、最新の`opus`以下から選ぶ。
+  - `haiku`: 検索・要約・機械的な定型作業。
+  - `sonnet`: 方針が決まっている実装・調査。
+  - `opus`: 設計判断・曖昧な要件・レビュー・難しいデバッグ。迷ったらこれを使う。
 
 ## Git
 
