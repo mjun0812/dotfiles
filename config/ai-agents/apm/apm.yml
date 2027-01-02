@@ -64,13 +64,13 @@ dependencies:
       path: skills/github/github-resolve-pr-comment
       targets: [claude, codex, opencode, antigravity]
     - git: mjun0812/skills
-      path: skills/github/work-report
+      path: skills/docs/work-report
       targets: [claude, codex, opencode, antigravity]
     - git: mjun0812/skills
       path: skills/writing/japanese-writing
       targets: [claude, codex, opencode, antigravity]
     - git: mjun0812/skills
-      path: skills/delegation/resume-other-agent
+      path: skills/agents/resume-other-agent
       targets: [claude, codex, opencode, antigravity]
     - git: mjun0812/skills
       path: skills/review/self-review
@@ -91,10 +91,10 @@ dependencies:
       path: skills/tools/terminal-browser
       targets: [agent-skills, claude, antigravity]
     - git: mjun0812/skills
-      path: skills/tools/x-read
+      path: skills/research/x-read
       targets: [agent-skills, claude, antigravity]
     - git: mjun0812/skills
-      path: skills/agent-skill/writing-skills
+      path: skills/agents/writing-skills
       targets: [claude, codex, opencode, antigravity]
     # The skills under skills/mjun read each other's files by relative path, so all seven are listed.
     - git: mjun0812/skills
