@@ -180,11 +180,3 @@ scope = "user"
 description = "Send a Slack DM when a program in Rex needs input"
 command = "~/.dotfiles/script/services/rex-slack.sh"
 restart = "on-failure"
-
-[tasks.headroom-proxy]
-description = "Start the Headroom proxy"
-run = """
-headroom proxy --host 127.0.0.1 --port 8787 \
-  --no-telemetry --disable-kompress --lossless \
-  --mode token --code-aware
-"""
