@@ -35,7 +35,6 @@
 
 ## SubAgent
 
-- SubAgentとして動くときは、親へ途中経過のmessageを送らず、結果は最終応答だけで返す。
 - SubAgentのmodelとreasoning effortは、タスクの性質に応じて次の基準で選ぶ。
   - Luna (`xhigh`): 決定的・機械的な定型作業。
   - Luna (`max`): 標準的な実装・調査。
