@@ -103,10 +103,8 @@ uv pip install -U \
     pymupdf \
     pynvim \
     PyYAML \
-    'python-lsp-server[all]' \
     jupyterlab \
     jupyter-collaboration \
-    jupyter-mcp-tools \
     jupytext \
     nbformat \
     nbclient \

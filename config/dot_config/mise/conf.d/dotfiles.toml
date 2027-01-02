@@ -15,7 +15,6 @@
 "~/.python-version" = "~/.dotfiles/config/dot/python-version"
 "~/.tmux.conf" = "~/.dotfiles/config/dot/tmux.conf"
 "~/.zlogin" = "~/.dotfiles/config/dot/zlogin"
-"~/.zlogout" = "~/.dotfiles/config/dot/zlogout"
 "~/.zprofile" = "~/.dotfiles/config/dot/zprofile"
 "~/.zshenv" = "~/.dotfiles/config/dot/zshenv"
 "~/.zshrc" = "~/.dotfiles/config/dot/zshrc"
@@ -42,7 +41,6 @@
 "~/.config/ruff" = "~/.dotfiles/config/dot_config/ruff"
 "~/.config/sheldon" = "~/.dotfiles/config/dot_config/sheldon"
 "~/.config/starship.toml" = "~/.dotfiles/config/dot_config/starship.toml"
-"~/.config/uv" = "~/.dotfiles/config/dot_config/uv"
 "~/.config/worktrunk/config.toml" = "~/.dotfiles/config/dot_config/worktrunk/config.toml"
 "~/.config/zsh" = "~/.dotfiles/config/dot_config/zsh"
 
