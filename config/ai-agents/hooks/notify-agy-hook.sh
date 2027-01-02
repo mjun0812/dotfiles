@@ -56,7 +56,7 @@ if [[ $event == pre_invocation ]]; then
     fi
     [[ -n $turn_file ]] && date +%s >|"$turn_file"
     if [[ $session_id =~ '^[[:alnum:]_-]+$' ]]; then
-        pkill -f "dotfiles-wezterm-${session_id}" 2>/dev/null || true
+        pkill -f "dotfiles-notify-${session_id}" 2>/dev/null || true
     fi
     exit 0
 fi

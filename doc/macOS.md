@@ -32,7 +32,6 @@
 | Raycast            | Launcher                          |
 | Rift               | Tiling window manager             |
 | Visual Studio Code | Code editor                       |
-| WezTerm            | Terminal emulator                 |
 | XQuartz            | X11 for macOS                     |
 
 ## App Settings
@@ -75,10 +74,7 @@ See [doc/window_manager.md](window_manager.md) for Rift's configuration and keyb
 
 ## Hammerspoon
 
-See [doc/hammerspoon.md](hammerspoon.md) for Hammerspoon configuration and URL schemes.
-
-- Workspace HUD for Rift via URL scheme (`hammerspoon://workspace-hud?ws=<num>`)
-- Return to the WezTerm window and pane from a coding agent notification (`hammerspoon://wezterm-capture` / `wezterm-focus`)
+[Hammerspoon](hammerspoon.md) shows the Rift workspace number via `hammerspoon://workspace-hud?ws=<num>`.
 
 ## Raycast
 

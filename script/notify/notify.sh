@@ -3,12 +3,12 @@ set -euo pipefail
 
 # Notify script for desktop notifications
 # - SSH sessions: emit OSC escape sequences to the client terminal
-#   - OSC 777: WezTerm, VSCode, Cursor
+#   - OSC 777: VSCode, Cursor and other terminals
 #   - OSC 9: iTerm2
 # - Local sessions: OS-native notifications (macOS/Linux/Windows/WSL)
 #   - macOS: use yobirin, or AppleScript when yobirin is unavailable
 #     Clicking the yobirin notification returns to the pane of the session
-#     (WezTerm, Ghostty, and herdr inside either of them)
+#     (Rex, Ghostty, and herdr)
 #     A session in a Rex pane (REX_BLOCK is set) notifies only while Rex is frontmost
 #
 # Usage:
@@ -52,22 +52,9 @@ if [[ $USE_OSC == "true" ]]; then
     SAFE_TITLE="$(printf '%s' "$TITLE" | LC_ALL=C tr -d '\000-\010\013-\037\177' | sed 's/;/,/g')"
     SAFE_MESSAGE="$(printf '%s' "$MESSAGE" | LC_ALL=C tr -d '\000-\010\013-\037\177' | sed 's/;/,/g')"
 
-    # Detect client terminal to choose the correct OSC protocol
-    OSC_KIND="777"
-    if [[ -n ${ITERM_SESSION_ID:-} || ${TERM_PROGRAM:-} == "iTerm.app" ]]; then
-        OSC_KIND="9"
-    elif [[ -n ${WEZTERM_PANE:-} || ${TERM_PROGRAM:-} == "WezTerm" ]]; then
-        OSC_KIND="777"
-    elif [[ ${TERM_PROGRAM:-} == "vscode" || -n ${VSCODE_IPC_HOOK_CLI:-} || -n ${VSCODE_PID:-} ]]; then
-        OSC_KIND="777"
-    elif [[ ${TERM_PROGRAM:-} == "cursor" || -n ${CURSOR_IPC_HOOK_CLI:-} || -n ${CURSOR_TRACE_ID:-} ]]; then
-        OSC_KIND="777"
-    fi
-
-    # Build OSC sequence
-    # OSC 777: WezTerm, VSCode, Cursor (supports title + body)
+    # OSC 777: VSCode, Cursor and other terminals (supports title + body)
     # OSC 9: iTerm2 (single message only, combine title and body)
-    if [[ $OSC_KIND == "9" ]]; then
+    if [[ -n ${ITERM_SESSION_ID:-} || ${TERM_PROGRAM:-} == "iTerm.app" ]]; then
         OSC_PAYLOAD="$(printf '\e]9;%s: %s\a' "$SAFE_TITLE" "$SAFE_MESSAGE")"
     else
         OSC_PAYLOAD="$(printf '\e]777;notify;%s;%s\e\\' "$SAFE_TITLE" "$SAFE_MESSAGE")"
@@ -123,15 +110,6 @@ mac)
         exit 0
     fi
 
-    PANE_ID="${WEZTERM_PANE:-}"
-    if [[ -z $PANE_ID && ${TERM_PROGRAM:-} == "WezTerm" ]] && command -v wezterm >/dev/null 2>&1 && command -v jq >/dev/null 2>&1; then
-        CURRENT_TTY="$(ps -o tty= -p "$PPID" 2>/dev/null | tr -d ' ')"
-        if [[ -n $CURRENT_TTY && $CURRENT_TTY != "??" ]]; then
-            [[ $CURRENT_TTY == /dev/* ]] || CURRENT_TTY="/dev/$CURRENT_TTY"
-            PANE_ID="$(wezterm cli list --format json 2>/dev/null | jq -r --arg tty "$CURRENT_TTY" 'first(.[] | select(.tty_name == $tty) | .pane_id) // empty' 2>/dev/null || true)"
-        fi
-    fi
-
     # 通知のクリックでGhosttyのterminalへ戻れるように、sessionのttyを渡す。
     # hookのプロセスは制御端末を持たないことがあるので、ttyを持つ祖先まで遡る。
     SESSION_TTY=""
@@ -156,13 +134,8 @@ mac)
         done
     fi
 
-    if [[ $PANE_ID =~ ^[0-9]+$ && $SESSION_ID =~ ^[[:alnum:]_-]+$ ]] && command -v open >/dev/null 2>&1; then
-        nohup open -g "hammerspoon://wezterm-capture?session=${SESSION_ID}&pane=${PANE_ID}" \
-            >/dev/null 2>&1 </dev/null &
-    fi
-
     if [[ -n $YOBIRIN_BIN ]]; then
-        nohup "$HOME/.dotfiles/script/notify/yobirin-wezterm-notify.sh" "$TITLE" "$MESSAGE" "$PANE_ID" "$SESSION_ID" "$PROFILE" "$SESSION_TTY" \
+        nohup "$HOME/.dotfiles/script/notify/yobirin-notify.sh" "$TITLE" "$MESSAGE" "$SESSION_ID" "$PROFILE" "$SESSION_TTY" \
             >/dev/null 2>&1 </dev/null &
     else
         osascript -e "display notification \"${MESSAGE}\" with title \"${TITLE}\""

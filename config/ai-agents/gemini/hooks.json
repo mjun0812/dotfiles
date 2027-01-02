@@ -86,14 +86,5 @@
         "matcher": "*"
       }
     ]
-  },
-  "wezterm-pane": {
-    "SessionStart": [
-      {
-        "command": "~/.dotfiles/config/ai-agents/hooks/agy-hook.sh session-start",
-        "timeout": 10,
-        "type": "command"
-      }
-    ]
   }
 }

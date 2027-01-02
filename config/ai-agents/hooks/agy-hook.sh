@@ -3,7 +3,7 @@
 #
 # Usage:
 #   agy-hook.sh <action>
-#     action: session-start | pre-invocation | pre-tool-activity | pre-tool-run-command | pre-tool-file-guard | post-tool-report
+#     action: pre-invocation | pre-tool-activity | pre-tool-run-command | pre-tool-file-guard | post-tool-report
 
 set -u
 source "${0:A:h}/hook-path.sh"
@@ -27,11 +27,6 @@ if ! command -v jq >/dev/null 2>&1; then
 fi
 
 case $action in
-session-start)
-    jq '{session_id: (.conversationId // "")}' <<<"$input" | "$hooks_dir/capture-wezterm-pane-hook.sh" >/dev/null 2>&1 || true
-    print -r -- '{}'
-    ;;
-
 pre-invocation)
     session_id=$(jq -r '.conversationId // ""' <<<"$input")
     report_file=""

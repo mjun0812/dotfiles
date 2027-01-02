@@ -2,6 +2,4 @@
 -- これによりターミナルから`hs -c "hs.reload()"`等でリロードや実行が可能になる。
 require("hs.ipc")
 
--- 機能ごとのモジュールを読み込む。実装は各ファイルを参照。
-require("wezterm-focus") -- coding agent (Claude Code / Codex / OpenCode) の通知クリックからWezTermのwindow/paneへ戻る
 require("workspace-hud") -- hammerspoon://workspace-hudでworkspace番号をHUD表示

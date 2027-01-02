@@ -1,6 +1,5 @@
 // OpenCodeのイベントから、どの場面で何を通知するかを決める。
 // mjun-orchestrateのworkerの端末では通知せず、workerのsessionの記録だけを頼む。
-// 通知クリックで戻るWezTermのwindowの記録も、ここで頼む。
 // OpenCodeにも外部コマンドにも依存させず、必要な操作はPortsで受け取る。
 
 export interface SessionInfo {
@@ -19,8 +18,6 @@ export interface Ports {
   lastAssistantText(id: string): Promise<string>;
   notify(title: string, body: string, sessionID: string): void;
   cancel(sessionID: string): void;
-  // 通知クリックで戻るWezTermのwindowとpaneを、入力した時点のものとして記録する
-  capture(sessionID: string): void;
   // mjun-orchestrateのworkerの入力を、workerのsessionの記録 (直近の動作の表示が使う) へ渡す
   report(sessionID: string, prompt: string): void;
 }
@@ -93,11 +90,7 @@ export function createNotifier(
           turnStartedAt.delete(id);
           return;
         }
-        // 通知を出す時点では、利用者が別のwindowへ移っていることがある。入力した時点のwindowを先に記録する。
-        if (!owned.has(id)) {
-          owned.add(id);
-          ports.capture(id);
-        }
+        owned.add(id);
         turnStartedAt.set(id, created);
         return;
       }

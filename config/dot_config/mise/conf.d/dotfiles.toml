@@ -14,7 +14,6 @@
 "~/.p10k.zsh" = "~/.dotfiles/config/dot/p10k.zsh"
 "~/.python-version" = "~/.dotfiles/config/dot/python-version"
 "~/.tmux.conf" = "~/.dotfiles/config/dot/tmux.conf"
-"~/.wezterm.lua" = "~/.dotfiles/config/dot/wezterm.lua"
 "~/.zlogin" = "~/.dotfiles/config/dot/zlogin"
 "~/.zlogout" = "~/.dotfiles/config/dot/zlogout"
 "~/.zprofile" = "~/.dotfiles/config/dot/zprofile"

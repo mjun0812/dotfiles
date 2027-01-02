@@ -61,7 +61,7 @@ if [[ $EVENT == "turn_start" ]]; then
     # から削除してcanceledで終了する)。group文字列がargvに載っているためPID管理は不要。
     # セッションIDはUUID固定長のため、別セッションIDへの前方一致誤爆は起きない。
     if [[ $SESSION_ID =~ ^[[:alnum:]_-]+$ ]]; then
-        pkill -f "dotfiles-wezterm-${SESSION_ID}" 2>/dev/null || true
+        pkill -f "dotfiles-notify-${SESSION_ID}" 2>/dev/null || true
     fi
     exit 0
 fi
@@ -105,7 +105,6 @@ stop_failure)
 esac
 
 # Claude Code hookはTTYを持たないため、ローカルmacOSではyobirinを直接起動する。
-# セッション開始時にHammerspoonへ保存したWezTerm windowへ、通知クリックで戻る。
 if [[ $(uname -s) == Darwin* && -z ${SSH_CONNECTION:-} && -z ${SSH_CLIENT:-} && -z ${SSH_TTY:-} ]]; then
     ~/.dotfiles/script/notify/notify.sh --native "$TITLE" "$BODY" "$SESSION_ID" claude >/dev/null 2>&1 || true
     exit 0

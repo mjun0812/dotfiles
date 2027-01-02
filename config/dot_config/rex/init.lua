@@ -1,4 +1,4 @@
--- WezTerm (~/.wezterm.lua)
+-- ペインのサイズ変更
 rex.bind("ctrl+cmd+left", "pane.resize", { direction = "left", amount = 3 })
 rex.bind("ctrl+cmd+right", "pane.resize", { direction = "right", amount = 3 })
 rex.bind("ctrl+cmd+up", "pane.resize", { direction = "up", amount = 3 })

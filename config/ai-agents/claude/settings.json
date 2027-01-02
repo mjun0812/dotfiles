@@ -184,15 +184,6 @@
         "hooks": [
           {
             "type": "command",
-            "command": "~/.dotfiles/config/ai-agents/hooks/capture-wezterm-pane-hook.sh"
-          }
-        ]
-      },
-      {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
             "command": "bash ~/.claude/hooks/herdr-agent-state.sh session",
             "timeout": 10
           }
